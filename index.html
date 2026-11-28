@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es" data-theme="light">
 <head>
@@ -7,40 +6,41 @@
 <title>FácilStock - Control de Inventario</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-/* ================= VARIABLES DE DISEÑO (AZUL PROFESIONAL & BLANCO LIMPIO) ================= */
+/* ================= VARIABLES DE DISEÑO ================= */
 :root {
   --bg: #f4f7fb;
   --card: #ffffff;
   --cr: #e8effa;
-  --g1: #1d4ed8;       /* Azul cobalto primario */
-  --g2: #2563eb;       /* Azul brillante */
-  --g3: #1e3a8a;       /* Azul marino profundo (sombras y bordes) */
-  --tx: #0f172a;       /* Texto pizarra oscuro */
-  --mu: #64748b;       /* Texto secundario */
-  --br: #1d4ed8;       /* Color marca / header */
-  --bd: #dce4ef;       /* Bordes suaves */
-  --card-sh: #cbd5e1;  /* Sombra sólida 3D de tarjeta */
-  --fz: #0284c7;       /* Congelado texto */
-  --fzb: #e0f2fe;      /* Congelado fondo */
-  --th: #d97706;       /* Descongelado texto */
-  --thb: #fef3c7;      /* Descongelado fondo */
-  --rd: #dc2626;       /* Alerta rojo */
-  --rdb: #fee2e2;      /* Alerta fondo */
-  --ok: #059669;       /* Éxito esmeralda */
+  --g1: #f52f41;       /* Rojo vibrante comercial */
+  --g2: #ff4d5e;
+  --g3: #b91c2b;
+  --bl1: #1d4ed8;      /* Azul cobalto apoyo */
+  --bl3: #1e3a8a;
+  --tx: #0f172a;
+  --mu: #64748b;
+  --bd: #dce4ef;
+  --card-sh: #cbd5e1;
+  --fz: #0284c7;
+  --fzb: #e0f2fe;
+  --th: #d97706;
+  --thb: #fef3c7;
+  --rd: #dc2626;
+  --rdb: #fee2e2;
+  --ok: #059669;
   --input-bg: #f8fafc;
 }
 
-/* MODO OSCURO EXPLÍCITO O AUTOMÁTICO DEL SISTEMA */
 html[data-theme="dark"] {
   --bg: #0b1120;
   --card: #151f32;
   --cr: #1e293b;
-  --g1: #3b82f6;
-  --g2: #60a5fa;
-  --g3: #1d4ed8;
+  --g1: #ff4757;
+  --g2: #ff6b81;
+  --g3: #b91c2b;
+  --bl1: #3b82f6;
+  --bl3: #1d4ed8;
   --tx: #f1f5f9;
   --mu: #94a3b8;
-  --br: #1e3a8a;
   --bd: #283548;
   --card-sh: #070b14;
   --fz: #38bdf8;
@@ -58,12 +58,13 @@ html[data-theme="dark"] {
     --bg: #0b1120;
     --card: #151f32;
     --cr: #1e293b;
-    --g1: #3b82f6;
-    --g2: #60a5fa;
-    --g3: #1d4ed8;
+    --g1: #ff4757;
+    --g2: #ff6b81;
+    --g3: #b91c2b;
+    --bl1: #3b82f6;
+    --bl3: #1d4ed8;
     --tx: #f1f5f9;
     --mu: #94a3b8;
-    --br: #1e3a8a;
     --bd: #283548;
     --card-sh: #070b14;
     --fz: #38bdf8;
@@ -90,82 +91,88 @@ body {
   transition: background-color 0.2s, color 0.2s;
 }
 
-/* ENCABEZADO */
+/* ENCABEZADO COMERCIAL MODERNO */
 header {
-  background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
-  color: #ffffff;
-  padding: 11px 14px;
+  background: var(--card);
+  color: var(--tx);
+  padding: 10px 14px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: space-between;
+  gap: 10px;
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: 5;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  border-bottom: 1px solid var(--bd);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .brand-badge {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
   overflow: hidden;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
 }
 .brand-badge img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 12px;
 }
-header h1 {
-  font-size: 18px;
-  font-weight: 800;
-  margin: 0;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.brand-title {
+  font-size: 20px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
+.brand-title .f-light { font-weight: 400; color: var(--tx); }
+.brand-title .f-bold { font-weight: 900; color: var(--g1); }
 header small {
-  opacity: 0.88;
-  font-size: 12px;
+  color: var(--mu);
+  font-size: 11.5px;
+  font-weight: 600;
   display: block;
   margin-top: 2px;
 }
 
-/* BARRA DE TURNOS AM / PM */
+/* BARRA DE TURNOS AM / PM + COCINERA */
 .shift {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 12px;
   position: sticky;
-  top: calc(64px + env(safe-area-inset-top, 0px));
+  top: calc(63px + env(safe-area-inset-top, 0px));
   background: var(--bg);
   z-index: 4;
 }
-.shift button {
+.shift button.sh-tab {
   flex: 1;
-  padding: 11px 10px;
+  padding: 10px 8px;
   border-radius: 14px;
   border: 1px solid var(--bd);
   background: var(--card);
   color: var(--tx);
   font-weight: 800;
-  font-size: 14px;
-  box-shadow: 0 4px 0 var(--card-sh), 0 6px 10px rgba(0, 0, 0, 0.06);
+  font-size: 13.5px;
+  box-shadow: 0 4px 0 var(--card-sh), 0 6px 10px rgba(0, 0, 0, 0.05);
   transition: 0.1s;
   cursor: pointer;
 }
-.shift button.on {
-  background: linear-gradient(180deg, #2563eb, #1d4ed8);
+.shift button.sh-tab.on {
+  background: linear-gradient(180deg, #ff4757, #f52f41);
   color: #ffffff;
-  border-color: #1e40af;
-  box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px rgba(29, 78, 216, 0.28);
+  border-color: #d11d2d;
+  box-shadow: 0 4px 0 #9f1220, 0 6px 12px rgba(245, 47, 65, 0.25);
 }
-.shift button:active {
+.shift button.sh-tab:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--g3);
 }
@@ -173,17 +180,25 @@ header small {
 .sp {
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  background: var(--cr);
+  background: var(--card);
   color: var(--tx);
   border: 1px solid var(--bd);
-  border-radius: 12px;
-  padding: 6px 10px;
+  border-radius: 13px;
+  padding: 8px 10px;
   font-size: 13px;
   font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
 }
-.sp span { flex: 1; }
+.sp-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-top span { flex: 1; }
 .sp button {
   flex: none;
   padding: 8px 12px;
@@ -192,17 +207,38 @@ header small {
   border: 0;
   color: #fff;
   font-weight: 700;
-  box-shadow: 0 3px 0 #1e3a8a;
+  cursor: pointer;
 }
-.sp button.on { background: linear-gradient(#2563eb, #1d4ed8); }
+.sp button.on { background: linear-gradient(#2563eb, #1d4ed8); box-shadow: 0 3px 0 #1e3a8a; }
 .sp button.end { background: linear-gradient(#ea580c, #c2410c); box-shadow: 0 3px 0 #7c2d12; }
 .sp button.gray { background: linear-gradient(#64748b, #475569); box-shadow: 0 3px 0 #334155; }
+
+.cook-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--bd);
+}
+.cook-bar label {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--mu);
+}
+.cook-bar select, .cook-bar input {
+  padding: 6px 8px;
+  font-size: 13px;
+  border-radius: 8px;
+  height: 34px;
+}
 
 /* ANIMACIONES DE PESTAÑAS */
 @keyframes inR { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes inL { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
-main.fromR { animation: inR 0.24s ease-out; }
-main.fromL { animation: inL 0.24s ease-out; }
+main.fromR { animation: inR 0.22s ease-out; }
+main.fromL { animation: inL 0.22s ease-out; }
 main { min-height: 60vh; padding: 4px 12px; max-width: 680px; margin: 0 auto; }
 
 /* TARJETAS DE PRODUCTO */
@@ -228,7 +264,7 @@ main { min-height: 60vh; padding: 4px 12px; max-width: 680px; margin: 0 auto; }
   margin-top: 7px;
 }
 
-/* CAJAS DE CANTIDADES (CONGELADO / DESCONGELADO) */
+/* CAJAS DE CANTIDADES */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
 .box { border-radius: 13px; padding: 9px 8px; text-align: center; }
 .box.f { background: var(--fzb); color: var(--fz); }
@@ -256,15 +292,16 @@ button.b {
   transition: transform 0.08s, box-shadow 0.08s;
 }
 .b.sale {
-  background: linear-gradient(#2563eb, #1e40af);
-  font-size: 21px;
+  background: linear-gradient(#ff4757, #f52f41);
+  box-shadow: 0 5px 0 #9f1220, 0 8px 12px rgba(245, 47, 65, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  font-size: 20px;
   flex: 2;
 }
 .b.fix {
   background: linear-gradient(#f8fafc, #e2e8f0);
-  color: #1e3a8a;
+  color: #0f172a;
   box-shadow: 0 5px 0 #94a3b8, 0 8px 12px rgba(0, 0, 0, 0.08), inset 0 1px 0 #fff;
-  font-size: 21px;
+  font-size: 20px;
 }
 .b.thaw {
   background: linear-gradient(#0ea5e9, #0284c7);
@@ -391,7 +428,6 @@ textarea {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
-/* VISTA PREVIA DEL LOGO EN AJUSTES */
 .logo-setup {
   display: flex;
   align-items: center;
@@ -417,47 +453,48 @@ textarea {
 }
 .logo-preview img { width: 100%; height: 100%; object-fit: cover; }
 
-/* ================= CONTROLES DEL MÓDULO DE VOZ ================= */
+/* ================= CONTROLES DEL MÓDULO DE VOZ (ARRASTRABLE) ================= */
 #micBtn {
   position: fixed;
   right: 16px;
-  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-  width: 62px;
-  height: 62px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   border: 3px solid #ffffff;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  background: linear-gradient(135deg, #ff4757, #f52f41);
   color: #fff;
-  font-size: 26px;
+  font-size: 25px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.45);
+  box-shadow: 0 6px 18px rgba(245, 47, 65, 0.45);
   z-index: 15;
-  cursor: pointer;
-  transition: transform 0.15s;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
-#micBtn:active { transform: scale(0.92); }
+#micBtn:active { cursor: grabbing; }
 #micBtn.rec {
-  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
   animation: pulseMic 1.2s infinite;
 }
 @keyframes pulseMic {
-  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-  70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.7); }
+  70% { box-shadow: 0 0 0 18px rgba(29, 78, 216, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0); }
 }
 #voiceBox {
   position: fixed;
   left: 12px;
-  right: 88px;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  right: 12px;
+  top: calc(72px + env(safe-area-inset-top, 0px));
   background: var(--card);
   border: 2px solid var(--g1);
   border-radius: 16px;
   padding: 10px 14px;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
-  z-index: 15;
+  z-index: 16;
   display: none;
   font-size: 13px;
 }
@@ -476,23 +513,18 @@ textarea {
 <body>
 
 <header>
-  <div class="brand-badge" id="hdrLogo">
-    <!-- Ícono SVG moderno por defecto si no hay logo subido -->
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-      <line x1="12" y1="22.08" x2="12" y2="12"/>
-    </svg>
-  </div>
-  <div>
-    <h1>FácilStock</h1>
-    <small><span id="bizSub">Mi Negocio</span> · <span id="dt"></span></small>
+  <div class="brand-wrap">
+    <div class="brand-badge" id="hdrLogo"></div>
+    <div>
+      <div class="brand-title"><span class="f-light">Fácil</span><span class="f-bold">Stock</span></div>
+      <small><span id="bizSub">Mi Negocio</span> · <span id="dt"></span></small>
+    </div>
   </div>
 </header>
 
 <div class="shift">
-  <button id="sAM" onclick="setShift('AM')">☀️ Turno AM (Mañana)</button>
-  <button id="sPM" onclick="setShift('PM')">🌙 Turno PM (Tarde)</button>
+  <button class="sh-tab" id="sAM" onclick="setShift('AM')">☀️ Turno AM (Mañana)</button>
+  <button class="sh-tab" id="sPM" onclick="setShift('PM')">🌙 Turno PM (Tarde)</button>
   <div class="sp" id="sp"></div>
 </div>
 
@@ -518,9 +550,8 @@ textarea {
 
 <div id="toast"></div>
 
-<!-- CONTROLES DE VOZ -->
-<div id="voiceBox"><b id="vStatus">🎙️ Escuchando...</b><span id="vText">Di un comando...</span></div>
-<button id="micBtn" onclick="toggleVoice()" title="Control por voz" aria-label="Control por voz">🎙️</button>
+<div id="voiceBox"><b id="vStatus">🎙️ Escuchando...</b><span id="vText">Habla con naturalidad...</span></div>
+<button id="micBtn" title="Toca para hablar o arrastra para mover" aria-label="Control por voz">🎙️</button>
 
 <script>
 const KEY = "facilstock_v1";
@@ -552,6 +583,9 @@ function seed() {
     history: [],
     day: new Date().toISOString().slice(0, 10),
     theme: "light",
+    cooks: ["Cocinera 1", "Cocinera 2"],
+    sh: { AM: { cook: "" }, PM: { cook: "" } },
+    micPos: null,
     biz: { name: "Mi Negocio", sub: "Control de cocina y bodega", logo: "" }
   };
 }
@@ -560,8 +594,10 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!S || !S.products) S = seed();
 
-// Asegurar compatibilidad con propiedades nuevas
 S.sh = S.sh || { AM: {}, PM: {} };
+S.sh.AM = S.sh.AM || {};
+S.sh.PM = S.sh.PM || {};
+S.cooks = S.cooks || ["Cocinera 1", "Cocinera 2"];
 S.theme = S.theme || "light";
 S.biz = S.biz || { name: "Mi Negocio", sub: "Control de cocina y bodega", logo: "" };
 
@@ -584,12 +620,33 @@ function applyTheme(t) {
 applyTheme(S.theme);
 
 function shOn() { const x = S.sh[S.shift]; return x && x.s && !x.e; }
+function setCook(val) {
+  S.sh[S.shift].cook = val;
+  save();
+  toast("Responsable " + S.shift + ": " + (val || "Sin asignar"));
+}
+
 function shBtn() {
   const x = S.sh[S.shift], n = S.shift;
-  if (!x.s) return `<span>Turno ${n}: sin iniciar</span><button class="b on" onclick="shStart()">▶ Iniciar ${n}</button>`;
-  if (!x.e) return `<span>Turno ${n} en curso desde ${hm(x.s)}</span><button class="b end" onclick="shEnd()">⏹ Finalizar ${n}</button>`;
-  return `<span>Turno ${n} finalizado (${hm(x.s)}–${hm(x.e)})</span><button class="b gray" onclick="shStart(1)">↺ Reabrir</button>`;
+  let topLine = "";
+  if (!x.s) topLine = `<span>Turno ${n}: sin iniciar</span><button class="on" onclick="shStart()">▶ Iniciar ${n}</button>`;
+  else if (!x.e) topLine = `<span>Turno ${n} activo (${hm(x.s)})</span><button class="end" onclick="shEnd()">⏹ Finalizar ${n}</button>`;
+  else topLine = `<span>Turno ${n} cerrado (${hm(x.s)}–${hm(x.e)})</span><button class="gray" onclick="shStart(1)">↺ Reabrir</button>`;
+
+  const currentCook = x.cook || "";
+  const opts = [`<option value="">-- Seleccionar cocinera --</option>`]
+    .concat(S.cooks.map(c => `<option value="${esc(c)}" ${c === currentCook ? "selected" : ""}>${esc(c)}</option>`))
+    .join("");
+  const extraOpt = (currentCook && !S.cooks.includes(currentCook))
+    ? `<option value="${esc(currentCook)}" selected>${esc(currentCook)}</option>` : "";
+
+  return `<div class="sp-top">${topLine}</div>
+    <div class="cook-bar">
+      <label>👩‍🍳 Cocinera ${n}:</label>
+      <select onchange="setCook(this.value)">${opts}${extraOpt}</select>
+    </div>`;
 }
+
 function shStart(re) { const x = S.sh[S.shift]; x.s = re ? x.s : Date.now(); x.e = null; save(); render(); toast("Turno " + S.shift + " iniciado"); }
 function shEnd(skipConfirm) {
   if (!skipConfirm && !confirm("¿Finalizar el turno " + S.shift + "?")) return;
@@ -601,7 +658,7 @@ function toast(m) {
   t.textContent = m;
   t.style.display = "block";
   clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.style.display = "none", 2400);
+  toast.h = setTimeout(() => t.style.display = "none", 2600);
 }
 
 function ask(title, cb) {
@@ -617,9 +674,12 @@ function ask(title, cb) {
 function mClose() { $("#modal").style.display = "none"; }
 function setShift(s) { S.shift = s; save(); render(); }
 
+/* NAVEGACIÓN CIRCULAR INFINITA ENTRE PESTAÑAS */
 const ORD = ["stock", "res", "est", "cfg"];
-function tab(t) {
-  const d = ORD.indexOf(t) - ORD.indexOf(TAB);
+function tab(t, dirOverride) {
+  const oldIdx = ORD.indexOf(TAB);
+  const newIdx = ORD.indexOf(t);
+  const d = dirOverride !== undefined ? dirOverride : (newIdx - oldIdx);
   TAB = t;
   render();
   scrollTo(0, 0);
@@ -633,29 +693,41 @@ let tx = 0, ty = 0, tt = 0;
 document.addEventListener("touchstart", e => {
   const t = e.touches[0];
   tx = t.clientX; ty = t.clientY; tt = Date.now();
-  tx = e.target.closest(".scroll,input,textarea,select,#modal") ? -1e9 : tx;
+  tx = e.target.closest(".scroll,input,textarea,select,#modal,#micBtn") ? -1e9 : tx;
 }, { passive: true });
 document.addEventListener("touchend", e => {
   if (tx < -1e8) return;
   const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - tt < 700) {
-    const i = ORD.indexOf(TAB) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < ORD.length) tab(ORD[i]);
+    const step = dx < 0 ? 1 : -1;
+    const nextIdx = (ORD.indexOf(TAB) + step + ORD.length) % ORD.length;
+    tab(ORD[nextIdx], step);
   }
 }, { passive: true });
 document.addEventListener("keydown", e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  const i = ORD.indexOf(TAB) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
-  if (i !== ORD.indexOf(TAB) && i >= 0 && i < ORD.length) tab(ORD[i]);
+  const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+  if (step !== 0) {
+    const nextIdx = (ORD.indexOf(TAB) + step + ORD.length) % ORD.length;
+    tab(ORD[nextIdx], step);
+  }
 });
 
+/* MOVIMIENTOS DE INVENTARIO CON CUADRATURA AUTOMÁTICA */
 const find = id => S.products.find(p => p.id === id);
+
 function thaw(id, n) {
   const p = find(id);
-  n = Math.min(n, p.frozen);
-  if (n <= 0) { toast("No hay stock congelado"); return 0; }
-  p.frozen -= n; p.thawed += n; save(); render(); return n;
+  if (p.daily) { toast("Este producto es solo diario"); return 0; }
+  if (p.frozen <= 0) { toast("⚠️ No hay stock congelado para descontar"); return 0; }
+  const cant = Math.min(n, p.frozen);
+  p.frozen -= cant;
+  p.thawed += cant;
+  save(); render();
+  toast(`❄️➡️🍳 Pasados ${cant} a descongelado (quedan ${p.frozen} cong.)`);
+  return cant;
 }
+
 function sale(id, n = 1) {
   if (!shOn()) { toast("Primero inicia el turno " + S.shift); return 0; }
   const p = find(id);
@@ -665,6 +737,7 @@ function sale(id, n = 1) {
   td(id)[S.shift.toLowerCase()] += cant;
   save(); render(); return cant;
 }
+
 function fix(id, n = 1) {
   if (!shOn()) { toast("Primero inicia el turno " + S.shift); return 0; }
   const p = find(id), t = td(id), k = S.shift.toLowerCase();
@@ -672,27 +745,37 @@ function fix(id, n = 1) {
   const cant = Math.min(n, t[k]);
   t[k] -= cant; p.thawed += cant; save(); render(); return cant;
 }
+
 function ingresoDirecto(id, n) {
   const p = find(id);
   if (p.daily) p.thawed += n; else p.frozen += n;
   td(id).start += n;
   save(); render();
-  toast("+" + n + (w(p) ? " = " + kg(n, p.g) : " unid."));
+  toast("📥 +" + n + (w(p) ? " = " + kg(n, p.g) : " unid.") + (p.daily ? "" : " a Congelado"));
 }
+
 function ingreso(id) {
   const p = find(id);
-  ask("Ingreso de " + p.name + " (" + (w(p) ? "bolsas/porciones" : "unidades") + ")", n => ingresoDirecto(id, n));
+  ask("Ingreso nuevo a " + (p.daily ? "Stock Diario" : "Congelado") + " · " + p.name, n => ingresoDirecto(id, n));
 }
+
+/* LOGO COMERCIAL EN CABECERA */
+const SVG_LOGO_DEFAULT = `<svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100" height="100" rx="24" fill="#F52F41"/>
+  <path d="M50 22L76 34.5V60.5L50 73L24 60.5V34.5L50 22Z" fill="#D11D2D"/>
+  <path d="M50 22L76 34.5L50 47L24 34.5L50 22Z" fill="#FF5A69"/>
+  <path d="M24 34.5L50 47V73L24 60.5V34.5Z" fill="#E42334"/>
+  <path d="M41 26.5L54 33L48 36L35 29.5L41 26.5Z" fill="#FFFFFF" fill-opacity="0.88"/>
+  <path d="M62 40C64.5 42.5 66 46 66 50C66 54 64.5 57.5 62 60" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M69 34C72.5 38 74.5 43.5 74.5 49.5C74.5 55.5 72.5 61 69 65" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.75"/>
+  <path d="M19 45L11 49M17 54L7 59" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+</svg>`;
 
 function updateHeaderBrand() {
   $("#bizSub").textContent = S.biz.name || "Mi Negocio";
   $("#dt").textContent = S.day;
   const badge = $("#hdrLogo");
-  if (S.biz.logo) {
-    badge.innerHTML = `<img src="${S.biz.logo}" alt="Logo">`;
-  } else {
-    badge.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
-  }
+  badge.innerHTML = S.biz.logo ? `<img src="${S.biz.logo}" alt="Logo">` : SVG_LOGO_DEFAULT;
 }
 
 function render() {
@@ -708,7 +791,7 @@ function render() {
 }
 
 function vStock() {
-  const guia = `<div id="voiceHelp">🎙️ <b>Comandos de voz:</b> <i>"Salida 2 vacuno"</i> · <i>"Descongela 4 pollo sándwich"</i> · <i>"Ingreso 10 mechada"</i> · <i>"Iniciar turno AM"</i></div>`;
+  const guia = `<div id="voiceHelp">🎙️ <b>Voz inteligente:</b> Puedes decir frases completas como <i>"Salieron 3 pechugas y bajé 5 lomos a descongelar"</i> o preguntar <i>"¿Cuánto salmón queda?"</i>. Arrastra el botón rojo del micrófono donde quieras.</div>`;
   return guia + S.products.map(p => {
     const lw = p.thawed < p.min || (p.thawed + p.frozen) < p.min;
     const frz = p.daily ? "" : `<div class="box f"><div class="l">❄️ Congelado</div><div class="n">${p.frozen}</div><div class="k">${w(p) ? kg(p.frozen, p.g) : "unid."}</div></div>`;
@@ -717,31 +800,42 @@ function vStock() {
       ${lw ? `<div class="alert">⚠️ Stock bajo (mín. ${p.min})</div>` : ""}
       <div class="pair">${frz}<div class="box t ${p.daily ? "only" : ""}"><div class="l">${p.daily ? "📅 Stock del día" : "🍳 Descongelado"}</div><div class="n">${p.thawed}</div><div class="k">${w(p) ? kg(p.thawed, p.g) : "unid."}</div></div></div>
       <div class="row"><button class="b sale" onclick="sale('${p.id}')">− Salida</button><button class="b fix" onclick="fix('${p.id}')">+1</button></div>
-      <div class="row">${p.daily ? "" : `<button class="b thaw sm" onclick="thaw('${p.id}',1)">❄️➡️🍳 1</button><button class="b thaw sm" onclick="ask('Descongelar cuántas?',n=>thaw('${p.id}',n))">❄️➡️🍳 N</button>`}<button class="b in sm" onclick="ingreso('${p.id}')">📥 Ingreso</button></div>
+      <div class="row">${p.daily ? "" : `<button class="b thaw sm" onclick="thaw('${p.id}',1)">❄️➡️🍳 Descong. 1</button><button class="b thaw sm" onclick="ask('¿Cuántas unidades pasar de Congelado a Descongelado?',n=>thaw('${p.id}',n))">❄️➡️🍳 Descong. N</button>`}<button class="b in sm" onclick="ingreso('${p.id}')">📥 Ingreso</button></div>
     </div>`;
   }).join("");
 }
 
-const shTxt = n => { const x = S.sh[n]; return x.s ? hm(x.s) + "–" + (x.e ? hm(x.e) : "en curso") : "sin iniciar"; };
+const shTxt = n => {
+  const x = S.sh[n];
+  const cookStr = x.cook ? ` (${x.cook})` : "";
+  return (x.s ? hm(x.s) + "–" + (x.e ? hm(x.e) : "en curso") : "sin iniciar") + cookStr;
+};
 function rows() { return S.products.map(p => { const t = td(p.id); return { p, t, tot: t.am + t.pm }; }); }
 
 function vRes() {
   const r = rows();
-  let h = `<div class="card"><b>Resumen del día · ${S.day}</b><div class="tag" style="margin-top:4px">${esc(S.biz.name)} · AM: ${shTxt("AM")} · PM: ${shTxt("PM")}</div><div class="scroll"><table><tr><th>Producto</th><th>Inicio</th><th>AM</th><th>PM</th><th>Vendido</th><th>Desc.</th><th>Cong.</th></tr>`;
+  let h = `<div class="card"><b>Resumen del día · ${S.day}</b>
+    <div class="tag" style="margin-top:4px">${esc(S.biz.name)}</div>
+    <div class="tag" style="margin-top:2px">☀️ AM: ${esc(shTxt("AM"))}<br>🌙 PM: ${esc(shTxt("PM"))}</div>
+    <div class="scroll" style="margin-top:8px"><table><tr><th>Producto</th><th>Inicio</th><th>AM</th><th>PM</th><th>Vendido</th><th>Desc.</th><th>Cong.</th></tr>`;
   r.forEach(({ p, t, tot }) => {
     const c = u => w(p) ? `${u}<br><small>${kg(u, p.g)}</small>` : u;
     h += `<tr><td>${esc(p.name)}<br><small>${w(p) ? p.g + " g" : "unid."}</small></td><td>${c(t.start)}</td><td>${c(t.am)}</td><td>${c(t.pm)}</td><td><b>${c(tot)}</b></td><td>${c(p.thawed)}</td><td>${p.daily ? "–" : c(p.frozen)}</td></tr>`;
   });
   return h + `</table></div></div>
     <button class="b gray" style="width:100%;margin-bottom:8px" onclick="copyWA()">💬 Copiar resumen para WhatsApp</button>
-    <button class="b" style="width:100%;margin-bottom:8px" onclick="pdf('dia')">📄 Descargar reporte en PDF</button>
+    <button class="b" style="width:100%;margin-bottom:8px" onclick="pdf('dia')">📄 Descargar informe ejecutivo PDF</button>
     <button class="b del sm" style="width:100%;font-size:15px" onclick="closeDay()">🔒 Cerrar día / Reiniciar turnos</button>`;
 }
 
 function closeDay() {
-  if (!confirm("¿Cerrar el día? Se guardará el historial y los contadores AM/PM volverán a cero.")) return;
-  S.history.push({ date: S.day, rows: S.products.map(p => { const t = td(p.id); return { name: p.name, g: p.g, w: w(p), am: t.am, pm: t.pm }; }) });
-  S.sh = { AM: {}, PM: {} };
+  if (!confirm("¿Cerrar el día? Se guardará el historial (incluyendo cocineras) y los contadores AM/PM volverán a cero.")) return;
+  S.history.push({
+    date: S.day,
+    cooks: { AM: S.sh.AM.cook || "", PM: S.sh.PM.cook || "" },
+    rows: S.products.map(p => { const t = td(p.id); return { name: p.name, g: p.g, w: w(p), am: t.am, pm: t.pm }; })
+  });
+  S.sh = { AM: { cook: "" }, PM: { cook: "" } };
   S.today = {};
   S.products.forEach(p => S.today[p.id] = { am: 0, pm: 0, start: p.frozen + p.thawed });
   S.day = new Date().toISOString().slice(0, 10);
@@ -775,16 +869,30 @@ function vEst() {
 }
 
 function vCfg() {
-  const logoPrev = S.biz.logo ? `<img src="${S.biz.logo}" alt="Logo">` : `<span>🏢</span>`;
+  const logoPrev = S.biz.logo ? `<img src="${S.biz.logo}" alt="Logo">` : SVG_LOGO_DEFAULT;
+  const cooksList = S.cooks.map((c, i) => `
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      <input value="${esc(c)}" onchange="edCook(${i},this.value)" placeholder="Nombre cocinera">
+      <button class="b del sm" style="flex:none;width:44px;margin:0" onclick="delCook(${i})">✕</button>
+    </div>`).join("");
+
   return `
-    <h2>Apariencia</h2>
+    <h2>Personal de Cocina (Turnos AM / PM)</h2>
+    <div class="card">
+      <label style="margin-bottom:6px">Cocineras disponibles para seleccionar en cada turno:</label>
+      ${cooksList}
+      <button class="b in sm" style="width:100%;margin-top:4px" onclick="addCook()">➕ Agregar cocinera</button>
+    </div>
+
+    <h2>Apariencia y Posición Micrófono</h2>
     <div class="card">
       <label>Tema visual de la aplicación</label>
       <select onchange="applyTheme(this.value)">
-        <option value="light" ${S.theme === "light" ? "selected" : ""}>☀️ Claro (Azul Profesional y Blanco)</option>
+        <option value="light" ${S.theme === "light" ? "selected" : ""}>☀️ Claro (Estilo Comercial Limpio)</option>
         <option value="dark" ${S.theme === "dark" ? "selected" : ""}>🌙 Modo Oscuro</option>
         <option value="auto" ${S.theme === "auto" ? "selected" : ""}>📱 Automático (Según el celular)</option>
       </select>
+      <button class="b gray sm" style="width:100%;margin-top:10px" onclick="resetMicPos()">🎙️ Restablecer posición del micrófono</button>
     </div>
 
     <h2>Datos de tu negocio (para informes)</h2>
@@ -802,9 +910,9 @@ function vCfg() {
       <div class="logo-setup">
         <div class="logo-preview">${logoPrev}</div>
         <div style="flex:1;min-width:0">
-          <label>Logo para reportes PDF</label>
+          <label>Logo personalizado (opcional)</label>
           <input type="file" accept="image/*" onchange="uploadLogo(this)" style="padding:6px;font-size:12px">
-          ${S.biz.logo ? `<button class="b del sm" style="margin-top:6px;min-height:34px;padding:4px 10px" onclick="removeLogo()">Quitar logo</button>` : ""}
+          ${S.biz.logo ? `<button class="b del sm" style="margin-top:6px;min-height:34px;padding:4px 10px" onclick="removeLogo()">Usar logo FácilStock por defecto</button>` : ""}
         </div>
       </div>
     </div>
@@ -820,7 +928,7 @@ function vCfg() {
       </div>
       <button class="b del sm" style="width:100%;margin-top:10px;font-size:14px" onclick="del('${p.id}')">Eliminar producto</button>
     </div>`).join("") +
-    `<button class="b in" style="width:100%" onclick="addP()">➕ Agregar producto</button>
+        `<button class="b in" style="width:100%" onclick="addP()">➕ Agregar producto</button>
     <h2>Respaldo de datos</h2>
     <div class="card">
       <div class="row" style="margin-top:0">
@@ -832,9 +940,12 @@ function vCfg() {
     </div>`;
 }
 
+function addCook() { S.cooks.push("Nueva Cocinera"); save(); render(); }
+function edCook(i, v) { S.cooks[i] = v.trim() || "Cocinera"; save(); toast("Lista actualizada"); }
+function delCook(i) { S.cooks.splice(i, 1); save(); render(); }
+
 function edBiz(k, v) { S.biz[k] = v.trim() || (k === "name" ? "Mi Negocio" : ""); save(); updateHeaderBrand(); toast("Datos actualizados"); }
 
-// Redimensiona y guarda el logo en base64 ligero para no llenar localStorage y garantizar compatibilidad PDF
 function uploadLogo(input) {
   const file = input.files && input.files[0];
   if (!file) return;
@@ -860,7 +971,7 @@ function uploadLogo(input) {
   reader.readAsDataURL(file);
 }
 
-function removeLogo() { S.biz.logo = ""; save(); render(); toast("Logo eliminado"); }
+function removeLogo() { S.biz.logo = ""; save(); render(); toast("Logo restablecido"); }
 
 function ed(id, k, v) { const p = find(id); p[k] = v; if (k === "mode" && v === "unit") p.g = 0; save(); render(); }
 function del(id) { if (!confirm("¿Eliminar producto?")) return; S.products = S.products.filter(p => p.id !== id); save(); render(); }
@@ -873,19 +984,19 @@ async function copy(t) {
     let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
   }
 }
-async function exp() { toast(await copy(JSON.stringify(S)) ? "Respaldo copiado. Pégalo en un lugar seguro" : "No se pudo copiar"); }
+async function exp() { toast(await copy(JSON.stringify(S)) ? "Respaldo copiado" : "No se pudo copiar"); }
 function imp() {
   try {
     const d = JSON.parse($("#bk").value);
     if (!d.products) throw 0;
     if (!confirm("Esto reemplaza los datos actuales. ¿Continuar?")) return;
-    S = d; S.biz = S.biz || { name: "Mi Negocio", sub: "", logo: "" }; applyTheme(S.theme || "light"); save(); render(); toast("Respaldo importado");
+    S = d; S.biz = S.biz || { name: "Mi Negocio", sub: "", logo: "" }; S.cooks = S.cooks || []; applyTheme(S.theme || "light"); save(); render(); toast("Respaldo importado");
   } catch (e) { toast("Respaldo inválido"); }
 }
 
 function waText() {
   const r = rows();
-  let t = `📦 *${S.biz.name}* (FácilStock) — Cierre ${S.day}\n🕒 AM ${shTxt("AM")} | PM ${shTxt("PM")}\n\n`;
+  let t = `📦 *${S.biz.name}* (FácilStock) — Cierre ${S.day}\n☀️ AM: ${shTxt("AM")}\n🌙 PM: ${shTxt("PM")}\n\n`;
   r.forEach(({ p, t: x, tot }) => {
     const k = u => w(p) ? `${u} (${kg(u, p.g)})` : u;
     t += `▪️ *${p.name}*: AM ${k(x.am)} | PM ${k(x.pm)} | Total ${k(tot)}\n   🍳 ${k(p.thawed)}${p.daily ? "" : "  ❄️ " + k(p.frozen)}\n`;
@@ -901,7 +1012,6 @@ async function out(data, name) {
     try { await DL.save({ filename: name, data }); toast("Archivo listo ✅"); return; }
     catch (e) { if (!e || e.code !== "declined") toast("No se pudo guardar"); return; }
   }
-  // Fallback de descarga directa estándar en navegadores móviles y PC
   const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -909,62 +1019,238 @@ async function out(data, name) {
   toast("Descargando " + name + " ✅");
 }
 
+/* ================= PDF EJECUTIVO PROFESIONAL CON TABLAS Y KPIS ================= */
+function drawDefaultPdfLogo(d, x, y) {
+  d.setFillColor(245, 47, 65);
+  d.roundedRect(x, y, 14, 14, 3, 3, "F");
+  d.setFillColor(209, 29, 45);
+  d.triangle(x + 7, y + 3.2, x + 11.2, y + 5.2, x + 7, y + 7.5, "F");
+  d.triangle(x + 2.8, y + 5.2, x + 7, y + 7.5, x + 2.8, y + 10.5, "F");
+  d.setFillColor(255, 255, 255);
+  d.triangle(x + 5.5, y + 2.4, x + 8.5, y + 3.8, x + 7, y + 4.8, "F");
+  d.setDrawColor(255, 255, 255);
+  d.setLineWidth(0.6);
+  d.line(x + 2.2, y + 5.5, x + 0.8, y + 6.3);
+  d.line(x + 1.8, y + 7.8, x + 0.3, y + 8.8);
+}
+
 function pdf(kind) {
   if (!window.jspdf) return toast("PDF no disponible");
   const d = new jspdf.jsPDF();
-  let y = 44;
   const cl = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const ln = (t, b) => {
-    if (y > 280) { d.addPage(); y = 20; }
-    d.setFont("helvetica", b ? "bold" : "normal");
-    d.setTextColor(b ? 29 : 51, b ? 78 : 65, b ? 216 : 85);
-    d.text(cl(t), 14, y);
-    y += b ? 8 : 6;
-  };
 
-  // Encabezado Azul Profesional
-  d.setFillColor(29, 78, 216);
-  d.rect(0, 0, 210, 36, "F");
+  d.setFillColor(248, 250, 252);
+  d.rect(0, 0, 210, 34, "F");
+  d.setDrawColor(226, 232, 240);
+  d.line(0, 34, 210, 34);
 
-  let textX = 14;
+  let textX = 32;
   if (S.biz.logo) {
-    try {
-      d.addImage(S.biz.logo, "JPEG", 12, 5, 26, 26);
-      textX = 44;
-    } catch (e) {}
+    try { d.addImage(S.biz.logo, "JPEG", 14, 7, 18, 18); textX = 36; } catch (e) { drawDefaultPdfLogo(d, 14, 9); }
+  } else {
+    drawDefaultPdfLogo(d, 14, 9);
   }
 
-  d.setTextColor(255, 255, 255);
-  d.setFont("helvetica", "bold");
-  d.setFontSize(19);
-  d.text(cl((S.biz.name || "MI NEGOCIO").toUpperCase()), textX, 18);
+  d.setFont("helvetica", "normal"); d.setFontSize(13); d.setTextColor(51, 65, 85);
+  d.text("Facil", textX, 14);
+  d.setFont("helvetica", "bold"); d.setTextColor(245, 47, 65);
+  d.text("Stock", textX + 10.5, 14);
 
-  d.setFontSize(10);
-  d.setFont("helvetica", "normal");
-  const subLine = (S.biz.sub ? S.biz.sub + "  |  " : "") + "Fecha: " + S.day + "  |  Generado con FacilStock";
-  d.text(cl(subLine), textX, 26);
+  d.setFont("helvetica", "bold"); d.setFontSize(15); d.setTextColor(15, 23, 42);
+  d.text(cl((S.biz.name || "MI NEGOCIO").toUpperCase()), textX, 21.5);
 
-  d.setFontSize(10);
+  d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(100, 116, 139);
+  d.text(cl(S.biz.sub || "Control de Cocina y Bodega"), textX, 27);
+
+  d.setFont("helvetica", "bold"); d.setFontSize(10); d.setTextColor(15, 23, 42);
+  d.text(kind === "dia" ? "REPORTE DE CIERRE DIARIO" : `ESTADISTICAS (${PER} DIAS)`, 196, 14, { align: "right" });
+  d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(71, 85, 105);
+  d.text("Fecha: " + S.day, 196, 20, { align: "right" });
+  d.text("Emitido: " + hm(Date.now()), 196, 25.5, { align: "right" });
+
+  let y = 41;
+
   if (kind === "dia") {
-    ln("Cierre del dia - Turnos: AM " + shTxt("AM") + " | PM " + shTxt("PM"), 1);
-    rows().forEach(({ p, t, tot }) => {
-      const k = u => w(p) ? `${u} (${kg(u, p.g)})` : u;
-      ln(p.name + (w(p) ? " - " + p.g + " g" : ""), 1);
-      ln(`  AM ${k(t.am)}   PM ${k(t.pm)}   Total ${k(tot)}`);
-      ln(`  Descongelado ${k(p.thawed)}   Congelado ${p.daily ? "-" : k(p.frozen)}`);
+    d.setFillColor(241, 245, 249);
+    d.roundedRect(14, y, 182, 16, 2, 2, "F");
+    d.setFont("helvetica", "bold"); d.setFontSize(8.5); d.setTextColor(30, 58, 138);
+    d.text(cl("TURNO AM: " + shTxt("AM")), 18, y + 6);
+    d.setTextColor(180, 83, 9);
+    d.text(cl("TURNO PM: " + shTxt("PM")), 18, y + 12);
+    y += 21;
+
+    const rList = rows();
+    let totVendU = 0, totVendKg = 0, totDescU = 0, totDescKg = 0, totCongU = 0, totCongKg = 0;
+    rList.forEach(({ p, tot }) => {
+      totVendU += tot;
+      totDescU += p.thawed;
+      if (!p.daily) totCongU += p.frozen;
+      if (w(p)) {
+        totVendKg += (tot * p.g) / 1000;
+        totDescKg += (p.thawed * p.g) / 1000;
+        if (!p.daily) totCongKg += (p.frozen * p.g) / 1000;
+      }
     });
+
+    const kpis = [
+      { title: "CONSUMO TOTAL DIA", val: `${totVendU} u. (${fmt(totVendKg)} kg)`, bg: [254, 242, 242], fg: [220, 38, 38] },
+      { title: "STOCK DESCONGELADO", val: `${totDescU} u. (${fmt(totDescKg)} kg)`, bg: [255, 251, 235], fg: [217, 119, 6] },
+      { title: "STOCK CONGELADO", val: `${totCongU} u. (${fmt(totCongKg)} kg)`, bg: [240, 249, 255], fg: [2, 132, 199] }
+    ];
+    kpis.forEach((k, idx) => {
+      const bx = 14 + idx * 62;
+      d.setFillColor(...k.bg);
+      d.roundedRect(bx, y, 58, 15, 2, 2, "F");
+      d.setFont("helvetica", "bold"); d.setFontSize(7.5); d.setTextColor(100, 116, 139);
+      d.text(k.title, bx + 4, y + 5.5);
+      d.setFontSize(10); d.setTextColor(...k.fg);
+      d.text(cl(k.val), bx + 4, y + 11.5);
+    });
+    y += 21;
+
+    d.setFillColor(15, 23, 42);
+    d.rect(14, y, 182, 8, "F");
+    d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(255, 255, 255);
+    d.text("PRODUCTO", 17, y + 5.5);
+    d.text("TURNO AM", 86, y + 5.5, { align: "right" });
+    d.text("TURNO PM", 112, y + 5.5, { align: "right" });
+    d.text("TOTAL DIA", 138, y + 5.5, { align: "right" });
+    d.text("DESCONG.", 166, y + 5.5, { align: "right" });
+    d.text("CONGELADO", 193, y + 5.5, { align: "right" });
+    y += 8;
+
+    rList.forEach(({ p, t, tot }, idx) => {
+      if (y > 265) { d.addPage(); y = 20; }
+      if (idx % 2 === 1) {
+        d.setFillColor(248, 250, 252);
+        d.rect(14, y, 182, 7.5, "F");
+      }
+      d.setDrawColor(226, 232, 240);
+      d.line(14, y + 7.5, 196, y + 7.5);
+
+      const cell = u => w(p) ? `${u} (${fmt(u * p.g / 1000)}kg)` : `${u}`;
+      d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(15, 23, 42);
+      d.text(cl(p.name + (w(p) ? ` (${p.g}g)` : "")), 17, y + 5);
+
+      d.setFont("helvetica", "normal"); d.setTextColor(51, 65, 85);
+      d.text(cl(cell(t.am)), 86, y + 5, { align: "right" });
+      d.text(cl(cell(t.pm)), 112, y + 5, { align: "right" });
+
+      d.setFont("helvetica", "bold"); d.setTextColor(245, 47, 65);
+      d.text(cl(cell(tot)), 138, y + 5, { align: "right" });
+
+      d.setFont("helvetica", "normal"); d.setTextColor(180, 83, 9);
+      d.text(cl(cell(p.thawed)), 166, y + 5, { align: "right" });
+
+      d.setTextColor(2, 132, 199);
+      d.text(p.daily ? "-" : cl(cell(p.frozen)), 193, y + 5, { align: "right" });
+      y += 7.5;
+    });
+
+    if (y > 255) { d.addPage(); y = 30; }
+    y += 14;
+    d.setDrawColor(148, 163, 184);
+    d.line(14, y, 84, y);
+    d.line(126, y, 196, y);
+    d.setFont("helvetica", "normal"); d.setFontSize(8); d.setTextColor(100, 116, 139);
+    d.text(cl("Firma Responsable AM: " + (S.sh.AM.cook || "__________________")), 14, y + 4.5);
+    d.text(cl("Firma Responsable PM: " + (S.sh.PM.cook || "__________________")), 126, y + 4.5);
+
   } else {
-    ln(`Estadisticas ultimos ${PER} dias`, 1);
-    agg().forEach(x => {
-      ln(`${x.name}: ${line(x)}  | AM ${x.am} PM ${x.pm} | prom. ${fmt(x.tot / PER)}/dia`);
+    d.setFillColor(15, 23, 42);
+    d.rect(14, y, 182, 8, "F");
+    d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(255, 255, 255);
+    d.text("PRODUCTO", 17, y + 5.5);
+    d.text("TOTAL PERIODO", 115, y + 5.5, { align: "right" });
+    d.text("AM / PM", 152, y + 5.5, { align: "right" });
+    d.text("PROM. DIARIO", 193, y + 5.5, { align: "right" });
+    y += 8;
+
+    agg().forEach((x, idx) => {
+      if (y > 275) { d.addPage(); y = 20; }
+      if (idx % 2 === 1) { d.setFillColor(248, 250, 252); d.rect(14, y, 182, 7.5, "F"); }
+      d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(15, 23, 42);
+      d.text(cl(x.name), 17, y + 5);
+      d.setFont("helvetica", "normal");
+      d.text(cl(line(x)), 115, y + 5, { align: "right" });
+      d.text(`${x.am} / ${x.pm}`, 152, y + 5, { align: "right" });
+      d.text(`${fmt(x.tot / PER)} u./dia`, 193, y + 5, { align: "right" });
+      y += 7.5;
     });
   }
   out(d.output("blob"), "facilstock-" + kind + "-" + S.day + ".pdf");
-}
+    }
+  /* ================= MICRÓFONO ARRASTRABLE CON MEMORIA ================= */
+const micEl = $("#micBtn");
+let isDraggingMic = false, micMoved = false, dragOffX = 0, dragOffY = 0;
 
-// ================= MÓDULO DE CONTROL POR VOZ =================
+function applyMicPos() {
+  if (S.micPos && typeof S.micPos.x === "number" && typeof S.micPos.y === "number") {
+    micEl.style.right = "auto";
+    micEl.style.bottom = "auto";
+    micEl.style.left = Math.min(Math.max(8, S.micPos.x), window.innerWidth - 68) + "px";
+    micEl.style.top = Math.min(Math.max(68, S.micPos.y), window.innerHeight - 135) + "px";
+  } else {
+    micEl.style.left = "auto";
+    micEl.style.top = "auto";
+    micEl.style.right = "16px";
+    micEl.style.bottom = "calc(76px + env(safe-area-inset-bottom, 0px))";
+  }
+}
+function resetMicPos() { S.micPos = null; save(); applyMicPos(); toast("Micrófono devuelto a su esquina"); }
+applyMicPos();
+
+micEl.addEventListener("pointerdown", e => {
+  isDraggingMic = true;
+  micMoved = false;
+  const rect = micEl.getBoundingClientRect();
+  dragOffX = e.clientX - rect.left;
+  dragOffY = e.clientY - rect.top;
+  micEl.setPointerCapture(e.pointerId);
+});
+
+micEl.addEventListener("pointermove", e => {
+  if (!isDraggingMic) return;
+  const nx = e.clientX - dragOffX;
+  const ny = e.clientY - dragOffY;
+  const rect = micEl.getBoundingClientRect();
+  if (Math.abs(nx - rect.left) > 4 || Math.abs(ny - rect.top) > 4) micMoved = true;
+  if (micMoved) {
+    micEl.style.right = "auto";
+    micEl.style.bottom = "auto";
+    const clampedX = Math.min(Math.max(8, nx), window.innerWidth - 68);
+    const clampedY = Math.min(Math.max(68, ny), window.innerHeight - 135);
+    micEl.style.left = clampedX + "px";
+    micEl.style.top = clampedY + "px";
+    S.micPos = { x: clampedX, y: clampedY };
+  }
+});
+
+micEl.addEventListener("pointerup", e => {
+  if (!isDraggingMic) return;
+  isDraggingMic = false;
+  micEl.releasePointerCapture(e.pointerId);
+  if (micMoved) {
+    save();
+  } else {
+    toggleVoice();
+  }
+});
+
+/* ================= MÓDULO DE VOZ CONVERSACIONAL ================= */
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, listening = false, hideVBoxTimer = null;
+
+function speakReply(text) {
+  try {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "es-CL";
+    u.rate = 1.08;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
 
 function normTxt(str) {
   return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -995,6 +1281,43 @@ function findProductByVoice(spoken) {
   return null;
 }
 
+function executeSingleClause(clause, inheritedAction) {
+  const numMatch = clause.match(/\b(\d+)\b/);
+  const qty = numMatch ? parseInt(numMatch[1], 10) : 1;
+  const prod = findProductByVoice(clause);
+
+  let action = inheritedAction || "sale";
+  if (/(cuanto|queda|hay|stock|tengo)/.test(clause)) action = "query";
+  else if (/(descongela|saca|baja|pasa a frio|pasa a descongelado)/.test(clause)) action = "thaw";
+  else if (/(ingreso|ingresa|agrega|compra|llegaron|mete)/.test(clause)) action = "in";
+  else if (/(corrige|devuelve|resta|anula|equivoque|mas uno)/.test(clause)) action = "fix";
+  else if (/(salida|sale|salieron|vendi|vendieron|despache|se fueron)/.test(clause)) action = "sale";
+
+  if (!prod) return null;
+
+  if (action === "query") {
+    const msg = prod.daily
+      ? `Quedan ${prod.thawed} ${prod.name}`
+      : `Quedan ${prod.thawed} descongelados y ${prod.frozen} congelados de ${prod.name}`;
+    speakReply(msg);
+    return { action, text: `📊 ${msg}` };
+  }
+  if (action === "thaw") {
+    const mov = thaw(prod.id, qty);
+    return { action, text: mov > 0 ? `❄️➡️🍳 Descongelado: ${mov} ${prod.name}` : `⚠️ Sin congelado de ${prod.name}` };
+  }
+  if (action === "in") {
+    ingresoDirecto(prod.id, qty);
+    return { action, text: `📥 Ingreso: +${qty} ${prod.name}` };
+  }
+  if (action === "fix") {
+    const corr = fix(prod.id, qty);
+    return { action, text: corr > 0 ? `↩️ Corregido: +${corr} ${prod.name}` : `⚠️ Nada que corregir en ${prod.name}` };
+  }
+  const vend = sale(prod.id, qty);
+  return { action, text: vend > 0 ? `✅ Salida (${S.shift}): −${vend} ${prod.name}` : `⚠️ Sin stock de ${prod.name}` };
+}
+
 function processVoiceCommand(rawText) {
   const clean = wordsToNums(normTxt(rawText));
   $("#vText").textContent = `"${rawText}"`;
@@ -1006,94 +1329,77 @@ function processVoiceCommand(rawText) {
     if (clean.includes("inicia") || clean.includes("empieza") || clean.includes("abre")) {
       shStart();
       $("#vStatus").textContent = `✅ Turno ${S.shift} iniciado`;
+      speakReply(`Turno ${S.shift} iniciado`);
       return;
     }
     if (clean.includes("finaliza") || clean.includes("termina") || clean.includes("cierra")) {
       shEnd(true);
       $("#vStatus").textContent = `✅ Turno ${S.shift} finalizado`;
+      speakReply(`Turno ${S.shift} finalizado`);
       return;
     }
     $("#vStatus").textContent = `✅ Cambiado a turno ${S.shift}`;
     return;
   }
 
-  const numMatch = clean.match(/\b(\d+)\b/);
-  const qty = numMatch ? parseInt(numMatch[1], 10) : 1;
+  const clauses = clean.split(/\s*(?:,|\by\b|\bademas\b|\btambien\b)\s*/).filter(Boolean);
+  let lastAction = null;
+  const results = [];
 
-  const prod = findProductByVoice(clean);
-  if (!prod) {
-    $("#vStatus").textContent = "❌ Producto no reconocido";
-    toast("No encontré ese producto en la lista");
-    return;
+  for (const cl of clauses) {
+    const res = executeSingleClause(cl, lastAction);
+    if (res) {
+      lastAction = res.action;
+      results.push(res.text);
+    }
   }
 
-  if (clean.includes("descongela") || clean.includes("saca del congelador") || clean.includes("baja")) {
-    if (prod.daily) {
-      $("#vStatus").textContent = "⚠️ Producto diario";
-      return toast(prod.name + " no usa congelado");
-    }
-    const mov = thaw(prod.id, qty);
-    if (mov > 0) {
-      $("#vStatus").textContent = `❄️➡️🍳 Descongelado: ${mov} ${prod.name}`;
-      toast(`❄️➡️🍳 +${mov} ${prod.name} a descongelado`);
-    }
-  } else if (clean.includes("ingreso") || clean.includes("ingresa") || clean.includes("agrega") || clean.includes("compra") || clean.includes("llegaron")) {
-    ingresoDirecto(prod.id, qty);
-    $("#vStatus").textContent = `📥 Ingreso: +${qty} ${prod.name}`;
-  } else if (clean.includes("corrige") || clean.includes("devuelve") || clean.includes("suma uno") || clean.includes("mas uno")) {
-    const corr = fix(prod.id, qty);
-    if (corr > 0) {
-      $("#vStatus").textContent = `↩️ Corregido: +${corr} ${prod.name}`;
-      toast(`↩️ Corregido +${corr} ${prod.name}`);
-    }
+  if (results.length > 0) {
+    $("#vStatus").textContent = results.join("  |  ");
+    if (results.length > 1) toast(results.join(" · "));
   } else {
-    const vend = sale(prod.id, qty);
-    if (vend > 0) {
-      $("#vStatus").textContent = `✅ Salida (${S.shift}): −${vend} ${prod.name}`;
-      toast(`−${vend} ${prod.name} (${S.shift})`);
-    }
+    $("#vStatus").textContent = "❌ No reconocí el producto";
+    toast("No entendí qué producto dijiste");
   }
 }
 
 function toggleVoice() {
-  if (!SpeechRec) {
-    toast("Tu navegador no soporta reconocimiento de voz. Prueba en Chrome o Safari.");
-    return;
-  }
-  if (listening && rec) {
-    rec.stop();
-    return;
-  }
+  if (!SpeechRec) return toast("Tu navegador no soporta reconocimiento de voz");
+  if (listening && rec) { rec.stop(); return; }
+
   rec = new SpeechRec();
   rec.lang = "es-CL";
-  rec.interimResults = false;
+  rec.interimResults = true;
   rec.maxAlternatives = 1;
 
   rec.onstart = () => {
     listening = true;
     clearTimeout(hideVBoxTimer);
-    $("#micBtn").classList.add("rec");
+    micEl.classList.add("rec");
     $("#voiceBox").style.display = "block";
     $("#vStatus").textContent = "🎙️ Escuchando...";
-    $("#vText").textContent = "Habla ahora...";
+    $("#vText").textContent = "Habla con naturalidad...";
   };
 
   rec.onresult = e => {
-    const transcript = e.results[0][0].transcript;
-    processVoiceCommand(transcript);
+    let transcript = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      transcript += e.results[i][0].transcript;
+    }
+    $("#vText").textContent = transcript;
+    if (e.results[e.results.length - 1].isFinal) {
+      processVoiceCommand(transcript);
+    }
   };
 
   rec.onerror = e => {
-    $("#vStatus").textContent = "⚠️ Error de micrófono";
-    $("#vText").textContent = e.error === "not-allowed" ? "Permiso de micrófono denegado" : "No se escuchó bien, intenta de nuevo";
+    $("#vStatus").textContent = "⚠️ Error de micrófono: " + e.error;
   };
 
   rec.onend = () => {
     listening = false;
-    $("#micBtn").classList.remove("rec");
-    hideVBoxTimer = setTimeout(() => {
-      $("#voiceBox").style.display = "none";
-    }, 4500);
+    micEl.classList.remove("rec");
+    hideVBoxTimer = setTimeout(() => { $("#voiceBox").style.display = "none"; }, 3800);
   };
 
   rec.start();
@@ -1103,4 +1409,3 @@ render();
 </script>
 </body>
 </html>
-```
