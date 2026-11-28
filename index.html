@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es" data-theme="light">
 <head>
@@ -667,4 +667,440 @@ function sale(id, n = 1) {
 }
 function fix(id, n = 1) {
   if (!shOn()) { toast("Primero inicia el turno " + S.shift); return 0; }
-  const p = find(id), t = td(i
+  const p = find(id), t = td(id), k = S.shift.toLowerCase();
+  if (t[k] <= 0) { toast("Nada que corregir en este turno"); return 0; }
+  const cant = Math.min(n, t[k]);
+  t[k] -= cant; p.thawed += cant; save(); render(); return cant;
+}
+function ingresoDirecto(id, n) {
+  const p = find(id);
+  if (p.daily) p.thawed += n; else p.frozen += n;
+  td(id).start += n;
+  save(); render();
+  toast("+" + n + (w(p) ? " = " + kg(n, p.g) : " unid."));
+}
+function ingreso(id) {
+  const p = find(id);
+  ask("Ingreso de " + p.name + " (" + (w(p) ? "bolsas/porciones" : "unidades") + ")", n => ingresoDirecto(id, n));
+}
+
+function updateHeaderBrand() {
+  $("#bizSub").textContent = S.biz.name || "Mi Negocio";
+  $("#dt").textContent = S.day;
+  const badge = $("#hdrLogo");
+  if (S.biz.logo) {
+    badge.innerHTML = `<img src="${S.biz.logo}" alt="Logo">`;
+  } else {
+    badge.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
+  }
+}
+
+function render() {
+  updateHeaderBrand();
+  $("#sAM").classList.toggle("on", S.shift === "AM");
+  $("#sPM").classList.toggle("on", S.shift === "PM");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === TAB));
+  document.querySelector(".shift").style.display = TAB === "stock" ? "flex" : "none";
+  $("#micBtn").style.display = TAB === "stock" ? "flex" : "none";
+  if (TAB !== "stock") $("#voiceBox").style.display = "none";
+  $("#sp").innerHTML = shBtn();
+  $("#app").innerHTML = { stock: vStock, res: vRes, est: vEst, cfg: vCfg }[TAB]();
+}
+
+function vStock() {
+  const guia = `<div id="voiceHelp">🎙️ <b>Comandos de voz:</b> <i>"Salida 2 vacuno"</i> · <i>"Descongela 4 pollo sándwich"</i> · <i>"Ingreso 10 mechada"</i> · <i>"Iniciar turno AM"</i></div>`;
+  return guia + S.products.map(p => {
+    const lw = p.thawed < p.min || (p.thawed + p.frozen) < p.min;
+    const frz = p.daily ? "" : `<div class="box f"><div class="l">❄️ Congelado</div><div class="n">${p.frozen}</div><div class="k">${w(p) ? kg(p.frozen, p.g) : "unid."}</div></div>`;
+    return `<div class="card ${lw ? "low" : ""}">
+      <div class="top"><b>${esc(p.name)}</b><span class="tag">${w(p) ? p.g + " g c/u" : "Unidad simple"}</span></div>
+      ${lw ? `<div class="alert">⚠️ Stock bajo (mín. ${p.min})</div>` : ""}
+      <div class="pair">${frz}<div class="box t ${p.daily ? "only" : ""}"><div class="l">${p.daily ? "📅 Stock del día" : "🍳 Descongelado"}</div><div class="n">${p.thawed}</div><div class="k">${w(p) ? kg(p.thawed, p.g) : "unid."}</div></div></div>
+      <div class="row"><button class="b sale" onclick="sale('${p.id}')">− Salida</button><button class="b fix" onclick="fix('${p.id}')">+1</button></div>
+      <div class="row">${p.daily ? "" : `<button class="b thaw sm" onclick="thaw('${p.id}',1)">❄️➡️🍳 1</button><button class="b thaw sm" onclick="ask('Descongelar cuántas?',n=>thaw('${p.id}',n))">❄️➡️🍳 N</button>`}<button class="b in sm" onclick="ingreso('${p.id}')">📥 Ingreso</button></div>
+    </div>`;
+  }).join("");
+}
+
+const shTxt = n => { const x = S.sh[n]; return x.s ? hm(x.s) + "–" + (x.e ? hm(x.e) : "en curso") : "sin iniciar"; };
+function rows() { return S.products.map(p => { const t = td(p.id); return { p, t, tot: t.am + t.pm }; }); }
+
+function vRes() {
+  const r = rows();
+  let h = `<div class="card"><b>Resumen del día · ${S.day}</b><div class="tag" style="margin-top:4px">${esc(S.biz.name)} · AM: ${shTxt("AM")} · PM: ${shTxt("PM")}</div><div class="scroll"><table><tr><th>Producto</th><th>Inicio</th><th>AM</th><th>PM</th><th>Vendido</th><th>Desc.</th><th>Cong.</th></tr>`;
+  r.forEach(({ p, t, tot }) => {
+    const c = u => w(p) ? `${u}<br><small>${kg(u, p.g)}</small>` : u;
+    h += `<tr><td>${esc(p.name)}<br><small>${w(p) ? p.g + " g" : "unid."}</small></td><td>${c(t.start)}</td><td>${c(t.am)}</td><td>${c(t.pm)}</td><td><b>${c(tot)}</b></td><td>${c(p.thawed)}</td><td>${p.daily ? "–" : c(p.frozen)}</td></tr>`;
+  });
+  return h + `</table></div></div>
+    <button class="b gray" style="width:100%;margin-bottom:8px" onclick="copyWA()">💬 Copiar resumen para WhatsApp</button>
+    <button class="b" style="width:100%;margin-bottom:8px" onclick="pdf('dia')">📄 Descargar reporte en PDF</button>
+    <button class="b del sm" style="width:100%;font-size:15px" onclick="closeDay()">🔒 Cerrar día / Reiniciar turnos</button>`;
+}
+
+function closeDay() {
+  if (!confirm("¿Cerrar el día? Se guardará el historial y los contadores AM/PM volverán a cero.")) return;
+  S.history.push({ date: S.day, rows: S.products.map(p => { const t = td(p.id); return { name: p.name, g: p.g, w: w(p), am: t.am, pm: t.pm }; }) });
+  S.sh = { AM: {}, PM: {} };
+  S.today = {};
+  S.products.forEach(p => S.today[p.id] = { am: 0, pm: 0, start: p.frozen + p.thawed });
+  S.day = new Date().toISOString().slice(0, 10);
+  save(); render(); toast("Día cerrado y guardado");
+}
+
+function agg() {
+  const lim = Date.now() - PER * 864e5, m = {};
+  S.history.filter(h => new Date(h.date + "T12:00:00") >= lim).forEach(h => h.rows.forEach(r => {
+    const x = m[r.name] || (m[r.name] = { name: r.name, g: r.g, w: r.w, am: 0, pm: 0 });
+    x.am += r.am; x.pm += r.pm;
+  }));
+  return Object.values(m).map(x => ({ ...x, tot: x.am + x.pm })).sort((a, b) => b.tot - a.tot);
+}
+const line = x => x.w ? `${x.tot} u. = ${kg(x.tot, x.g)}` : `${x.tot} u.`;
+
+function vEst() {
+  const a = agg();
+  const chips = `<div class="chips">${[7, 30, 90].map(n => `<button class="${PER === n ? "on" : ""}" onclick="PER=${n};render()">${n} días</button>`).join("")}</div>`;
+  if (!a.length) return chips + `<div class="card">Aún no hay datos. Usa “Cerrar día” en Resumen para guardar el historial.</div>`;
+  const rk = l => l.map((x, i) => `<div class="top" style="padding:4px 0"><span>${i + 1}. ${esc(x.name)}</span><b>${line(x)}</b></div>`).join("");
+  const mx = Math.max(...a.map(x => x.am + x.pm), 1);
+  const bars = a.map(x => `<div><div class="top"><span>${esc(x.name)}</span><small>AM ${x.am} · PM ${x.pm}</small></div><div class="bar"><i style="width:${x.am / mx * 100}%;background:var(--th)"></i><i style="width:${x.pm / mx * 100}%;background:var(--fz)"></i></div></div>`).join("");
+  const avg = a.map(x => `<div class="top" style="padding:4px 0"><span>${esc(x.name)}</span><b>${fmt(x.tot / PER)} u./día${x.w ? " (" + fmt(x.tot * x.g / 1000 / PER) + " kg)" : ""}</b></div>`).join("");
+  return chips +
+    `<div class="card"><b>🏆 Más consumidos</b>${rk(a.slice(0, 5))}</div>` +
+    `<div class="card"><b>🐌 Menos consumidos</b>${rk(a.slice(-5).reverse())}</div>` +
+    `<div class="card"><b>📈 Promedio diario</b>${avg}</div>` +
+    `<div class="card"><b>AM <span style="color:var(--th)">■</span> vs PM <span style="color:var(--fz)">■</span></b><div style="margin-top:8px">${bars}</div></div>` +
+    `<button class="b" style="width:100%" onclick="pdf('est')">📄 Descargar estadísticas en PDF</button>`;
+}
+
+function vCfg() {
+  const logoPrev = S.biz.logo ? `<img src="${S.biz.logo}" alt="Logo">` : `<span>🏢</span>`;
+  return `
+    <h2>Apariencia</h2>
+    <div class="card">
+      <label>Tema visual de la aplicación</label>
+      <select onchange="applyTheme(this.value)">
+        <option value="light" ${S.theme === "light" ? "selected" : ""}>☀️ Claro (Azul Profesional y Blanco)</option>
+        <option value="dark" ${S.theme === "dark" ? "selected" : ""}>🌙 Modo Oscuro</option>
+        <option value="auto" ${S.theme === "auto" ? "selected" : ""}>📱 Automático (Según el celular)</option>
+      </select>
+    </div>
+
+    <h2>Datos de tu negocio (para informes)</h2>
+    <div class="card">
+      <div class="g2" style="margin-top:0">
+        <div>
+          <label>Nombre del local / negocio</label>
+          <input value="${esc(S.biz.name)}" placeholder="Ej: Mi Cafetería" onchange="edBiz('name',this.value)">
+        </div>
+        <div>
+          <label>Subtítulo en PDF</label>
+          <input value="${esc(S.biz.sub)}" placeholder="Ej: Cocina y Salón" onchange="edBiz('sub',this.value)">
+        </div>
+      </div>
+      <div class="logo-setup">
+        <div class="logo-preview">${logoPrev}</div>
+        <div style="flex:1;min-width:0">
+          <label>Logo para reportes PDF</label>
+          <input type="file" accept="image/*" onchange="uploadLogo(this)" style="padding:6px;font-size:12px">
+          ${S.biz.logo ? `<button class="b del sm" style="margin-top:6px;min-height:34px;padding:4px 10px" onclick="removeLogo()">Quitar logo</button>` : ""}
+        </div>
+      </div>
+    </div>
+
+    <h2>Productos en inventario</h2>` +
+    S.products.map(p => `<div class="card">
+      <input value="${esc(p.name)}" onchange="ed('${p.id}','name',this.value)" style="font-weight:700">
+      <div class="g2">
+        <div><label>Modalidad</label><select onchange="ed('${p.id}','mode',this.value)"><option value="porcion" ${p.mode === "porcion" ? "selected" : ""}>A · Porción con peso</option><option value="unit" ${p.mode === "unit" ? "selected" : ""}>B · Unidad simple</option></select></div>
+        <div><label>Gramos por porción</label><input type="number" value="${p.g}" onchange="ed('${p.id}','g',+this.value)"></div>
+        <div><label>Mínimo (alerta)</label><input type="number" value="${p.min}" onchange="ed('${p.id}','min',+this.value)"></div>
+        <div><label>Tipo</label><select onchange="ed('${p.id}','daily',this.value==='1')"><option value="0" ${!p.daily ? "selected" : ""}>Congelado + descong.</option><option value="1" ${p.daily ? "selected" : ""}>Solo stock diario</option></select></div>
+      </div>
+      <button class="b del sm" style="width:100%;margin-top:10px;font-size:14px" onclick="del('${p.id}')">Eliminar producto</button>
+    </div>`).join("") +
+    `<button class="b in" style="width:100%" onclick="addP()">➕ Agregar producto</button>
+    <h2>Respaldo de datos</h2>
+    <div class="card">
+      <div class="row" style="margin-top:0">
+        <button class="b gray sm" onclick="exp()">Copiar respaldo</button>
+        <button class="b gray sm" onclick="out(JSON.stringify(S),'respaldo-facilstock.json')">Descargar .json</button>
+        <button class="b gray sm" onclick="imp()">Importar</button>
+      </div>
+      <textarea id="bk" placeholder="Pega aquí el código de respaldo para importar…"></textarea>
+    </div>`;
+}
+
+function edBiz(k, v) { S.biz[k] = v.trim() || (k === "name" ? "Mi Negocio" : ""); save(); updateHeaderBrand(); toast("Datos actualizados"); }
+
+// Redimensiona y guarda el logo en base64 ligero para no llenar localStorage y garantizar compatibilidad PDF
+function uploadLogo(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const max = 220;
+      let w = img.width, h = img.height;
+      if (w > h) { if (w > max) { h *= max / w; w = max; } }
+      else { if (h > max) { w *= max / h; h = max; } }
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      S.biz.logo = canvas.toDataURL("image/jpeg", 0.85);
+      save(); render(); toast("Logo guardado para tus informes ✅");
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeLogo() { S.biz.logo = ""; save(); render(); toast("Logo eliminado"); }
+
+function ed(id, k, v) { const p = find(id); p[k] = v; if (k === "mode" && v === "unit") p.g = 0; save(); render(); }
+function del(id) { if (!confirm("¿Eliminar producto?")) return; S.products = S.products.filter(p => p.id !== id); save(); render(); }
+function addP() { const p = P("Nuevo producto", 180, 0, 0); S.products.push(p); td(p.id); save(); render(); scrollTo(0, document.body.scrollHeight); }
+
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
+  }
+}
+async function exp() { toast(await copy(JSON.stringify(S)) ? "Respaldo copiado. Pégalo en un lugar seguro" : "No se pudo copiar"); }
+function imp() {
+  try {
+    const d = JSON.parse($("#bk").value);
+    if (!d.products) throw 0;
+    if (!confirm("Esto reemplaza los datos actuales. ¿Continuar?")) return;
+    S = d; S.biz = S.biz || { name: "Mi Negocio", sub: "", logo: "" }; applyTheme(S.theme || "light"); save(); render(); toast("Respaldo importado");
+  } catch (e) { toast("Respaldo inválido"); }
+}
+
+function waText() {
+  const r = rows();
+  let t = `📦 *${S.biz.name}* (FácilStock) — Cierre ${S.day}\n🕒 AM ${shTxt("AM")} | PM ${shTxt("PM")}\n\n`;
+  r.forEach(({ p, t: x, tot }) => {
+    const k = u => w(p) ? `${u} (${kg(u, p.g)})` : u;
+    t += `▪️ *${p.name}*: AM ${k(x.am)} | PM ${k(x.pm)} | Total ${k(tot)}\n   🍳 ${k(p.thawed)}${p.daily ? "" : "  ❄️ " + k(p.frozen)}\n`;
+  });
+  return t + `\n⚠️ Stock bajo: ${S.products.filter(p => p.thawed < p.min).map(p => p.name).join(", ") || "ninguno"}`;
+}
+async function copyWA() { toast(await copy(waText()) ? "Resumen copiado ✅" : "No se pudo copiar"); }
+
+let DL = null;
+try { window.claude && claude.use("downloads").then(d => DL = d).catch(() => {}); } catch (e) {}
+async function out(data, name) {
+  if (DL) {
+    try { await DL.save({ filename: name, data }); toast("Archivo listo ✅"); return; }
+    catch (e) { if (!e || e.code !== "declined") toast("No se pudo guardar"); return; }
+  }
+  // Fallback de descarga directa estándar en navegadores móviles y PC
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast("Descargando " + name + " ✅");
+}
+
+function pdf(kind) {
+  if (!window.jspdf) return toast("PDF no disponible");
+  const d = new jspdf.jsPDF();
+  let y = 44;
+  const cl = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const ln = (t, b) => {
+    if (y > 280) { d.addPage(); y = 20; }
+    d.setFont("helvetica", b ? "bold" : "normal");
+    d.setTextColor(b ? 29 : 51, b ? 78 : 65, b ? 216 : 85);
+    d.text(cl(t), 14, y);
+    y += b ? 8 : 6;
+  };
+
+  // Encabezado Azul Profesional
+  d.setFillColor(29, 78, 216);
+  d.rect(0, 0, 210, 36, "F");
+
+  let textX = 14;
+  if (S.biz.logo) {
+    try {
+      d.addImage(S.biz.logo, "JPEG", 12, 5, 26, 26);
+      textX = 44;
+    } catch (e) {}
+  }
+
+  d.setTextColor(255, 255, 255);
+  d.setFont("helvetica", "bold");
+  d.setFontSize(19);
+  d.text(cl((S.biz.name || "MI NEGOCIO").toUpperCase()), textX, 18);
+
+  d.setFontSize(10);
+  d.setFont("helvetica", "normal");
+  const subLine = (S.biz.sub ? S.biz.sub + "  |  " : "") + "Fecha: " + S.day + "  |  Generado con FacilStock";
+  d.text(cl(subLine), textX, 26);
+
+  d.setFontSize(10);
+  if (kind === "dia") {
+    ln("Cierre del dia - Turnos: AM " + shTxt("AM") + " | PM " + shTxt("PM"), 1);
+    rows().forEach(({ p, t, tot }) => {
+      const k = u => w(p) ? `${u} (${kg(u, p.g)})` : u;
+      ln(p.name + (w(p) ? " - " + p.g + " g" : ""), 1);
+      ln(`  AM ${k(t.am)}   PM ${k(t.pm)}   Total ${k(tot)}`);
+      ln(`  Descongelado ${k(p.thawed)}   Congelado ${p.daily ? "-" : k(p.frozen)}`);
+    });
+  } else {
+    ln(`Estadisticas ultimos ${PER} dias`, 1);
+    agg().forEach(x => {
+      ln(`${x.name}: ${line(x)}  | AM ${x.am} PM ${x.pm} | prom. ${fmt(x.tot / PER)}/dia`);
+    });
+  }
+  out(d.output("blob"), "facilstock-" + kind + "-" + S.day + ".pdf");
+}
+
+// ================= MÓDULO DE CONTROL POR VOZ =================
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, hideVBoxTimer = null;
+
+function normTxt(str) {
+  return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+function wordsToNums(str) {
+  const map = {
+    "un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
+    "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12,
+    "trece": 13, "catorce": 14, "quince": 15, "veinte": 20, "treinta": 30, "cuarenta": 40, "cincuenta": 50
+  };
+  return str.split(/\s+/).map(w => map[w] !== undefined ? map[w] : w).join(" ");
+}
+
+function findProductByVoice(spoken) {
+  const sorted = [...S.products].sort((a, b) => b.name.length - a.name.length);
+  for (const p of sorted) {
+    const pName = normTxt(p.name);
+    if (spoken.includes(pName)) return p;
+    const singular = pName.replace(/s\b/g, "");
+    if (singular.length > 3 && spoken.includes(singular)) return p;
+  }
+  if (spoken.includes("pollo")) return S.products.find(p => normTxt(p.name).includes("pollo"));
+  if (spoken.includes("salmon")) return S.products.find(p => normTxt(p.name).includes("salmon"));
+  if (spoken.includes("hamburguesa") || spoken.includes("lenteja")) return S.products.find(p => normTxt(p.name).includes("lenteja"));
+  if (spoken.includes("huevo")) return S.products.find(p => normTxt(p.name).includes("huevo"));
+  if (spoken.includes("trutro")) return S.products.find(p => normTxt(p.name).includes("trutro"));
+  return null;
+}
+
+function processVoiceCommand(rawText) {
+  const clean = wordsToNums(normTxt(rawText));
+  $("#vText").textContent = `"${rawText}"`;
+
+  if (clean.includes("turno")) {
+    if (clean.includes("am") || clean.includes("manana")) setShift("AM");
+    else if (clean.includes("pm") || clean.includes("tarde")) setShift("PM");
+
+    if (clean.includes("inicia") || clean.includes("empieza") || clean.includes("abre")) {
+      shStart();
+      $("#vStatus").textContent = `✅ Turno ${S.shift} iniciado`;
+      return;
+    }
+    if (clean.includes("finaliza") || clean.includes("termina") || clean.includes("cierra")) {
+      shEnd(true);
+      $("#vStatus").textContent = `✅ Turno ${S.shift} finalizado`;
+      return;
+    }
+    $("#vStatus").textContent = `✅ Cambiado a turno ${S.shift}`;
+    return;
+  }
+
+  const numMatch = clean.match(/\b(\d+)\b/);
+  const qty = numMatch ? parseInt(numMatch[1], 10) : 1;
+
+  const prod = findProductByVoice(clean);
+  if (!prod) {
+    $("#vStatus").textContent = "❌ Producto no reconocido";
+    toast("No encontré ese producto en la lista");
+    return;
+  }
+
+  if (clean.includes("descongela") || clean.includes("saca del congelador") || clean.includes("baja")) {
+    if (prod.daily) {
+      $("#vStatus").textContent = "⚠️ Producto diario";
+      return toast(prod.name + " no usa congelado");
+    }
+    const mov = thaw(prod.id, qty);
+    if (mov > 0) {
+      $("#vStatus").textContent = `❄️➡️🍳 Descongelado: ${mov} ${prod.name}`;
+      toast(`❄️➡️🍳 +${mov} ${prod.name} a descongelado`);
+    }
+  } else if (clean.includes("ingreso") || clean.includes("ingresa") || clean.includes("agrega") || clean.includes("compra") || clean.includes("llegaron")) {
+    ingresoDirecto(prod.id, qty);
+    $("#vStatus").textContent = `📥 Ingreso: +${qty} ${prod.name}`;
+  } else if (clean.includes("corrige") || clean.includes("devuelve") || clean.includes("suma uno") || clean.includes("mas uno")) {
+    const corr = fix(prod.id, qty);
+    if (corr > 0) {
+      $("#vStatus").textContent = `↩️ Corregido: +${corr} ${prod.name}`;
+      toast(`↩️ Corregido +${corr} ${prod.name}`);
+    }
+  } else {
+    const vend = sale(prod.id, qty);
+    if (vend > 0) {
+      $("#vStatus").textContent = `✅ Salida (${S.shift}): −${vend} ${prod.name}`;
+      toast(`−${vend} ${prod.name} (${S.shift})`);
+    }
+  }
+}
+
+function toggleVoice() {
+  if (!SpeechRec) {
+    toast("Tu navegador no soporta reconocimiento de voz. Prueba en Chrome o Safari.");
+    return;
+  }
+  if (listening && rec) {
+    rec.stop();
+    return;
+  }
+  rec = new SpeechRec();
+  rec.lang = "es-CL";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  rec.onstart = () => {
+    listening = true;
+    clearTimeout(hideVBoxTimer);
+    $("#micBtn").classList.add("rec");
+    $("#voiceBox").style.display = "block";
+    $("#vStatus").textContent = "🎙️ Escuchando...";
+    $("#vText").textContent = "Habla ahora...";
+  };
+
+  rec.onresult = e => {
+    const transcript = e.results[0][0].transcript;
+    processVoiceCommand(transcript);
+  };
+
+  rec.onerror = e => {
+    $("#vStatus").textContent = "⚠️ Error de micrófono";
+    $("#vText").textContent = e.error === "not-allowed" ? "Permiso de micrófono denegado" : "No se escuchó bien, intenta de nuevo";
+  };
+
+  rec.onend = () => {
+    listening = false;
+    $("#micBtn").classList.remove("rec");
+    hideVBoxTimer = setTimeout(() => {
+      $("#voiceBox").style.display = "none";
+    }, 4500);
+  };
+
+  rec.start();
+}
+
+render();
+</script>
+</body>
+</html>
+```
