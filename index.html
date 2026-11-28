@@ -1,1411 +1,2303 @@
-<!DOCTYPE html>
-<html lang="es" data-theme="light">
+ <!DOCTYPE html>
+<html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FácilStock - Control de Inventario</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<style>
-/* ================= VARIABLES DE DISEÑO ================= */
-:root {
-  --bg: #f4f7fb;
-  --card: #ffffff;
-  --cr: #e8effa;
-  --g1: #f52f41;       /* Rojo vibrante comercial */
-  --g2: #ff4d5e;
-  --g3: #b91c2b;
-  --bl1: #1d4ed8;      /* Azul cobalto apoyo */
-  --bl3: #1e3a8a;
-  --tx: #0f172a;
-  --mu: #64748b;
-  --bd: #dce4ef;
-  --card-sh: #cbd5e1;
-  --fz: #0284c7;
-  --fzb: #e0f2fe;
-  --th: #d97706;
-  --thb: #fef3c7;
-  --rd: #dc2626;
-  --rdb: #fee2e2;
-  --ok: #059669;
-  --input-bg: #f8fafc;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FácilStock · Control de Cocina y Turnos</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #e11d48;
+      --primary-dark: #be123c;
+      --primary-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --danger: #dc2626;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
 
-html[data-theme="dark"] {
-  --bg: #0b1120;
-  --card: #151f32;
-  --cr: #1e293b;
-  --g1: #ff4757;
-  --g2: #ff6b81;
-  --g3: #b91c2b;
-  --bl1: #3b82f6;
-  --bl3: #1d4ed8;
-  --tx: #f1f5f9;
-  --mu: #94a3b8;
-  --bd: #283548;
-  --card-sh: #070b14;
-  --fz: #38bdf8;
-  --fzb: #0c2d48;
-  --th: #fbbf24;
-  --thb: #3b270c;
-  --rd: #f87171;
-  --rdb: #451a1a;
-  --ok: #10b981;
-  --input-bg: #0f172a;
-}
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #f43f5e;
+      --primary-dark: #e11d48;
+      --primary-soft: rgba(244, 63, 94, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
 
-@media (prefers-color-scheme: dark) {
-  html[data-theme="auto"] {
-    --bg: #0b1120;
-    --card: #151f32;
-    --cr: #1e293b;
-    --g1: #ff4757;
-    --g2: #ff6b81;
-    --g3: #b91c2b;
-    --bl1: #3b82f6;
-    --bl3: #1d4ed8;
-    --tx: #f1f5f9;
-    --mu: #94a3b8;
-    --bd: #283548;
-    --card-sh: #070b14;
-    --fz: #38bdf8;
-    --fzb: #0c2d48;
-    --th: #fbbf24;
-    --thb: #3b270c;
-    --rd: #f87171;
-    --rdb: #451a1a;
-    --ok: #10b981;
-    --input-bg: #0f172a;
-  }
-}
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      transition: background 0.2s, color 0.2s;
+    }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--tx);
-  font: 16px/1.35 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  padding-bottom: 92px;
-  transition: background-color 0.2s, color 0.2s;
-}
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
 
-/* ENCABEZADO COMERCIAL MODERNO */
-header {
-  background: var(--card);
-  color: var(--tx);
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  position: sticky;
-  top: env(safe-area-inset-top, 0px);
-  z-index: 5;
-  border-bottom: 1px solid var(--bd);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
-}
-.brand-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.brand-badge {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  overflow: hidden;
-}
-.brand-badge img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
-}
-.brand-title {
-  font-size: 20px;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-.brand-title .f-light { font-weight: 400; color: var(--tx); }
-.brand-title .f-bold { font-weight: 900; color: var(--g1); }
-header small {
-  color: var(--mu);
-  font-size: 11.5px;
-  font-weight: 600;
-  display: block;
-  margin-top: 2px;
-}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
 
-/* BARRA DE TURNOS AM / PM + COCINERA */
-.shift {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 12px;
-  position: sticky;
-  top: calc(63px + env(safe-area-inset-top, 0px));
-  background: var(--bg);
-  z-index: 4;
-}
-.shift button.sh-tab {
-  flex: 1;
-  padding: 10px 8px;
-  border-radius: 14px;
-  border: 1px solid var(--bd);
-  background: var(--card);
-  color: var(--tx);
-  font-weight: 800;
-  font-size: 13.5px;
-  box-shadow: 0 4px 0 var(--card-sh), 0 6px 10px rgba(0, 0, 0, 0.05);
-  transition: 0.1s;
-  cursor: pointer;
-}
-.shift button.sh-tab.on {
-  background: linear-gradient(180deg, #ff4757, #f52f41);
-  color: #ffffff;
-  border-color: #d11d2d;
-  box-shadow: 0 4px 0 #9f1220, 0 6px 12px rgba(245, 47, 65, 0.25);
-}
-.shift button.sh-tab:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--g3);
-}
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
 
-.sp {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  background: var(--card);
-  color: var(--tx);
-  border: 1px solid var(--bd);
-  border-radius: 13px;
-  padding: 8px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-}
-.sp-top {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.sp-top span { flex: 1; }
-.sp button {
-  flex: none;
-  padding: 8px 12px;
-  font-size: 13px;
-  border-radius: 10px;
-  border: 0;
-  color: #fff;
-  font-weight: 700;
-  cursor: pointer;
-}
-.sp button.on { background: linear-gradient(#2563eb, #1d4ed8); box-shadow: 0 3px 0 #1e3a8a; }
-.sp button.end { background: linear-gradient(#ea580c, #c2410c); box-shadow: 0 3px 0 #7c2d12; }
-.sp button.gray { background: linear-gradient(#64748b, #475569); box-shadow: 0 3px 0 #334155; }
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
-.cook-bar {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--bd);
-}
-.cook-bar label {
-  margin: 0;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--mu);
-}
-.cook-bar select, .cook-bar input {
-  padding: 6px 8px;
-  font-size: 13px;
-  border-radius: 8px;
-  height: 34px;
-}
+    .brand-info {
+      min-width: 0;
+    }
 
-/* ANIMACIONES DE PESTAÑAS */
-@keyframes inR { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes inL { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
-main.fromR { animation: inR 0.22s ease-out; }
-main.fromL { animation: inL 0.22s ease-out; }
-main { min-height: 60vh; padding: 4px 12px; max-width: 680px; margin: 0 auto; }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.1;
+    }
 
-/* TARJETAS DE PRODUCTO */
-.card {
-  background: var(--card);
-  border: 1px solid var(--bd);
-  border-radius: 18px;
-  padding: 13px;
-  margin-bottom: 14px;
-  box-shadow: 0 4px 0 var(--card-sh), 0 8px 16px rgba(15, 23, 42, 0.05);
-}
-.card.low { border: 2px solid var(--rd); }
-.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.top b { font-size: 18px; letter-spacing: -0.01em; }
-.tag { font-size: 12px; color: var(--mu); font-weight: 500; }
-.alert {
-  background: var(--rdb);
-  color: var(--rd);
-  font-weight: 700;
-  font-size: 13px;
-  padding: 5px 10px;
-  border-radius: 9px;
-  margin-top: 7px;
-}
+    .brand-title span {
+      color: var(--primary);
+    }
 
-/* CAJAS DE CANTIDADES */
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-.box { border-radius: 13px; padding: 9px 8px; text-align: center; }
-.box.f { background: var(--fzb); color: var(--fz); }
-.box.t { background: var(--thb); color: var(--th); }
-.box.t.only { grid-column: 1 / 3; }
-.box .n { font-size: 30px; font-weight: 800; line-height: 1; }
-.box .k { font-size: 13px; font-weight: 600; margin-top: 3px; }
-.box .l { font-size: 12px; font-weight: 700; opacity: 0.92; margin-bottom: 2px; }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
 
-/* BOTONES DE ACCIÓN 3D */
-.row { display: flex; gap: 10px; margin-top: 10px; }
-button.b {
-  border: 0;
-  border-radius: 14px;
-  font-weight: 800;
-  font-size: 15px;
-  padding: 12px 8px;
-  min-height: 52px;
-  color: #ffffff;
-  flex: 1;
-  position: relative;
-  cursor: pointer;
-  background: linear-gradient(#2563eb, #1d4ed8);
-  box-shadow: 0 5px 0 #1e3a8a, 0 8px 12px rgba(29, 78, 216, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transition: transform 0.08s, box-shadow 0.08s;
-}
-.b.sale {
-  background: linear-gradient(#ff4757, #f52f41);
-  box-shadow: 0 5px 0 #9f1220, 0 8px 12px rgba(245, 47, 65, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  font-size: 20px;
-  flex: 2;
-}
-.b.fix {
-  background: linear-gradient(#f8fafc, #e2e8f0);
-  color: #0f172a;
-  box-shadow: 0 5px 0 #94a3b8, 0 8px 12px rgba(0, 0, 0, 0.08), inset 0 1px 0 #fff;
-  font-size: 20px;
-}
-.b.thaw {
-  background: linear-gradient(#0ea5e9, #0284c7);
-  box-shadow: 0 5px 0 #0369a1, 0 8px 12px rgba(2, 132, 199, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-.b.in {
-  background: linear-gradient(#10b981, #059669);
-  box-shadow: 0 5px 0 #065f46, 0 8px 12px rgba(5, 150, 105, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.b.gray {
-  background: linear-gradient(#64748b, #475569);
-  box-shadow: 0 5px 0 #334155, 0 8px 12px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-.b.del {
-  background: linear-gradient(#ef4444, #dc2626);
-  box-shadow: 0 5px 0 #991b1b, 0 8px 12px rgba(220, 38, 38, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-.b.sm { min-height: 44px; font-size: 13px; margin-bottom: 6px; }
-.b:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
-.b[disabled] { opacity: 0.45; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-/* BARRA DE NAVEGACIÓN INFERIOR */
-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  background: var(--card);
-  border-top: 1px solid var(--bd);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  z-index: 6;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
-}
-nav button {
-  flex: 1;
-  padding: 11px 2px;
-  border: 0;
-  background: none;
-  color: var(--mu);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-nav button.on {
-  color: var(--g1);
-  box-shadow: inset 0 3px 0 var(--g1);
-}
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
 
-/* TABLAS, CHIPS Y FORMULARIOS */
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 620px; }
-th, td { padding: 7px 5px; border-bottom: 1px solid var(--bd); text-align: right; }
-th:first-child, td:first-child { text-align: left; }
-th { color: var(--mu); font-size: 12px; font-weight: 700; }
+    .btn-icon:active {
+      transform: scale(0.97);
+    }
 
-.chips { display: flex; gap: 8px; margin-bottom: 10px; }
-.chips button {
-  flex: 1;
-  padding: 10px;
-  border-radius: 20px;
-  border: 1px solid var(--g1);
-  background: var(--card);
-  color: var(--tx);
-  font-weight: 700;
-  cursor: pointer;
-}
-.chips button.on { background: var(--g1); color: #fff; }
+    /* Container */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px;
+    }
 
-.bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: var(--bd); margin: 4px 0 9px; }
-.bar i { display: block; }
+    .view {
+      display: none;
+    }
 
-input, select {
-  font: inherit;
-  padding: 9px 11px;
-  border-radius: 10px;
-  border: 1px solid var(--bd);
-  background: var(--input-bg);
-  color: var(--tx);
-  width: 100%;
-}
-input:focus, select:focus { outline: 2px solid var(--g1); border-color: transparent; }
-.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-label { font-size: 12px; color: var(--mu); font-weight: 600; display: block; margin-bottom: 3px; }
+    .view.active {
+      display: block;
+    }
 
-#modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(2px);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 20;
-  padding: 20px;
-}
-#modal .card { width: 100%; max-width: 340px; margin: 0; }
-h2 { font-size: 17px; margin: 14px 0 8px; color: var(--tx); }
-textarea {
-  width: 100%;
-  height: 80px;
-  font: 12px monospace;
-  background: var(--input-bg);
-  color: var(--tx);
-  border: 1px solid var(--bd);
-  border-radius: 10px;
-  padding: 8px;
-}
-#toast {
-  position: fixed;
-  bottom: 88px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #0f172ae6;
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 20px;
-  display: none;
-  z-index: 30;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: center;
-  max-width: 88%;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
-}
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
 
-.logo-setup {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--input-bg);
-  border: 1px dashed var(--bd);
-}
-.logo-preview {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  background: var(--cr);
-  border: 1px solid var(--bd);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex: none;
-  font-size: 24px;
-}
-.logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-/* ================= CONTROLES DEL MÓDULO DE VOZ (ARRASTRABLE) ================= */
-#micBtn {
-  position: fixed;
-  right: 16px;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  border: 3px solid #ffffff;
-  background: linear-gradient(135deg, #ff4757, #f52f41);
-  color: #fff;
-  font-size: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 18px rgba(245, 47, 65, 0.45);
-  z-index: 15;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-}
-#micBtn:active { cursor: grabbing; }
-#micBtn.rec {
-  background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
-  animation: pulseMic 1.2s infinite;
-}
-@keyframes pulseMic {
-  0% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0.7); }
-  70% { box-shadow: 0 0 0 18px rgba(29, 78, 216, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(29, 78, 216, 0); }
-}
-#voiceBox {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  top: calc(72px + env(safe-area-inset-top, 0px));
-  background: var(--card);
-  border: 2px solid var(--g1);
-  border-radius: 16px;
-  padding: 10px 14px;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
-  z-index: 16;
-  display: none;
-  font-size: 13px;
-}
-#voiceBox b { display: block; color: var(--g1); font-size: 12px; margin-bottom: 2px; }
-#voiceHelp {
-  font-size: 12px;
-  color: var(--mu);
-  background: var(--card);
-  border: 1px dashed var(--bd);
-  border-radius: 13px;
-  padding: 9px 12px;
-  margin-bottom: 12px;
-}
-</style>
+    /* Shift Control Bar */
+    .shift-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .shift-btn {
+      padding: 12px 10px;
+      border-radius: 13px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .shift-btn.active-am {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: #92400e;
+    }
+
+    body.dark .shift-btn.active-am {
+      color: #fcd34d;
+    }
+
+    .shift-btn.active-pm {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: #1e40af;
+    }
+
+    body.dark .shift-btn.active-pm {
+      color: #93c5fd;
+    }
+
+    .cook-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cook-row select,
+    .cook-row input,
+    .input-ctrl {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .cook-row select:focus,
+    .cook-row input:focus,
+    .input-ctrl:focus {
+      border-color: var(--primary);
+    }
+
+    .protocol-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-proto {
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-proto.relevo {
+      background: var(--blue-soft);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: var(--blue);
+    }
+
+    .btn-proto.cierre {
+      background: var(--primary-soft);
+      border-color: rgba(225, 29, 72, 0.35);
+      color: var(--primary);
+    }
+
+    /* Reception Banner */
+    .reception-card {
+      border: 2px solid var(--amber);
+      background: var(--amber-soft);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .reception-header {
+      font-weight: 800;
+      font-size: 15px;
+      color: #92400e;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    body.dark .reception-header {
+      color: #fcd34d;
+    }
+
+    .reception-list {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin: 8px 0 10px 0;
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+
+    .reception-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .reception-item:last-child {
+      border-bottom: none;
+    }
+
+    .reception-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-ok {
+      background: var(--emerald);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-warn {
+      background: var(--surface);
+      color: #b45309;
+      border: 1px solid #d97706;
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Quick Notes Card */
+    .notes-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .note-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .note-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .note-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* Product Cards */
+    .prod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s;
+    }
+
+    .prod-card.low-stock {
+      border-left: 5px solid var(--danger);
+    }
+
+    .prod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .prod-name {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .prod-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .badge-low {
+      background: var(--primary-soft);
+      color: var(--danger);
+    }
+
+    .stock-boxes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stock-boxes.single {
+      grid-template-columns: 1fr;
+    }
+
+    .s-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      text-align: center;
+    }
+
+    .s-box-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .s-box-val {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .s-box-kg {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .action-row.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 6px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s;
+    }
+
+    .act-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-sell {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-half {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid rgba(225, 29, 72, 0.25);
+    }
+
+    body.dark .btn-half {
+      color: #fda4af;
+    }
+
+    .btn-thaw {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .btn-restock {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    /* Egg Recipe Quick Presets */
+    .egg-presets {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .egg-presets-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .egg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .egg-btn {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    body.dark .egg-btn {
+      color: #fcd34d;
+    }
+
+    .egg-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Sticky Summary Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+    }
+
+    table.sum-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13px;
+    }
+
+    table.sum-table th,
+    table.sum-table td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+      background: var(--surface);
+    }
+
+    table.sum-table th {
+      background: var(--surface-2);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    table.sum-table th:first-child,
+    table.sum-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      text-align: left;
+      font-weight: 800;
+      min-width: 138px;
+      max-width: 155px;
+      white-space: normal;
+      line-height: 1.2;
+      border-right: 2px solid var(--border);
+    }
+
+    table.sum-table th:first-child {
+      z-index: 3;
+      background: var(--surface-2);
+    }
+
+    .sub-kg {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Settings */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .prod-edit-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .prod-edit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-del-small {
+      background: var(--primary-soft);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 45;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-item {
+      border: none;
+      background: none;
+      color: var(--muted);
+      padding: 10px 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    /* Floating Draggable Mic Button (Preserved behavior) */
+    #micFab {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      border: 3px solid #fff;
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.42);
+      font-size: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 60;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #micFab.listening {
+      background: linear-gradient(135deg, #059669, #047857);
+      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.25);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    /* Voice Toast */
+    #voiceBanner {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 154px;
+      max-width: 520px;
+      margin: 0 auto;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 15px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      z-index: 65;
+      display: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .relevo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .relevo-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .relevo-ctrl input {
+      width: 68px;
+      text-align: center;
+      padding: 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .stat-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .kpi-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="brand-wrap">
-    <div class="brand-badge" id="hdrLogo"></div>
-    <div>
-      <div class="brand-title"><span class="f-light">Fácil</span><span class="f-bold">Stock</span></div>
-      <small><span id="bizSub">Mi Negocio</span> · <span id="dt"></span></small>
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo" id="headerLogo">📦</div>
+      <div class="brand-info">
+        <div class="brand-title">Fácil<span>Stock</span></div>
+        <div class="brand-sub" id="headerSub">Mi Negocio · Hoy</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="exportWhatsApp()" title="Enviar resumen por WhatsApp">📲 WA</button>
+      <button class="btn-icon" onclick="exportPDF()" title="Descargar informe PDF">📄 PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: STOCK ==================== -->
+    <section id="view-stock" class="view active">
+
+      <!-- AM Reception Banner (Shown when previous PM closing exists and not yet confirmed today) -->
+      <div id="receptionBanner" class="reception-card" style="display:none;">
+        <div class="reception-header">
+          <span>🌅 Apertura AM · Cierre de ayer</span>
+          <span id="recPrevInfo" style="font-size:12px;"></span>
+        </div>
+        <div style="font-size:12px; color:var(--text);">
+          Revisa lo que quedó al cierre de la tarde anterior antes de comenzar el turno:
+        </div>
+        <div class="reception-list" id="recPrevList"></div>
+        <div class="reception-actions">
+          <button class="btn-ok" onclick="confirmReception(true)">✅ Recibido conforme</button>
+          <button class="btn-warn" onclick="openReceptionDiffModal()">⚠️ Reportar diferencia</button>
+        </div>
+      </div>
+
+      <!-- Shift & Staff Card -->
+      <div class="card">
+        <div class="shift-grid">
+          <button id="btnShiftAM" class="shift-btn active-am" onclick="setShift('AM')">☀️ Turno AM</button>
+          <button id="btnShiftPM" class="shift-btn" onclick="setShift('PM')">🌙 Turno PM</button>
+        </div>
+
+        <div class="cook-row">
+          <select id="cookSelect" onchange="onCookSelectChange()">
+            <option value="">-- Seleccionar cocinera --</option>
+          </select>
+          <input type="text" id="cookCustomInput" placeholder="O escribe nombre..." oninput="onCookInput(this.value)" />
+        </div>
+
+        <div class="protocol-bar">
+          <button class="btn-proto relevo" onclick="openRelevoModal()">🤝 Relevo Mediodía</button>
+          <button class="btn-proto cierre" onclick="closeDayPM()">🔒 Cerrar Día PM</button>
+        </div>
+      </div>
+
+      <!-- Quick Voice / Manual Notes -->
+      <div class="card">
+        <div class="notes-bar">
+          <div style="font-weight:800; font-size:14px;">📝 Notas del turno (<span id="notesCount">0</span>)</div>
+          <button class="btn-icon" style="padding:5px 9px; font-size:12px;" onclick="promptManualNote()">+ Nota</button>
+        </div>
+        <div id="notesList"></div>
+      </div>
+
+      <!-- Product List -->
+      <div id="productList"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: RESUMEN ==================== -->
+    <section id="view-resumen" class="view">
+      <div class="card">
+        <div class="section-title">
+          <span>📋 Resumen Diario</span>
+          <input type="date" id="summaryDatePicker" class="input-ctrl" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderSummary()" />
+        </div>
+        <div id="summaryShiftMeta" style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5;"></div>
+
+        <div class="table-wrap">
+          <table class="sum-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Inicio</th>
+                <th>AM</th>
+                <th>PM</th>
+                <th>Vendido</th>
+                <th>Desc.</th>
+                <th>Cong.</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Egg Breakdown & Turn Logs in Summary -->
+      <div class="card" id="summaryExtrasCard">
+        <div class="section-title"><span>🍳 Desglose Huevos AM y Bitácora</span></div>
+        <div id="summaryExtrasContent" style="font-size:13px; line-height:1.55;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ESTADÍSTICAS ==================== -->
+    <section id="view-estadisticas" class="view">
+      <div class="card">
+        <div class="section-title">
+          <span>📊 Estadísticas</span>
+          <select id="statsRange" class="input-ctrl" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderStats()">
+            <option value="7">Últimos 7 días</option>
+            <option value="30" selected>Últimos 30 días</option>
+            <option value="90">Últimos 90 días</option>
+          </select>
+        </div>
+        <div class="stat-kpis" id="statsKpis"></div>
+        <div id="statsProductBars"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: AJUSTES ==================== -->
+    <section id="view-ajustes" class="view">
+      <!-- Staff Settings -->
+      <div class="card">
+        <div class="section-title"><span>👩‍🍳 Personal de Cocina (Turnos AM / PM)</span></div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+          Agrega los nombres habituales de tu equipo (si queda vacío, pueden escribir su nombre directo en la pantalla principal):
+        </div>
+        <div id="staffSettingsList"></div>
+        <button class="btn-ok" style="width:100%; margin-top:6px;" onclick="addStaffMember()">+ Agregar cocinera</button>
+      </div>
+
+      <!-- Appearance & Mic -->
+      <div class="card">
+        <div class="section-title"><span>🎨 Apariencia y Micrófono</span></div>
+        <label class="field-label">Tema visual</label>
+        <select id="themeSelect" class="input-ctrl" style="margin-bottom:10px;" onchange="changeTheme(this.value)">
+          <option value="light">☀️ Claro (Comercial limpio)</option>
+          <option value="dark">🌙 Oscuro (Descanso visual)</option>
+        </select>
+        <button class="btn-icon" style="width:100%; justify-content:center; padding:11px;" onclick="resetMicPosition()">
+          🎙️ Restablecer posición del micrófono
+        </button>
+      </div>
+
+      <!-- Business Data -->
+      <div class="card">
+        <div class="section-title"><span>🏪 Datos de tu negocio (Informes)</span></div>
+        <div class="settings-grid" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">Nombre del local</label>
+            <input type="text" id="bizNameInput" class="input-ctrl" oninput="saveBizSettings()" />
+          </div>
+          <div>
+            <label class="field-label">Subtítulo en PDF</label>
+            <input type="text" id="bizSubInput" class="input-ctrl" oninput="saveBizSettings()" />
+          </div>
+        </div>
+        <label class="field-label">Logo personalizado (opcional)</label>
+        <input type="file" accept="image/*" class="input-ctrl" onchange="uploadLogo(event)" />
+      </div>
+
+      <!-- Products Management -->
+      <div class="card">
+        <div class="section-title">
+          <span>📦 Productos en inventario</span>
+          <button class="btn-ok" style="padding:7px 11px; font-size:12px;" onclick="addNewProduct()">+ Nuevo</button>
+        </div>
+        <div id="productsSettingsList"></div>
+      </div>
+
+      <!-- Backup -->
+      <div class="card">
+        <div class="section-title"><span>💾 Respaldo de datos</span></div>
+        <div class="settings-grid">
+          <button class="btn-icon" style="justify-content:center; padding:11px;" onclick="exportJSON()">⬇️ Exportar copia</button>
+          <label class="btn-icon" style="justify-content:center; padding:11px; cursor:pointer;">
+            ⬆️ Importar copia
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING MIC BUTTON -->
+  <button id="micFab" title="Asistente de voz FácilStock">🎙️</button>
+  <div id="voiceBanner"></div>
+
+  <!-- MODAL: RELEVO MEDIODÍA / DIFERENCIA APERTURA -->
+  <div id="protocolModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-title">
+        <span id="modalTitle">🤝 Relevo del Mediodía</span>
+        <button class="btn-icon" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalDesc" style="font-size:12px; color:var(--muted); margin-bottom:10px;"></div>
+      <div id="modalItemsList"></div>
+
+      <div id="relevoSignatures" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+        <div class="settings-grid">
+          <div>
+            <label class="field-label">Saliente AM</label>
+            <input type="text" id="relevoAmName" class="input-ctrl" placeholder="Nombre AM" />
+          </div>
+          <div>
+            <label class="field-label">Entrante PM</label>
+            <input type="text" id="relevoPmName" class="input-ctrl" placeholder="Nombre PM" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
+        <button class="btn-icon" style="justify-content:center; padding:12px;" onclick="closeModal()">Cancelar</button>
+        <button class="btn-ok" id="modalConfirmBtn" onclick="submitProtocolModal()">🔒 Confirmar y Guardar</button>
+      </div>
     </div>
   </div>
-</header>
 
-<div class="shift">
-  <button class="sh-tab" id="sAM" onclick="setShift('AM')">☀️ Turno AM (Mañana)</button>
-  <button class="sh-tab" id="sPM" onclick="setShift('PM')">🌙 Turno PM (Tarde)</button>
-  <div class="sp" id="sp"></div>
-</div>
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="stock" onclick="switchView('stock', this)">
+      <span class="nav-icon">📦</span>
+      <span>Stock</span>
+    </button>
+    <button class="nav-item" data-view="resumen" onclick="switchView('resumen', this)">
+      <span class="nav-icon">📋</span>
+      <span>Resumen</span>
+    </button>
+    <button class="nav-item" data-view="estadisticas" onclick="switchView('estadisticas', this)">
+      <span class="nav-icon">📊</span>
+      <span>Estadísticas</span>
+    </button>
+    <button class="nav-item" data-view="ajustes" onclick="switchView('ajustes', this)">
+      <span class="nav-icon">⚙️</span>
+      <span>Ajustes</span>
+    </button>
+  </nav>
 
-<main id="app"></main>
+  <script>
+    /* ============================================================
+       1. STATE & DEFAULT DATA (No preset staff names)
+    ============================================================ */
+    const STORAGE_KEY = 'facilstock_v3_data';
 
-<nav>
-  <button data-t="stock" onclick="tab('stock')">📦<br>Stock</button>
-  <button data-t="res" onclick="tab('res')">📋<br>Resumen</button>
-  <button data-t="est" onclick="tab('est')">📊<br>Estadísticas</button>
-  <button data-t="cfg" onclick="tab('cfg')">⚙️<br>Ajustes</button>
-</nav>
-
-<div id="modal">
-  <div class="card">
-    <b id="mt"></b>
-    <input id="mi" type="number" min="1" value="1" inputmode="numeric" style="margin:10px 0;font-size:22px;text-align:center">
-    <div class="row">
-      <button class="b gray" onclick="mClose()">Cancelar</button>
-      <button class="b in" id="mok">Aceptar</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast"></div>
-
-<div id="voiceBox"><b id="vStatus">🎙️ Escuchando...</b><span id="vText">Habla con naturalidad...</span></div>
-<button id="micBtn" title="Toca para hablar o arrastra para mover" aria-label="Control por voz">🎙️</button>
-
-<script>
-const KEY = "facilstock_v1";
-const P = (name, g, f, t, o = {}) => ({
-  id: "p" + Math.random().toString(36).slice(2, 8),
-  name, g, mode: "porcion", daily: false, min: 5, frozen: f, thawed: t, ...o
-});
-
-function seed() {
-  const ps = [
-    P("Vacuno", 180, 0, 10),
-    P("Pollo sándwich", 180, 0, 10),
-    P("Pechuga al plato", 200, 0, 5),
-    P("Lomo", 180, 0, 0),
-    P("Mechada", 180, 0, 64),
-    P("Hamburguesa de lentejas", 150, 0, 26),
-    P("Salmón porción", 180, 0, 10),
-    P("Salmón en caliente", 180, 0, 0),
-    P("Salmón en frío", 180, 0, 0),
-    P("Huevos", 0, 0, 100, { mode: "unit", daily: true, min: 20 }),
-    P("Trutros de pollo", 150, 0, 0)
-  ];
-  const d = {};
-  ps.forEach(p => d[p.id] = { am: 0, pm: 0, start: p.frozen + p.thawed });
-  return {
-    products: ps,
-    shift: "AM",
-    today: d,
-    history: [],
-    day: new Date().toISOString().slice(0, 10),
-    theme: "light",
-    cooks: ["Cocinera 1", "Cocinera 2"],
-    sh: { AM: { cook: "" }, PM: { cook: "" } },
-    micPos: null,
-    biz: { name: "Mi Negocio", sub: "Control de cocina y bodega", logo: "" }
-  };
-}
-
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!S || !S.products) S = seed();
-
-S.sh = S.sh || { AM: {}, PM: {} };
-S.sh.AM = S.sh.AM || {};
-S.sh.PM = S.sh.PM || {};
-S.cooks = S.cooks || ["Cocinera 1", "Cocinera 2"];
-S.theme = S.theme || "light";
-S.biz = S.biz || { name: "Mi Negocio", sub: "Control de cocina y bodega", logo: "" };
-
-let TAB = "stock", PER = 7;
-
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmt = n => (Math.round(n * 100) / 100).toLocaleString("es-CL", { maximumFractionDigits: 2 });
-const kg = (u, g) => fmt(u * g / 1000) + " kg";
-const td = id => S.today[id] || (S.today[id] = { am: 0, pm: 0, start: 0 });
-const w = p => p.mode === "porcion" && p.g > 0;
-const hm = t => t ? new Date(t).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }) : "";
-
-function applyTheme(t) {
-  S.theme = t || "light";
-  document.documentElement.setAttribute("data-theme", S.theme);
-  save();
-}
-applyTheme(S.theme);
-
-function shOn() { const x = S.sh[S.shift]; return x && x.s && !x.e; }
-function setCook(val) {
-  S.sh[S.shift].cook = val;
-  save();
-  toast("Responsable " + S.shift + ": " + (val || "Sin asignar"));
-}
-
-function shBtn() {
-  const x = S.sh[S.shift], n = S.shift;
-  let topLine = "";
-  if (!x.s) topLine = `<span>Turno ${n}: sin iniciar</span><button class="on" onclick="shStart()">▶ Iniciar ${n}</button>`;
-  else if (!x.e) topLine = `<span>Turno ${n} activo (${hm(x.s)})</span><button class="end" onclick="shEnd()">⏹ Finalizar ${n}</button>`;
-  else topLine = `<span>Turno ${n} cerrado (${hm(x.s)}–${hm(x.e)})</span><button class="gray" onclick="shStart(1)">↺ Reabrir</button>`;
-
-  const currentCook = x.cook || "";
-  const opts = [`<option value="">-- Seleccionar cocinera --</option>`]
-    .concat(S.cooks.map(c => `<option value="${esc(c)}" ${c === currentCook ? "selected" : ""}>${esc(c)}</option>`))
-    .join("");
-  const extraOpt = (currentCook && !S.cooks.includes(currentCook))
-    ? `<option value="${esc(currentCook)}" selected>${esc(currentCook)}</option>` : "";
-
-  return `<div class="sp-top">${topLine}</div>
-    <div class="cook-bar">
-      <label>👩‍🍳 Cocinera ${n}:</label>
-      <select onchange="setCook(this.value)">${opts}${extraOpt}</select>
-    </div>`;
-}
-
-function shStart(re) { const x = S.sh[S.shift]; x.s = re ? x.s : Date.now(); x.e = null; save(); render(); toast("Turno " + S.shift + " iniciado"); }
-function shEnd(skipConfirm) {
-  if (!skipConfirm && !confirm("¿Finalizar el turno " + S.shift + "?")) return;
-  S.sh[S.shift].e = Date.now(); save(); render(); toast("Turno " + S.shift + " finalizado");
-}
-
-function toast(m) {
-  const t = $("#toast");
-  t.textContent = m;
-  t.style.display = "block";
-  clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.style.display = "none", 2600);
-}
-
-function ask(title, cb) {
-  $("#mt").textContent = title;
-  $("#mi").value = 1;
-  $("#modal").style.display = "flex";
-  $("#mok").onclick = () => {
-    const n = Math.floor(+$("#mi").value);
-    if (n > 0) { mClose(); cb(n); }
-  };
-  setTimeout(() => $("#mi").select(), 50);
-}
-function mClose() { $("#modal").style.display = "none"; }
-function setShift(s) { S.shift = s; save(); render(); }
-
-/* NAVEGACIÓN CIRCULAR INFINITA ENTRE PESTAÑAS */
-const ORD = ["stock", "res", "est", "cfg"];
-function tab(t, dirOverride) {
-  const oldIdx = ORD.indexOf(TAB);
-  const newIdx = ORD.indexOf(t);
-  const d = dirOverride !== undefined ? dirOverride : (newIdx - oldIdx);
-  TAB = t;
-  render();
-  scrollTo(0, 0);
-  const m = $("#app");
-  m.className = "";
-  void m.offsetWidth;
-  if (d) m.className = d > 0 ? "fromR" : "fromL";
-}
-
-let tx = 0, ty = 0, tt = 0;
-document.addEventListener("touchstart", e => {
-  const t = e.touches[0];
-  tx = t.clientX; ty = t.clientY; tt = Date.now();
-  tx = e.target.closest(".scroll,input,textarea,select,#modal,#micBtn") ? -1e9 : tx;
-}, { passive: true });
-document.addEventListener("touchend", e => {
-  if (tx < -1e8) return;
-  const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - tt < 700) {
-    const step = dx < 0 ? 1 : -1;
-    const nextIdx = (ORD.indexOf(TAB) + step + ORD.length) % ORD.length;
-    tab(ORD[nextIdx], step);
-  }
-}, { passive: true });
-document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-  if (step !== 0) {
-    const nextIdx = (ORD.indexOf(TAB) + step + ORD.length) % ORD.length;
-    tab(ORD[nextIdx], step);
-  }
-});
-
-/* MOVIMIENTOS DE INVENTARIO CON CUADRATURA AUTOMÁTICA */
-const find = id => S.products.find(p => p.id === id);
-
-function thaw(id, n) {
-  const p = find(id);
-  if (p.daily) { toast("Este producto es solo diario"); return 0; }
-  if (p.frozen <= 0) { toast("⚠️ No hay stock congelado para descontar"); return 0; }
-  const cant = Math.min(n, p.frozen);
-  p.frozen -= cant;
-  p.thawed += cant;
-  save(); render();
-  toast(`❄️➡️🍳 Pasados ${cant} a descongelado (quedan ${p.frozen} cong.)`);
-  return cant;
-}
-
-function sale(id, n = 1) {
-  if (!shOn()) { toast("Primero inicia el turno " + S.shift); return 0; }
-  const p = find(id);
-  if (p.thawed <= 0) { toast("Sin stock descongelado"); return 0; }
-  const cant = Math.min(n, p.thawed);
-  p.thawed -= cant;
-  td(id)[S.shift.toLowerCase()] += cant;
-  save(); render(); return cant;
-}
-
-function fix(id, n = 1) {
-  if (!shOn()) { toast("Primero inicia el turno " + S.shift); return 0; }
-  const p = find(id), t = td(id), k = S.shift.toLowerCase();
-  if (t[k] <= 0) { toast("Nada que corregir en este turno"); return 0; }
-  const cant = Math.min(n, t[k]);
-  t[k] -= cant; p.thawed += cant; save(); render(); return cant;
-}
-
-function ingresoDirecto(id, n) {
-  const p = find(id);
-  if (p.daily) p.thawed += n; else p.frozen += n;
-  td(id).start += n;
-  save(); render();
-  toast("📥 +" + n + (w(p) ? " = " + kg(n, p.g) : " unid.") + (p.daily ? "" : " a Congelado"));
-}
-
-function ingreso(id) {
-  const p = find(id);
-  ask("Ingreso nuevo a " + (p.daily ? "Stock Diario" : "Congelado") + " · " + p.name, n => ingresoDirecto(id, n));
-}
-
-/* LOGO COMERCIAL EN CABECERA */
-const SVG_LOGO_DEFAULT = `<svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="100" height="100" rx="24" fill="#F52F41"/>
-  <path d="M50 22L76 34.5V60.5L50 73L24 60.5V34.5L50 22Z" fill="#D11D2D"/>
-  <path d="M50 22L76 34.5L50 47L24 34.5L50 22Z" fill="#FF5A69"/>
-  <path d="M24 34.5L50 47V73L24 60.5V34.5Z" fill="#E42334"/>
-  <path d="M41 26.5L54 33L48 36L35 29.5L41 26.5Z" fill="#FFFFFF" fill-opacity="0.88"/>
-  <path d="M62 40C64.5 42.5 66 46 66 50C66 54 64.5 57.5 62 60" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M69 34C72.5 38 74.5 43.5 74.5 49.5C74.5 55.5 72.5 61 69 65" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.75"/>
-  <path d="M19 45L11 49M17 54L7 59" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
-</svg>`;
-
-function updateHeaderBrand() {
-  $("#bizSub").textContent = S.biz.name || "Mi Negocio";
-  $("#dt").textContent = S.day;
-  const badge = $("#hdrLogo");
-  badge.innerHTML = S.biz.logo ? `<img src="${S.biz.logo}" alt="Logo">` : SVG_LOGO_DEFAULT;
-}
-
-function render() {
-  updateHeaderBrand();
-  $("#sAM").classList.toggle("on", S.shift === "AM");
-  $("#sPM").classList.toggle("on", S.shift === "PM");
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === TAB));
-  document.querySelector(".shift").style.display = TAB === "stock" ? "flex" : "none";
-  $("#micBtn").style.display = TAB === "stock" ? "flex" : "none";
-  if (TAB !== "stock") $("#voiceBox").style.display = "none";
-  $("#sp").innerHTML = shBtn();
-  $("#app").innerHTML = { stock: vStock, res: vRes, est: vEst, cfg: vCfg }[TAB]();
-}
-
-function vStock() {
-  const guia = `<div id="voiceHelp">🎙️ <b>Voz inteligente:</b> Puedes decir frases completas como <i>"Salieron 3 pechugas y bajé 5 lomos a descongelar"</i> o preguntar <i>"¿Cuánto salmón queda?"</i>. Arrastra el botón rojo del micrófono donde quieras.</div>`;
-  return guia + S.products.map(p => {
-    const lw = p.thawed < p.min || (p.thawed + p.frozen) < p.min;
-    const frz = p.daily ? "" : `<div class="box f"><div class="l">❄️ Congelado</div><div class="n">${p.frozen}</div><div class="k">${w(p) ? kg(p.frozen, p.g) : "unid."}</div></div>`;
-    return `<div class="card ${lw ? "low" : ""}">
-      <div class="top"><b>${esc(p.name)}</b><span class="tag">${w(p) ? p.g + " g c/u" : "Unidad simple"}</span></div>
-      ${lw ? `<div class="alert">⚠️ Stock bajo (mín. ${p.min})</div>` : ""}
-      <div class="pair">${frz}<div class="box t ${p.daily ? "only" : ""}"><div class="l">${p.daily ? "📅 Stock del día" : "🍳 Descongelado"}</div><div class="n">${p.thawed}</div><div class="k">${w(p) ? kg(p.thawed, p.g) : "unid."}</div></div></div>
-      <div class="row"><button class="b sale" onclick="sale('${p.id}')">− Salida</button><button class="b fix" onclick="fix('${p.id}')">+1</button></div>
-      <div class="row">${p.daily ? "" : `<button class="b thaw sm" onclick="thaw('${p.id}',1)">❄️➡️🍳 Descong. 1</button><button class="b thaw sm" onclick="ask('¿Cuántas unidades pasar de Congelado a Descongelado?',n=>thaw('${p.id}',n))">❄️➡️🍳 Descong. N</button>`}<button class="b in sm" onclick="ingreso('${p.id}')">📥 Ingreso</button></div>
-    </div>`;
-  }).join("");
-}
-
-const shTxt = n => {
-  const x = S.sh[n];
-  const cookStr = x.cook ? ` (${x.cook})` : "";
-  return (x.s ? hm(x.s) + "–" + (x.e ? hm(x.e) : "en curso") : "sin iniciar") + cookStr;
-};
-function rows() { return S.products.map(p => { const t = td(p.id); return { p, t, tot: t.am + t.pm }; }); }
-
-function vRes() {
-  const r = rows();
-  let h = `<div class="card"><b>Resumen del día · ${S.day}</b>
-    <div class="tag" style="margin-top:4px">${esc(S.biz.name)}</div>
-    <div class="tag" style="margin-top:2px">☀️ AM: ${esc(shTxt("AM"))}<br>🌙 PM: ${esc(shTxt("PM"))}</div>
-    <div class="scroll" style="margin-top:8px"><table><tr><th>Producto</th><th>Inicio</th><th>AM</th><th>PM</th><th>Vendido</th><th>Desc.</th><th>Cong.</th></tr>`;
-  r.forEach(({ p, t, tot }) => {
-    const c = u => w(p) ? `${u}<br><small>${kg(u, p.g)}</small>` : u;
-    h += `<tr><td>${esc(p.name)}<br><small>${w(p) ? p.g + " g" : "unid."}</small></td><td>${c(t.start)}</td><td>${c(t.am)}</td><td>${c(t.pm)}</td><td><b>${c(tot)}</b></td><td>${c(p.thawed)}</td><td>${p.daily ? "–" : c(p.frozen)}</td></tr>`;
-  });
-  return h + `</table></div></div>
-    <button class="b gray" style="width:100%;margin-bottom:8px" onclick="copyWA()">💬 Copiar resumen para WhatsApp</button>
-    <button class="b" style="width:100%;margin-bottom:8px" onclick="pdf('dia')">📄 Descargar informe ejecutivo PDF</button>
-    <button class="b del sm" style="width:100%;font-size:15px" onclick="closeDay()">🔒 Cerrar día / Reiniciar turnos</button>`;
-}
-
-function closeDay() {
-  if (!confirm("¿Cerrar el día? Se guardará el historial (incluyendo cocineras) y los contadores AM/PM volverán a cero.")) return;
-  S.history.push({
-    date: S.day,
-    cooks: { AM: S.sh.AM.cook || "", PM: S.sh.PM.cook || "" },
-    rows: S.products.map(p => { const t = td(p.id); return { name: p.name, g: p.g, w: w(p), am: t.am, pm: t.pm }; })
-  });
-  S.sh = { AM: { cook: "" }, PM: { cook: "" } };
-  S.today = {};
-  S.products.forEach(p => S.today[p.id] = { am: 0, pm: 0, start: p.frozen + p.thawed });
-  S.day = new Date().toISOString().slice(0, 10);
-  save(); render(); toast("Día cerrado y guardado");
-}
-
-function agg() {
-  const lim = Date.now() - PER * 864e5, m = {};
-  S.history.filter(h => new Date(h.date + "T12:00:00") >= lim).forEach(h => h.rows.forEach(r => {
-    const x = m[r.name] || (m[r.name] = { name: r.name, g: r.g, w: r.w, am: 0, pm: 0 });
-    x.am += r.am; x.pm += r.pm;
-  }));
-  return Object.values(m).map(x => ({ ...x, tot: x.am + x.pm })).sort((a, b) => b.tot - a.tot);
-}
-const line = x => x.w ? `${x.tot} u. = ${kg(x.tot, x.g)}` : `${x.tot} u.`;
-
-function vEst() {
-  const a = agg();
-  const chips = `<div class="chips">${[7, 30, 90].map(n => `<button class="${PER === n ? "on" : ""}" onclick="PER=${n};render()">${n} días</button>`).join("")}</div>`;
-  if (!a.length) return chips + `<div class="card">Aún no hay datos. Usa “Cerrar día” en Resumen para guardar el historial.</div>`;
-  const rk = l => l.map((x, i) => `<div class="top" style="padding:4px 0"><span>${i + 1}. ${esc(x.name)}</span><b>${line(x)}</b></div>`).join("");
-  const mx = Math.max(...a.map(x => x.am + x.pm), 1);
-  const bars = a.map(x => `<div><div class="top"><span>${esc(x.name)}</span><small>AM ${x.am} · PM ${x.pm}</small></div><div class="bar"><i style="width:${x.am / mx * 100}%;background:var(--th)"></i><i style="width:${x.pm / mx * 100}%;background:var(--fz)"></i></div></div>`).join("");
-  const avg = a.map(x => `<div class="top" style="padding:4px 0"><span>${esc(x.name)}</span><b>${fmt(x.tot / PER)} u./día${x.w ? " (" + fmt(x.tot * x.g / 1000 / PER) + " kg)" : ""}</b></div>`).join("");
-  return chips +
-    `<div class="card"><b>🏆 Más consumidos</b>${rk(a.slice(0, 5))}</div>` +
-    `<div class="card"><b>🐌 Menos consumidos</b>${rk(a.slice(-5).reverse())}</div>` +
-    `<div class="card"><b>📈 Promedio diario</b>${avg}</div>` +
-    `<div class="card"><b>AM <span style="color:var(--th)">■</span> vs PM <span style="color:var(--fz)">■</span></b><div style="margin-top:8px">${bars}</div></div>` +
-    `<button class="b" style="width:100%" onclick="pdf('est')">📄 Descargar estadísticas en PDF</button>`;
-}
-
-function vCfg() {
-  const logoPrev = S.biz.logo ? `<img src="${S.biz.logo}" alt="Logo">` : SVG_LOGO_DEFAULT;
-  const cooksList = S.cooks.map((c, i) => `
-    <div style="display:flex;gap:6px;margin-bottom:6px">
-      <input value="${esc(c)}" onchange="edCook(${i},this.value)" placeholder="Nombre cocinera">
-      <button class="b del sm" style="flex:none;width:44px;margin:0" onclick="delCook(${i})">✕</button>
-    </div>`).join("");
-
-  return `
-    <h2>Personal de Cocina (Turnos AM / PM)</h2>
-    <div class="card">
-      <label style="margin-bottom:6px">Cocineras disponibles para seleccionar en cada turno:</label>
-      ${cooksList}
-      <button class="b in sm" style="width:100%;margin-top:4px" onclick="addCook()">➕ Agregar cocinera</button>
-    </div>
-
-    <h2>Apariencia y Posición Micrófono</h2>
-    <div class="card">
-      <label>Tema visual de la aplicación</label>
-      <select onchange="applyTheme(this.value)">
-        <option value="light" ${S.theme === "light" ? "selected" : ""}>☀️ Claro (Estilo Comercial Limpio)</option>
-        <option value="dark" ${S.theme === "dark" ? "selected" : ""}>🌙 Modo Oscuro</option>
-        <option value="auto" ${S.theme === "auto" ? "selected" : ""}>📱 Automático (Según el celular)</option>
-      </select>
-      <button class="b gray sm" style="width:100%;margin-top:10px" onclick="resetMicPos()">🎙️ Restablecer posición del micrófono</button>
-    </div>
-
-    <h2>Datos de tu negocio (para informes)</h2>
-    <div class="card">
-      <div class="g2" style="margin-top:0">
-        <div>
-          <label>Nombre del local / negocio</label>
-          <input value="${esc(S.biz.name)}" placeholder="Ej: Mi Cafetería" onchange="edBiz('name',this.value)">
-        </div>
-        <div>
-          <label>Subtítulo en PDF</label>
-          <input value="${esc(S.biz.sub)}" placeholder="Ej: Cocina y Salón" onchange="edBiz('sub',this.value)">
-        </div>
-      </div>
-      <div class="logo-setup">
-        <div class="logo-preview">${logoPrev}</div>
-        <div style="flex:1;min-width:0">
-          <label>Logo personalizado (opcional)</label>
-          <input type="file" accept="image/*" onchange="uploadLogo(this)" style="padding:6px;font-size:12px">
-          ${S.biz.logo ? `<button class="b del sm" style="margin-top:6px;min-height:34px;padding:4px 10px" onclick="removeLogo()">Usar logo FácilStock por defecto</button>` : ""}
-        </div>
-      </div>
-    </div>
-
-    <h2>Productos en inventario</h2>` +
-    S.products.map(p => `<div class="card">
-      <input value="${esc(p.name)}" onchange="ed('${p.id}','name',this.value)" style="font-weight:700">
-      <div class="g2">
-        <div><label>Modalidad</label><select onchange="ed('${p.id}','mode',this.value)"><option value="porcion" ${p.mode === "porcion" ? "selected" : ""}>A · Porción con peso</option><option value="unit" ${p.mode === "unit" ? "selected" : ""}>B · Unidad simple</option></select></div>
-        <div><label>Gramos por porción</label><input type="number" value="${p.g}" onchange="ed('${p.id}','g',+this.value)"></div>
-        <div><label>Mínimo (alerta)</label><input type="number" value="${p.min}" onchange="ed('${p.id}','min',+this.value)"></div>
-        <div><label>Tipo</label><select onchange="ed('${p.id}','daily',this.value==='1')"><option value="0" ${!p.daily ? "selected" : ""}>Congelado + descong.</option><option value="1" ${p.daily ? "selected" : ""}>Solo stock diario</option></select></div>
-      </div>
-      <button class="b del sm" style="width:100%;margin-top:10px;font-size:14px" onclick="del('${p.id}')">Eliminar producto</button>
-    </div>`).join("") +
-        `<button class="b in" style="width:100%" onclick="addP()">➕ Agregar producto</button>
-    <h2>Respaldo de datos</h2>
-    <div class="card">
-      <div class="row" style="margin-top:0">
-        <button class="b gray sm" onclick="exp()">Copiar respaldo</button>
-        <button class="b gray sm" onclick="out(JSON.stringify(S),'respaldo-facilstock.json')">Descargar .json</button>
-        <button class="b gray sm" onclick="imp()">Importar</button>
-      </div>
-      <textarea id="bk" placeholder="Pega aquí el código de respaldo para importar…"></textarea>
-    </div>`;
-}
-
-function addCook() { S.cooks.push("Nueva Cocinera"); save(); render(); }
-function edCook(i, v) { S.cooks[i] = v.trim() || "Cocinera"; save(); toast("Lista actualizada"); }
-function delCook(i) { S.cooks.splice(i, 1); save(); render(); }
-
-function edBiz(k, v) { S.biz[k] = v.trim() || (k === "name" ? "Mi Negocio" : ""); save(); updateHeaderBrand(); toast("Datos actualizados"); }
-
-function uploadLogo(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const max = 220;
-      let w = img.width, h = img.height;
-      if (w > h) { if (w > max) { h *= max / w; w = max; } }
-      else { if (h > max) { w *= max / h; h = max; } }
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      S.biz.logo = canvas.toDataURL("image/jpeg", 0.85);
-      save(); render(); toast("Logo guardado para tus informes ✅");
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeLogo() { S.biz.logo = ""; save(); render(); toast("Logo restablecido"); }
-
-function ed(id, k, v) { const p = find(id); p[k] = v; if (k === "mode" && v === "unit") p.g = 0; save(); render(); }
-function del(id) { if (!confirm("¿Eliminar producto?")) return; S.products = S.products.filter(p => p.id !== id); save(); render(); }
-function addP() { const p = P("Nuevo producto", 180, 0, 0); S.products.push(p); td(p.id); save(); render(); scrollTo(0, document.body.scrollHeight); }
-
-async function copy(t) {
-  try { await navigator.clipboard.writeText(t); return true; }
-  catch (e) {
-    const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
-    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
-  }
-}
-async function exp() { toast(await copy(JSON.stringify(S)) ? "Respaldo copiado" : "No se pudo copiar"); }
-function imp() {
-  try {
-    const d = JSON.parse($("#bk").value);
-    if (!d.products) throw 0;
-    if (!confirm("Esto reemplaza los datos actuales. ¿Continuar?")) return;
-    S = d; S.biz = S.biz || { name: "Mi Negocio", sub: "", logo: "" }; S.cooks = S.cooks || []; applyTheme(S.theme || "light"); save(); render(); toast("Respaldo importado");
-  } catch (e) { toast("Respaldo inválido"); }
-}
-
-function waText() {
-  const r = rows();
-  let t = `📦 *${S.biz.name}* (FácilStock) — Cierre ${S.day}\n☀️ AM: ${shTxt("AM")}\n🌙 PM: ${shTxt("PM")}\n\n`;
-  r.forEach(({ p, t: x, tot }) => {
-    const k = u => w(p) ? `${u} (${kg(u, p.g)})` : u;
-    t += `▪️ *${p.name}*: AM ${k(x.am)} | PM ${k(x.pm)} | Total ${k(tot)}\n   🍳 ${k(p.thawed)}${p.daily ? "" : "  ❄️ " + k(p.frozen)}\n`;
-  });
-  return t + `\n⚠️ Stock bajo: ${S.products.filter(p => p.thawed < p.min).map(p => p.name).join(", ") || "ninguno"}`;
-}
-async function copyWA() { toast(await copy(waText()) ? "Resumen copiado ✅" : "No se pudo copiar"); }
-
-let DL = null;
-try { window.claude && claude.use("downloads").then(d => DL = d).catch(() => {}); } catch (e) {}
-async function out(data, name) {
-  if (DL) {
-    try { await DL.save({ filename: name, data }); toast("Archivo listo ✅"); return; }
-    catch (e) { if (!e || e.code !== "declined") toast("No se pudo guardar"); return; }
-  }
-  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "application/json" }));
-  const a = document.createElement("a");
-  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  toast("Descargando " + name + " ✅");
-}
-
-/* ================= PDF EJECUTIVO PROFESIONAL CON TABLAS Y KPIS ================= */
-function drawDefaultPdfLogo(d, x, y) {
-  d.setFillColor(245, 47, 65);
-  d.roundedRect(x, y, 14, 14, 3, 3, "F");
-  d.setFillColor(209, 29, 45);
-  d.triangle(x + 7, y + 3.2, x + 11.2, y + 5.2, x + 7, y + 7.5, "F");
-  d.triangle(x + 2.8, y + 5.2, x + 7, y + 7.5, x + 2.8, y + 10.5, "F");
-  d.setFillColor(255, 255, 255);
-  d.triangle(x + 5.5, y + 2.4, x + 8.5, y + 3.8, x + 7, y + 4.8, "F");
-  d.setDrawColor(255, 255, 255);
-  d.setLineWidth(0.6);
-  d.line(x + 2.2, y + 5.5, x + 0.8, y + 6.3);
-  d.line(x + 1.8, y + 7.8, x + 0.3, y + 8.8);
-}
-
-function pdf(kind) {
-  if (!window.jspdf) return toast("PDF no disponible");
-  const d = new jspdf.jsPDF();
-  const cl = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-  d.setFillColor(248, 250, 252);
-  d.rect(0, 0, 210, 34, "F");
-  d.setDrawColor(226, 232, 240);
-  d.line(0, 34, 210, 34);
-
-  let textX = 32;
-  if (S.biz.logo) {
-    try { d.addImage(S.biz.logo, "JPEG", 14, 7, 18, 18); textX = 36; } catch (e) { drawDefaultPdfLogo(d, 14, 9); }
-  } else {
-    drawDefaultPdfLogo(d, 14, 9);
-  }
-
-  d.setFont("helvetica", "normal"); d.setFontSize(13); d.setTextColor(51, 65, 85);
-  d.text("Facil", textX, 14);
-  d.setFont("helvetica", "bold"); d.setTextColor(245, 47, 65);
-  d.text("Stock", textX + 10.5, 14);
-
-  d.setFont("helvetica", "bold"); d.setFontSize(15); d.setTextColor(15, 23, 42);
-  d.text(cl((S.biz.name || "MI NEGOCIO").toUpperCase()), textX, 21.5);
-
-  d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(100, 116, 139);
-  d.text(cl(S.biz.sub || "Control de Cocina y Bodega"), textX, 27);
-
-  d.setFont("helvetica", "bold"); d.setFontSize(10); d.setTextColor(15, 23, 42);
-  d.text(kind === "dia" ? "REPORTE DE CIERRE DIARIO" : `ESTADISTICAS (${PER} DIAS)`, 196, 14, { align: "right" });
-  d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(71, 85, 105);
-  d.text("Fecha: " + S.day, 196, 20, { align: "right" });
-  d.text("Emitido: " + hm(Date.now()), 196, 25.5, { align: "right" });
-
-  let y = 41;
-
-  if (kind === "dia") {
-    d.setFillColor(241, 245, 249);
-    d.roundedRect(14, y, 182, 16, 2, 2, "F");
-    d.setFont("helvetica", "bold"); d.setFontSize(8.5); d.setTextColor(30, 58, 138);
-    d.text(cl("TURNO AM: " + shTxt("AM")), 18, y + 6);
-    d.setTextColor(180, 83, 9);
-    d.text(cl("TURNO PM: " + shTxt("PM")), 18, y + 12);
-    y += 21;
-
-    const rList = rows();
-    let totVendU = 0, totVendKg = 0, totDescU = 0, totDescKg = 0, totCongU = 0, totCongKg = 0;
-    rList.forEach(({ p, tot }) => {
-      totVendU += tot;
-      totDescU += p.thawed;
-      if (!p.daily) totCongU += p.frozen;
-      if (w(p)) {
-        totVendKg += (tot * p.g) / 1000;
-        totDescKg += (p.thawed * p.g) / 1000;
-        if (!p.daily) totCongKg += (p.frozen * p.g) / 1000;
-      }
-    });
-
-    const kpis = [
-      { title: "CONSUMO TOTAL DIA", val: `${totVendU} u. (${fmt(totVendKg)} kg)`, bg: [254, 242, 242], fg: [220, 38, 38] },
-      { title: "STOCK DESCONGELADO", val: `${totDescU} u. (${fmt(totDescKg)} kg)`, bg: [255, 251, 235], fg: [217, 119, 6] },
-      { title: "STOCK CONGELADO", val: `${totCongU} u. (${fmt(totCongKg)} kg)`, bg: [240, 249, 255], fg: [2, 132, 199] }
+    const DEFAULT_PRODUCTS = [
+      { id: 'vacuno', name: 'Vacuno', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 20 },
+      { id: 'pollo_sand', name: 'Pollo sándwich', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 8, frozen: 76 },
+      { id: 'pechuga', name: 'Pechuga al plato', mode: 'weight', grams: 200, min: 5, type: 'both', thawed: 40, frozen: 0 },
+      { id: 'lomo', name: 'Lomo', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 5 },
+      { id: 'mechada', name: 'Mechada', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 44, frozen: 5 },
+      { id: 'lentejas', name: 'Hamburguesa de lentejas', mode: 'weight', grams: 150, min: 5, type: 'both', thawed: 26, frozen: 50 },
+      { id: 'salmon_porc', name: 'Salmón porción', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 0 },
+      { id: 'salmon_cal', name: 'Salmón en caliente', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 20 },
+      { id: 'salmon_frio', name: 'Salmón en frío', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 5, frozen: 10 },
+      { id: 'huevos', name: 'Huevos', mode: 'unit', grams: 0, min: 30, type: 'single', thawed: 590, frozen: 0 }
     ];
-    kpis.forEach((k, idx) => {
-      const bx = 14 + idx * 62;
-      d.setFillColor(...k.bg);
-      d.roundedRect(bx, y, 58, 15, 2, 2, "F");
-      d.setFont("helvetica", "bold"); d.setFontSize(7.5); d.setTextColor(100, 116, 139);
-      d.text(k.title, bx + 4, y + 5.5);
-      d.setFontSize(10); d.setTextColor(...k.fg);
-      d.text(cl(k.val), bx + 4, y + 11.5);
-    });
-    y += 21;
 
-    d.setFillColor(15, 23, 42);
-    d.rect(14, y, 182, 8, "F");
-    d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(255, 255, 255);
-    d.text("PRODUCTO", 17, y + 5.5);
-    d.text("TURNO AM", 86, y + 5.5, { align: "right" });
-    d.text("TURNO PM", 112, y + 5.5, { align: "right" });
-    d.text("TOTAL DIA", 138, y + 5.5, { align: "right" });
-    d.text("DESCONG.", 166, y + 5.5, { align: "right" });
-    d.text("CONGELADO", 193, y + 5.5, { align: "right" });
-    y += 8;
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
 
-    rList.forEach(({ p, t, tot }, idx) => {
-      if (y > 265) { d.addPage(); y = 20; }
-      if (idx % 2 === 1) {
-        d.setFillColor(248, 250, 252);
-        d.rect(14, y, 182, 7.5, "F");
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.staff) parsed.staff = [];
+          if (!parsed.days) parsed.days = {};
+          if (!parsed.settings) parsed.settings = { bizName: 'Mi Negocio', bizSub: 'Control de cocina y turnos', theme: 'light', logo: '' };
+          return parsed;
+        }
+      } catch (e) {}
+      return {
+        settings: {
+          bizName: 'Mi Negocio',
+          bizSub: 'Control de cocina y turnos',
+          theme: 'light',
+          logo: ''
+        },
+        staff: [], // Sin nombres predefinidos de fábrica
+        activeShift: 'AM',
+        activeCook: '',
+        products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
+        days: {},
+        lastPmClosing: null
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getDayRecord(dateKey = todayStr()) {
+      if (!state.days[dateKey]) {
+        const startSnap = {};
+        state.products.forEach(p => {
+          startSnap[p.id] = { thawed: p.thawed, frozen: p.frozen };
+        });
+        state.days[dateKey] = {
+          date: dateKey,
+          startSnap,
+          am: {},
+          pm: {},
+          eggBreakdown: { Hotcake: 0, Crepe: 0, 'Tostadas francesas': 0, 'Salsa holandesa': 0, Otros: 0 },
+          notes: [],
+          reception: null, // { status: 'ok'|'diff', time, cook, diffs: [] }
+          relevo: null,    // { time, amCook, pmCook, diffs: [] }
+          closing: null,   // { time, cook, snap: {} }
+          amCook: '',
+          pmCook: ''
+        };
       }
-      d.setDrawColor(226, 232, 240);
-      d.line(14, y + 7.5, 196, y + 7.5);
-
-      const cell = u => w(p) ? `${u} (${fmt(u * p.g / 1000)}kg)` : `${u}`;
-      d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(15, 23, 42);
-      d.text(cl(p.name + (w(p) ? ` (${p.g}g)` : "")), 17, y + 5);
-
-      d.setFont("helvetica", "normal"); d.setTextColor(51, 65, 85);
-      d.text(cl(cell(t.am)), 86, y + 5, { align: "right" });
-      d.text(cl(cell(t.pm)), 112, y + 5, { align: "right" });
-
-      d.setFont("helvetica", "bold"); d.setTextColor(245, 47, 65);
-      d.text(cl(cell(tot)), 138, y + 5, { align: "right" });
-
-      d.setFont("helvetica", "normal"); d.setTextColor(180, 83, 9);
-      d.text(cl(cell(p.thawed)), 166, y + 5, { align: "right" });
-
-      d.setTextColor(2, 132, 199);
-      d.text(p.daily ? "-" : cl(cell(p.frozen)), 193, y + 5, { align: "right" });
-      y += 7.5;
-    });
-
-    if (y > 255) { d.addPage(); y = 30; }
-    y += 14;
-    d.setDrawColor(148, 163, 184);
-    d.line(14, y, 84, y);
-    d.line(126, y, 196, y);
-    d.setFont("helvetica", "normal"); d.setFontSize(8); d.setTextColor(100, 116, 139);
-    d.text(cl("Firma Responsable AM: " + (S.sh.AM.cook || "__________________")), 14, y + 4.5);
-    d.text(cl("Firma Responsable PM: " + (S.sh.PM.cook || "__________________")), 126, y + 4.5);
-
-  } else {
-    d.setFillColor(15, 23, 42);
-    d.rect(14, y, 182, 8, "F");
-    d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(255, 255, 255);
-    d.text("PRODUCTO", 17, y + 5.5);
-    d.text("TOTAL PERIODO", 115, y + 5.5, { align: "right" });
-    d.text("AM / PM", 152, y + 5.5, { align: "right" });
-    d.text("PROM. DIARIO", 193, y + 5.5, { align: "right" });
-    y += 8;
-
-    agg().forEach((x, idx) => {
-      if (y > 275) { d.addPage(); y = 20; }
-      if (idx % 2 === 1) { d.setFillColor(248, 250, 252); d.rect(14, y, 182, 7.5, "F"); }
-      d.setFont("helvetica", "bold"); d.setFontSize(8); d.setTextColor(15, 23, 42);
-      d.text(cl(x.name), 17, y + 5);
-      d.setFont("helvetica", "normal");
-      d.text(cl(line(x)), 115, y + 5, { align: "right" });
-      d.text(`${x.am} / ${x.pm}`, 152, y + 5, { align: "right" });
-      d.text(`${fmt(x.tot / PER)} u./dia`, 193, y + 5, { align: "right" });
-      y += 7.5;
-    });
-  }
-  out(d.output("blob"), "facilstock-" + kind + "-" + S.day + ".pdf");
+      return state.days[dateKey];
     }
-  /* ================= MICRÓFONO ARRASTRABLE CON MEMORIA ================= */
-const micEl = $("#micBtn");
-let isDraggingMic = false, micMoved = false, dragOffX = 0, dragOffY = 0;
 
-function applyMicPos() {
-  if (S.micPos && typeof S.micPos.x === "number" && typeof S.micPos.y === "number") {
-    micEl.style.right = "auto";
-    micEl.style.bottom = "auto";
-    micEl.style.left = Math.min(Math.max(8, S.micPos.x), window.innerWidth - 68) + "px";
-    micEl.style.top = Math.min(Math.max(68, S.micPos.y), window.innerHeight - 135) + "px";
-  } else {
-    micEl.style.left = "auto";
-    micEl.style.top = "auto";
-    micEl.style.right = "16px";
-    micEl.style.bottom = "calc(76px + env(safe-area-inset-bottom, 0px))";
-  }
-}
-function resetMicPos() { S.micPos = null; save(); applyMicPos(); toast("Micrófono devuelto a su esquina"); }
-applyMicPos();
+    /* ============================================================
+       2. INITIALIZATION & UI RENDERING
+    ============================================================ */
+    function init() {
+      const day = getDayRecord();
+      if (state.activeShift === 'AM' && state.activeCook && !day.amCook) day.amCook = state.activeCook;
+      if (state.activeShift === 'PM' && state.activeCook && !day.pmCook) day.pmCook = state.activeCook;
 
-micEl.addEventListener("pointerdown", e => {
-  isDraggingMic = true;
-  micMoved = false;
-  const rect = micEl.getBoundingClientRect();
-  dragOffX = e.clientX - rect.left;
-  dragOffY = e.clientY - rect.top;
-  micEl.setPointerCapture(e.pointerId);
-});
-
-micEl.addEventListener("pointermove", e => {
-  if (!isDraggingMic) return;
-  const nx = e.clientX - dragOffX;
-  const ny = e.clientY - dragOffY;
-  const rect = micEl.getBoundingClientRect();
-  if (Math.abs(nx - rect.left) > 4 || Math.abs(ny - rect.top) > 4) micMoved = true;
-  if (micMoved) {
-    micEl.style.right = "auto";
-    micEl.style.bottom = "auto";
-    const clampedX = Math.min(Math.max(8, nx), window.innerWidth - 68);
-    const clampedY = Math.min(Math.max(68, ny), window.innerHeight - 135);
-    micEl.style.left = clampedX + "px";
-    micEl.style.top = clampedY + "px";
-    S.micPos = { x: clampedX, y: clampedY };
-  }
-});
-
-micEl.addEventListener("pointerup", e => {
-  if (!isDraggingMic) return;
-  isDraggingMic = false;
-  micEl.releasePointerCapture(e.pointerId);
-  if (micMoved) {
-    save();
-  } else {
-    toggleVoice();
-  }
-});
-
-/* ================= MÓDULO DE VOZ CONVERSACIONAL ================= */
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false, hideVBoxTimer = null;
-
-function speakReply(text) {
-  try {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "es-CL";
-    u.rate = 1.08;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
-}
-
-function normTxt(str) {
-  return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-}
-
-function wordsToNums(str) {
-  const map = {
-    "un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5,
-    "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12,
-    "trece": 13, "catorce": 14, "quince": 15, "veinte": 20, "treinta": 30, "cuarenta": 40, "cincuenta": 50
-  };
-  return str.split(/\s+/).map(w => map[w] !== undefined ? map[w] : w).join(" ");
-}
-
-function findProductByVoice(spoken) {
-  const sorted = [...S.products].sort((a, b) => b.name.length - a.name.length);
-  for (const p of sorted) {
-    const pName = normTxt(p.name);
-    if (spoken.includes(pName)) return p;
-    const singular = pName.replace(/s\b/g, "");
-    if (singular.length > 3 && spoken.includes(singular)) return p;
-  }
-  if (spoken.includes("pollo")) return S.products.find(p => normTxt(p.name).includes("pollo"));
-  if (spoken.includes("salmon")) return S.products.find(p => normTxt(p.name).includes("salmon"));
-  if (spoken.includes("hamburguesa") || spoken.includes("lenteja")) return S.products.find(p => normTxt(p.name).includes("lenteja"));
-  if (spoken.includes("huevo")) return S.products.find(p => normTxt(p.name).includes("huevo"));
-  if (spoken.includes("trutro")) return S.products.find(p => normTxt(p.name).includes("trutro"));
-  return null;
-}
-
-function executeSingleClause(clause, inheritedAction) {
-  const numMatch = clause.match(/\b(\d+)\b/);
-  const qty = numMatch ? parseInt(numMatch[1], 10) : 1;
-  const prod = findProductByVoice(clause);
-
-  let action = inheritedAction || "sale";
-  if (/(cuanto|queda|hay|stock|tengo)/.test(clause)) action = "query";
-  else if (/(descongela|saca|baja|pasa a frio|pasa a descongelado)/.test(clause)) action = "thaw";
-  else if (/(ingreso|ingresa|agrega|compra|llegaron|mete)/.test(clause)) action = "in";
-  else if (/(corrige|devuelve|resta|anula|equivoque|mas uno)/.test(clause)) action = "fix";
-  else if (/(salida|sale|salieron|vendi|vendieron|despache|se fueron)/.test(clause)) action = "sale";
-
-  if (!prod) return null;
-
-  if (action === "query") {
-    const msg = prod.daily
-      ? `Quedan ${prod.thawed} ${prod.name}`
-      : `Quedan ${prod.thawed} descongelados y ${prod.frozen} congelados de ${prod.name}`;
-    speakReply(msg);
-    return { action, text: `📊 ${msg}` };
-  }
-  if (action === "thaw") {
-    const mov = thaw(prod.id, qty);
-    return { action, text: mov > 0 ? `❄️➡️🍳 Descongelado: ${mov} ${prod.name}` : `⚠️ Sin congelado de ${prod.name}` };
-  }
-  if (action === "in") {
-    ingresoDirecto(prod.id, qty);
-    return { action, text: `📥 Ingreso: +${qty} ${prod.name}` };
-  }
-  if (action === "fix") {
-    const corr = fix(prod.id, qty);
-    return { action, text: corr > 0 ? `↩️ Corregido: +${corr} ${prod.name}` : `⚠️ Nada que corregir en ${prod.name}` };
-  }
-  const vend = sale(prod.id, qty);
-  return { action, text: vend > 0 ? `✅ Salida (${S.shift}): −${vend} ${prod.name}` : `⚠️ Sin stock de ${prod.name}` };
-}
-
-function processVoiceCommand(rawText) {
-  const clean = wordsToNums(normTxt(rawText));
-  $("#vText").textContent = `"${rawText}"`;
-
-  if (clean.includes("turno")) {
-    if (clean.includes("am") || clean.includes("manana")) setShift("AM");
-    else if (clean.includes("pm") || clean.includes("tarde")) setShift("PM");
-
-    if (clean.includes("inicia") || clean.includes("empieza") || clean.includes("abre")) {
-      shStart();
-      $("#vStatus").textContent = `✅ Turno ${S.shift} iniciado`;
-      speakReply(`Turno ${S.shift} iniciado`);
-      return;
+      applyTheme(state.settings.theme);
+      updateHeader();
+      document.getElementById('summaryDatePicker').value = todayStr();
+      renderAll();
+      initDraggableMic();
     }
-    if (clean.includes("finaliza") || clean.includes("termina") || clean.includes("cierra")) {
-      shEnd(true);
-      $("#vStatus").textContent = `✅ Turno ${S.shift} finalizado`;
-      speakReply(`Turno ${S.shift} finalizado`);
-      return;
+
+    function renderAll() {
+      renderReceptionBanner();
+      renderShiftControls();
+      renderNotes();
+      renderProducts();
+      renderSummary();
+      renderStats();
+      renderSettings();
     }
-    $("#vStatus").textContent = `✅ Cambiado a turno ${S.shift}`;
-    return;
-  }
 
-  const clauses = clean.split(/\s*(?:,|\by\b|\bademas\b|\btambien\b)\s*/).filter(Boolean);
-  let lastAction = null;
-  const results = [];
-
-  for (const cl of clauses) {
-    const res = executeSingleClause(cl, lastAction);
-    if (res) {
-      lastAction = res.action;
-      results.push(res.text);
+    function updateHeader() {
+      document.getElementById('headerSub').textContent = `${state.settings.bizName || 'Mi Negocio'} · ${todayStr()}`;
+      const logoEl = document.getElementById('headerLogo');
+      if (state.settings.logo) {
+        logoEl.innerHTML = `<img src="${state.settings.logo}" alt="Logo">`;
+      } else {
+        logoEl.textContent = '📦';
+      }
     }
-  }
 
-  if (results.length > 0) {
-    $("#vStatus").textContent = results.join("  |  ");
-    if (results.length > 1) toast(results.join(" · "));
-  } else {
-    $("#vStatus").textContent = "❌ No reconocí el producto";
-    toast("No entendí qué producto dijiste");
-  }
-}
+    function switchView(viewName, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
 
-function toggleVoice() {
-  if (!SpeechRec) return toast("Tu navegador no soporta reconocimiento de voz");
-  if (listening && rec) { rec.stop(); return; }
-
-  rec = new SpeechRec();
-  rec.lang = "es-CL";
-  rec.interimResults = true;
-  rec.maxAlternatives = 1;
-
-  rec.onstart = () => {
-    listening = true;
-    clearTimeout(hideVBoxTimer);
-    micEl.classList.add("rec");
-    $("#voiceBox").style.display = "block";
-    $("#vStatus").textContent = "🎙️ Escuchando...";
-    $("#vText").textContent = "Habla con naturalidad...";
-  };
-
-  rec.onresult = e => {
-    let transcript = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      transcript += e.results[i][0].transcript;
+      if (viewName === 'resumen') renderSummary();
+      if (viewName === 'estadisticas') renderStats();
+      if (viewName === 'ajustes') renderSettings();
     }
-    $("#vText").textContent = transcript;
-    if (e.results[e.results.length - 1].isFinal) {
-      processVoiceCommand(transcript);
+
+    /* ============================================================
+       3. SHIFT, STAFF & RECEPTION PROTOCOL
+    ============================================================ */
+    function setShift(shift) {
+      state.activeShift = shift;
+      const day = getDayRecord();
+      if (shift === 'AM' && day.amCook) state.activeCook = day.amCook;
+      if (shift === 'PM' && day.pmCook) state.activeCook = day.pmCook;
+      saveState();
+      renderShiftControls();
+      renderProducts();
     }
-  };
 
-  rec.onerror = e => {
-    $("#vStatus").textContent = "⚠️ Error de micrófono: " + e.error;
-  };
+    function renderShiftControls() {
+      const btnAM = document.getElementById('btnShiftAM');
+      const btnPM = document.getElementById('btnShiftPM');
+      btnAM.className = 'shift-btn' + (state.activeShift === 'AM' ? ' active-am' : '');
+      btnPM.className = 'shift-btn' + (state.activeShift === 'PM' ? ' active-pm' : '');
 
-  rec.onend = () => {
-    listening = false;
-    micEl.classList.remove("rec");
-    hideVBoxTimer = setTimeout(() => { $("#voiceBox").style.display = "none"; }, 3800);
-  };
+      const sel = document.getElementById('cookSelect');
+      sel.innerHTML = '<option value="">-- Cocinera de turno --</option>';
+      state.staff.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        if (state.activeCook === name) opt.selected = true;
+        sel.appendChild(opt);
+      });
 
-  rec.start();
-}
+      const customInp = document.getElementById('cookCustomInput');
+      customInp.value = state.activeCook || '';
+    }
 
-render();
-</script>
+    function onCookSelectChange() {
+      const val = document.getElementById('cookSelect').value;
+      if (val) {
+        state.activeCook = val;
+        document.getElementById('cookCustomInput').value = val;
+        syncCookToDay(val);
+        saveState();
+      }
+    }
+
+    function onCookInput(val) {
+      state.activeCook = val.trim();
+      syncCookToDay(state.activeCook);
+      saveState();
+    }
+
+    function syncCookToDay(name) {
+      const day = getDayRecord();
+      if (state.activeShift === 'AM') day.amCook = name;
+      else day.pmCook = name;
+    }
+
+    function renderReceptionBanner() {
+      const banner = document.getElementById('receptionBanner');
+      const day = getDayRecord();
+      const prev = state.lastPmClosing;
+
+      if (!prev || prev.date === todayStr() || day.reception) {
+        banner.style.display = 'none';
+        return;
+      }
+
+      banner.style.display = 'block';
+      document.getElementById('recPrevInfo').textContent = `${prev.date} · ${prev.time} (${prev.cook || 'PM'})`;
+
+      const list = document.getElementById('recPrevList');
+      list.innerHTML = '';
+      state.products.forEach(p => {
+        const snap = prev.snap[p.id] || { thawed: p.thawed, frozen: p.frozen };
+        const detail = p.type === 'single'
+          ? `<strong>${fmtNum(snap.thawed)} un.</strong>`
+          : `Desc: <strong>${fmtNum(snap.thawed)}</strong> · Cong: <strong>${fmtNum(snap.frozen)}</strong>`;
+        list.innerHTML += `<div class="reception-item"><span>${p.name}</span><span>${detail}</span></div>`;
+      });
+    }
+
+    function confirmReception(isOk, diffs = []) {
+      const day = getDayRecord();
+      day.reception = {
+        status: isOk ? 'ok' : 'diff',
+        time: nowTimeStr(),
+        cook: state.activeCook || 'Turno AM',
+        diffs
+      };
+      saveState();
+      renderReceptionBanner();
+      renderSummary();
+      showToast(isOk ? '✅ Apertura AM recibida conforme.' : '⚠️ Apertura AM registrada con diferencias.');
+    }
+
+    let modalMode = 'relevo'; // 'relevo' | 'receptionDiff'
+
+    function openReceptionDiffModal() {
+      modalMode = 'receptionDiff';
+      document.getElementById('modalTitle').textContent = '⚠️ Reportar Diferencia en Apertura AM';
+      document.getElementById('modalDesc').textContent = 'Ajusta la cantidad física real encontrada al abrir a las 8:00 AM. Se guardará el respaldo de la diferencia.';
+      document.getElementById('relevoSignatures').style.display = 'none';
+      buildComparisonList();
+      document.getElementById('protocolModal').classList.add('open');
+    }
+
+    function openRelevoModal() {
+      modalMode = 'relevo';
+      const day = getDayRecord();
+      document.getElementById('modalTitle').textContent = '🤝 Relevo del Mediodía (Conteo Conjunto)';
+      document.getElementById('modalDesc').textContent = 'Cuenten juntas el stock físico total (descongelado + congelado) y confirmen el cambio de turno.';
+      document.getElementById('relevoSignatures').style.display = 'block';
+      document.getElementById('relevoAmName').value = day.amCook || (state.activeShift === 'AM' ? state.activeCook : '');
+      document.getElementById('relevoPmName').value = day.pmCook || (state.activeShift === 'PM' ? state.activeCook : '');
+      buildComparisonList();
+      document.getElementById('protocolModal').classList.add('open');
+    }
+
+    function buildComparisonList() {
+      const container = document.getElementById('modalItemsList');
+      container.innerHTML = '';
+      state.products.forEach(p => {
+        const sysTotal = roundHalf(p.thawed + (p.type === 'single' ? 0 : p.frozen));
+        container.innerHTML += `
+          <div class="relevo-row">
+            <div>
+              <div style="font-weight:800; font-size:13px;">${p.name}</div>
+              <div style="font-size:11px; color:var(--muted);">Sistema: ${fmtNum(sysTotal)} (Desc: ${fmtNum(p.thawed)}${p.type === 'both' ? ' / Cong: ' + fmtNum(p.frozen) : ''})</div>
+            </div>
+            <div class="relevo-ctrl">
+              <input type="number" step="0.5" id="cmp_${p.id}" value="${sysTotal}" />
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function closeModal() {
+      document.getElementById('protocolModal').classList.remove('open');
+    }
+
+    function submitProtocolModal() {
+      const diffs = [];
+      state.products.forEach(p => {
+        const inp = document.getElementById('cmp_' + p.id);
+        if (!inp) return;
+        const realTotal = roundHalf(parseFloat(inp.value) || 0);
+        const sysTotal = roundHalf(p.thawed + (p.type === 'single' ? 0 : p.frozen));
+        const delta = roundHalf(realTotal - sysTotal);
+
+        if (delta !== 0) {
+          diffs.push({
+            id: p.id,
+            name: p.name,
+            expected: sysTotal,
+            actual: realTotal,
+            delta
+          });
+          // Adjust thawed stock to match physical reality
+          p.thawed = Math.max(0, roundHalf(p.thawed + delta));
+        }
+      });
+
+      const day = getDayRecord();
+
+      if (modalMode === 'receptionDiff') {
+        confirmReception(false, diffs);
+      } else {
+        const amCook = document.getElementById('relevoAmName').value.trim() || 'Turno AM';
+        const pmCook = document.getElementById('relevoPmName').value.trim() || 'Turno PM';
+        day.amCook = amCook;
+        day.pmCook = pmCook;
+        day.relevo = {
+          time: nowTimeStr(),
+          amCook,
+          pmCook,
+          diffs
+        };
+        // Auto-switch to PM shift after joint handoff
+        state.activeShift = 'PM';
+        state.activeCook = pmCook;
+        saveState();
+        renderAll();
+        showToast(`🤝 Relevo guardado (${amCook} ↔ ${pmCook}). ${diffs.length} diferencia(s).`);
+      }
+      closeModal();
+    }
+
+    function closeDayPM() {
+      const day = getDayRecord();
+      const snap = {};
+      state.products.forEach(p => {
+        snap[p.id] = { thawed: p.thawed, frozen: p.frozen };
+      });
+      const closingData = {
+        date: todayStr(),
+        time: nowTimeStr(),
+        cook: state.activeCook || day.pmCook || 'Turno PM',
+        snap
+      };
+      day.closing = closingData;
+      state.lastPmClosing = closingData;
+      saveState();
+      renderSummary();
+      showToast(`🔒 Cierre PM guardado (${closingData.time}). Listo para mañana.`);
+    }
+
+    /* ============================================================
+       4. STOCK OPERATIONS (WITH 0.5 DECIMALS & EGG PRESETS)
+    ============================================================ */
+    function roundHalf(n) {
+      return Math.round(n * 2) / 2;
+    }
+
+    function fmtNum(n) {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+    }
+
+    function fmtKg(qty, grams) {
+      if (!grams) return '';
+      const kg = (qty * grams) / 1000;
+      return kg.toFixed(2).replace('.', ',') + ' kg';
+    }
+
+    function consumeProduct(id, qty, eggReason = null) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return false;
+      qty = roundHalf(qty);
+      if (qty <= 0) return false;
+
+      if (p.thawed < qty) {
+        showToast(`⚠️ Stock insuficiente en ${p.name} (disponible: ${fmtNum(p.thawed)}).`);
+        return false;
+      }
+
+      p.thawed = roundHalf(p.thawed - qty);
+      const day = getDayRecord();
+      const bucket = state.activeShift === 'AM' ? day.am : day.pm;
+      bucket[id] = roundHalf((bucket[id] || 0) + qty);
+
+      if (id === 'huevos') {
+        const key = eggReason || 'Otros';
+        day.eggBreakdown[key] = (day.eggBreakdown[key] || 0) + qty;
+      }
+
+      saveState();
+      renderProducts();
+      return true;
+    }
+
+    function thawProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p || p.type === 'single') return;
+      if (p.frozen <= 0) {
+        showToast(`⚠️ No hay stock congelado de ${p.name}.`);
+        return;
+      }
+      const step = p.frozen >= 1 ? 1 : 0.5;
+      p.frozen = roundHalf(p.frozen - step);
+      p.thawed = roundHalf(p.thawed + step);
+      saveState();
+      renderProducts();
+      showToast(`❄️→🔥 Pasado ${fmtNum(step)} de ${p.name} a descongelado.`);
+    }
+
+    function restockProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const val = prompt(`¿Cuánto ingresa a ${p.name} (${p.type === 'both' ? 'Congelado' : 'Stock'})?`, '10');
+      if (val === null) return;
+      const num = roundHalf(parseFloat(val.replace(',', '.')));
+      if (isNaN(num) || num <= 0) return;
+
+      if (p.type === 'both') p.frozen = roundHalf(p.frozen + num);
+      else p.thawed = roundHalf(p.thawed + num);
+
+      saveState();
+      renderProducts();
+      showToast(`📦 +${fmtNum(num)} agregado a ${p.name}.`);
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('productList');
+      container.innerHTML = '';
+
+      state.products.forEach(p => {
+        const isLow = p.thawed <= p.min;
+        const isEggs = p.id === 'huevos';
+        const showEggPresets = isEggs && state.activeShift === 'AM';
+
+        let boxesHtml = '';
+        if (p.type === 'single') {
+          boxesHtml = `
+            <div class="stock-boxes single">
+              <div class="s-box">
+                <div class="s-box-label">Disponible</div>
+                <div class="s-box-val">${fmtNum(p.thawed)}</div>
+              </div>
+            </div>`;
+        } else {
+          boxesHtml = `
+            <div class="stock-boxes">
+              <div class="s-box">
+                <div class="s-box-label">Descongelado</div>
+                <div class="s-box-val">${fmtNum(p.thawed)}</div>
+                <div class="s-box-kg">${fmtKg(p.thawed, p.grams)}</div>
+              </div>
+              <div class="s-box">
+                <div class="s-box-label">Congelado</div>
+                <div class="s-box-val">${fmtNum(p.frozen)}</div>
+                <div class="s-box-kg">${fmtKg(p.frozen, p.grams)}</div>
+              </div>
+            </div>`;
+        }
+
+        let actionsHtml = '';
+        if (p.type === 'single') {
+          actionsHtml = `
+            <div class="action-row three">
+              <button class="act-btn btn-sell" onclick="consumeProduct('${p.id}', 1)">−1</button>
+              <button class="act-btn btn-half" onclick="consumeProduct('${p.id}', 0.5)">−0,5</button>
+              <button class="act-btn btn-restock" onclick="restockProduct('${p.id}')">+ Ingreso</button>
+            </div>`;
+        } else {
+          actionsHtml = `
+            <div class="action-row">
+              <button class="act-btn btn-sell" onclick="consumeProduct('${p.id}', 1)">−1</button>
+              <button class="act-btn btn-half" onclick="consumeProduct('${p.id}', 0.5)">−0,5</button>
+              <button class="act-btn btn-thaw" onclick="thawProduct('${p.id}')">❄️ Descong.</button>
+              <button class="act-btn btn-restock" onclick="restockProduct('${p.id}')">+ Cong.</button>
+            </div>`;
+        }
+
+        const eggPresetsHtml = showEggPresets ? `
+          <div class="egg-presets">
+            <div class="egg-presets-title">🍳 Recetas rápidas Turno AM (Huevos)</div>
+            <div class="egg-grid">
+              <button class="egg-btn" onclick="consumeProduct('huevos', 4, 'Hotcake')"><span>🥞 Hotcake</span><span>−4</span></button>
+              <button class="egg-btn" onclick="consumeProduct('huevos', 4, 'Crepe')"><span>🌯 Crepe</span><span>−4</span></button>
+              <button class="egg-btn" onclick="consumeProduct('huevos', 2, 'Tostadas francesas')"><span>🍞 Tostadas fr.</span><span>−2</span></button>
+              <button class="egg-btn" onclick="consumeProduct('huevos', 5, 'Salsa holandesa')"><span>🥣 S. holandesa</span><span>−5</span></button>
+            </div>
+          </div>` : '';
+
+        container.innerHTML += `
+          <div class="prod-card ${isLow ? 'low-stock' : ''}">
+            <div class="prod-top">
+              <div>
+                <div class="prod-name">${p.name}</div>
+                <div class="prod-sub">${p.grams ? p.grams + ' g/porción' : 'Por unidad'} · Mín: ${p.min}</div>
+              </div>
+              <span class="badge ${isLow ? 'badge-low' : 'badge-ok'}">${isLow ? '⚠️ Stock bajo' : '✓ OK'}</span>
+            </div>
+            ${boxesHtml}
+            ${actionsHtml}
+            ${eggPresetsHtml}
+          </div>`;
+      });
+    }
+
+    /* ============================================================
+       5. QUICK NOTES (VOICE & MANUAL)
+    ============================================================ */
+    function addQuickNote(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
+      const day = getDayRecord();
+      day.notes.unshift({
+        id: Date.now(),
+        text: formatted,
+        time: nowTimeStr(),
+        shift: state.activeShift,
+        cook: state.activeCook || 'Sin nombre'
+      });
+      saveState();
+      renderNotes();
+    }
+
+    function promptManualNote() {
+      const txt = prompt('Escribe la nota rápida del turno (ej: Cambié el aceite):');
+      if (txt && txt.trim()) {
+        addQuickNote(txt);
+        showToast('📝 Nota guardada.');
+      }
+    }
+
+    function deleteNote(noteId) {
+      const day = getDayRecord();
+      day.notes = day.notes.filter(n => n.id !== noteId);
+      saveState();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const day = getDayRecord();
+      document.getElementById('notesCount').textContent = day.notes.length;
+      const list = document.getElementById('notesList');
+      if (day.notes.length === 0) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--muted);">Sin notas aún. Di por voz: <em>"Agrega esta nota: cambié el aceite"</em></div>`;
+        return;
+      }
+      list.innerHTML = '';
+      day.notes.forEach(n => {
+        list.innerHTML += `
+          <div class="note-pill">
+            <div>
+              <div style="font-weight:700;">${n.text}</div>
+              <div class="note-meta">${n.time} · Turno ${n.shift} · ${n.cook}</div>
+            </div>
+            <button class="note-del" onclick="deleteNote(${n.id})" title="Eliminar nota">✕</button>
+          </div>`;
+      });
+    }
+
+    /* ============================================================
+       6. VOICE ASSISTANT (PERSONALIZED + PHONETIC + NOTES)
+    ============================================================ */
+    const PHONETIC_MAP = [
+      { wrong: /\b(juegos|juevos|guevos|uevo)\b/gi, right: 'huevos' },
+      { wrong: /\b(salon|salón|salomon|salomón)\b/gi, right: 'salmón' },
+      { wrong: /\b(lombo|plomo|lobo)\b/gi, right: 'lomo' },
+      { wrong: /\b(vacuna|bajar|bakuno)\b/gi, right: 'vacuno' },
+      { wrong: /\b(mechadas|mecha)\b/gi, right: 'mechada' },
+      { wrong: /\b(pechugas)\b/gi, right: 'pechuga' },
+      { wrong: /\b(lenteja)\b/gi, right: 'lentejas' }
+    ];
+
+    function normalizeVoiceText(raw) {
+      let txt = raw.toLowerCase().trim();
+      PHONETIC_MAP.forEach(rule => {
+        txt = txt.replace(rule.wrong, rule.right);
+      });
+      return txt;
+    }
+
+    function speakResponse(message) {
+      showToast('🗣️ ' + message, 4500);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(message);
+        utter.lang = 'es-CL';
+        utter.rate = 1.03;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function getCookGreetingName() {
+      return state.activeCook ? state.activeCook : '';
+    }
+
+    function parseSpokenNumber(txt) {
+      if (/medio|media|0[.,]5/.test(txt)) {
+        if (/uno y medi|una y medi|1[.,]5/.test(txt)) return 1.5;
+        if (/dos y medi|2[.,]5/.test(txt)) return 2.5;
+        if (/tres y medi|3[.,]5/.test(txt)) return 3.5;
+        return 0.5;
+      }
+      const numMatch = txt.match(/(\d+(?:[.,]\d+)?)/);
+      if (numMatch) return roundHalf(parseFloat(numMatch[1].replace(',', '.')));
+
+      const words = {
+        un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5,
+        seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10
+      };
+      for (const [w, val] of Object.entries(words)) {
+        if (new RegExp(`\\b${w}\\b`).test(txt)) return val;
+      }
+      return 1;
+    }
+
+    function findProductInSpeech(txt) {
+      if (txt.includes('salmón frío') || txt.includes('salmón en frío') || txt.includes('frío')) {
+        return state.products.find(p => p.id === 'salmon_frio');
+      }
+      if (txt.includes('salmón caliente') || txt.includes('salmón en caliente') || txt.includes('caliente')) {
+        return state.products.find(p => p.id === 'salmon_cal');
+      }
+      if (txt.includes('salmón')) {
+        return state.products.find(p => p.id === 'salmon_porc');
+      }
+      if (txt.includes('pollo') || txt.includes('sándwich') || txt.includes('sandwich')) {
+        return state.products.find(p => p.id === 'pollo_sand');
+      }
+      if (txt.includes('pechuga')) return state.products.find(p => p.id === 'pechuga');
+      if (txt.includes('lentejas') || txt.includes('hamburguesa')) return state.products.find(p => p.id === 'lentejas');
+      if (txt.includes('vacuno')) return state.products.find(p => p.id === 'vacuno');
+      if (txt.includes('lomo')) return state.products.find(p => p.id === 'lomo');
+      if (txt.includes('mechada')) return state.products.find(p => p.id === 'mechada');
+      if (txt.includes('huevo')) return state.products.find(p => p.id === 'huevos');
+
+      return state.products.find(p => txt.includes(p.name.toLowerCase()));
+    }
+
+    function handleVoiceCommand(rawTranscript) {
+      const cook = getCookGreetingName();
+      const prefixCook = cook ? `${cook}, ` : '';
+      const rawLower = rawTranscript.trim();
+
+      // 1. Check Quick Note Trigger first (preserving original wording)
+      const noteMatch = rawLower.match(/^(?:por favor\s+)?(?:agrega esta nota|agregar nota|anota que|anota|nota)\s*[:,-]?\s*(.+)$/i);
+      if (noteMatch && noteMatch[1]) {
+        addQuickNote(noteMatch[1]);
+        speakResponse(cook ? `Okay ${cook}, listo en tus notas.` : 'Okay, listo en tus notas.');
+        return;
+      }
+
+      const txt = normalizeVoiceText(rawLower);
+
+      // 2. Greetings
+      if (/^(hola|buenos días|buenas tardes|buenas noches|qué tal|hey)\b/.test(txt)) {
+        const greet = cook
+          ? `¡Hola, ${cook}! Lista en el turno ${state.activeShift}. ¿Qué anotamos?`
+          : `¡Hola! Lista para ayudarte en el turno ${state.activeShift}. ¿Qué anotamos?`;
+        speakResponse(greet);
+        return;
+      }
+
+      // 3. Egg Recipe Shortcuts by Voice
+      if (txt.includes('hotcake')) {
+        if (consumeProduct('huevos', 4, 'Hotcake')) speakResponse(`${prefixCook}anotados 4 huevos por Hotcake.`);
+        return;
+      }
+      if (txt.includes('crepe')) {
+        if (consumeProduct('huevos', 4, 'Crepe')) speakResponse(`${prefixCook}anotados 4 huevos por Crepe.`);
+        return;
+      }
+      if (txt.includes('tostada')) {
+        if (consumeProduct('huevos', 2, 'Tostadas francesas')) speakResponse(`${prefixCook}anotados 2 huevos por tostadas francesas.`);
+        return;
+      }
+      if (txt.includes('holandesa')) {
+        if (consumeProduct('huevos', 5, 'Salsa holandesa')) speakResponse(`${prefixCook}anotados 5 huevos por salsa holandesa.`);
+        return;
+      }
+
+      // 4. Stock Query ("cuántos quedan", "cuánto hay", "qué queda")
+      const prod = findProductInSpeech(txt);
+      if (/cuánto|cuántos|cuántas|queda|quedan|hay|stock/.test(txt)) {
+        if (prod) {
+          const total = roundHalf(prod.thawed + (prod.type === 'single' ? 0 : prod.frozen));
+          if (prod.type === 'single') {
+            speakResponse(`${prefixCook}quedan ${fmtNum(prod.thawed)} ${prod.name.toLowerCase()} disponibles.`);
+          } else {
+            speakResponse(`${prefixCook}de ${prod.name} quedan ${fmtNum(prod.thawed)} descongelados y ${fmtNum(prod.frozen)} congelados. Total ${fmtNum(total)}.`);
+          }
+        } else {
+          const lows = state.products.filter(p => p.thawed <= p.min).map(p => p.name);
+          if (lows.length) speakResponse(`${prefixCook}tenemos stock bajo en: ${lows.join(', ')}.`);
+          else speakResponse(`${prefixCook}todo el inventario está sobre el mínimo.`);
+        }
+        return;
+      }
+
+      // 5. Stock Deduction by Voice ("vendí 2 vacunos", "descuenta 1.5 mechada", "saca 3 huevos")
+      if (prod) {
+        const qty = parseSpokenNumber(txt);
+        if (consumeProduct(prod.id, qty)) {
+          speakResponse(`${prefixCook}descontado ${fmtNum(qty)} de ${prod.name}. Quedan ${fmtNum(prod.thawed)}.`);
+        }
+        return;
+      }
+
+      speakResponse(`${prefixCook}escuché "${rawTranscript}", pero no reconocí el producto. Prueba decir "Hola", "Cuántos huevos quedan" o "Agrega esta nota".`);
+    }
+
+    /* Draggable Mic Fab (Preserving smooth tap + drag behavior) */
+    let recognition = null;
+    let isListening = false;
+
+    function initDraggableMic() {
+      const fab = document.getElementById('micFab');
+      let startX = 0, startY = 0, origX = 0, origY = 0, moved = false, dragging = false;
+
+      const savedPos = JSON.parse(localStorage.getItem('facilstock_mic_pos') || 'null');
+      if (savedPos) {
+        fab.style.left = savedPos.left + 'px';
+        fab.style.top = savedPos.top + 'px';
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+      }
+
+      fab.addEventListener('pointerdown', e => {
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = fab.getBoundingClientRect();
+        origX = rect.left;
+        origY = rect.top;
+        fab.setPointerCapture(e.pointerId);
+      });
+
+      fab.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+        if (moved) {
+          const maxX = window.innerWidth - 66;
+          const maxY = window.innerHeight - 66;
+          const nx = Math.max(6, Math.min(maxX, origX + dx));
+          const ny = Math.max(6, Math.min(maxY, origY + dy));
+          fab.style.left = nx + 'px';
+          fab.style.top = ny + 'px';
+          fab.style.right = 'auto';
+          fab.style.bottom = 'auto';
+        }
+      });
+
+      fab.addEventListener('pointerup', e => {
+        if (!dragging) return;
+        dragging = false;
+        fab.releasePointerCapture(e.pointerId);
+        if (moved) {
+          const rect = fab.getBoundingClientRect();
+          localStorage.setItem('facilstock_mic_pos', JSON.stringify({ left: rect.left, top: rect.top }));
+        } else {
+          toggleVoiceRecognition();
+        }
+      });
+    }
+
+    function resetMicPosition() {
+      localStorage.removeItem('facilstock_mic_pos');
+      const fab = document.getElementById('micFab');
+      fab.style.left = 'auto';
+      fab.style.top = 'auto';
+      fab.style.right = '18px';
+      fab.style.bottom = '84px';
+      showToast('🎙️ Posición del micrófono restablecida.');
+    }
+
+    function toggleVoiceRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('⚠️ Tu navegador no soporta reconocimiento de voz.');
+        return;
+      }
+
+      const fab = document.getElementById('micFab');
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = 'es-CL';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        fab.classList.add('listening');
+        showToast('🎙️ Escuchando... habla ahora', 6000);
+      };
+
+      recognition.onresult = event => {
+        const transcript = event.results[0][0].transcript;
+        handleVoiceCommand(transcript);
+      };
+
+      recognition.onerror = () => {
+        showToast('⚠️ No pude escucharte bien, intenta de nuevo.');
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        fab.classList.remove('listening');
+      };
+
+      recognition.start();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, duration = 3200) {
+      const banner = document.getElementById('voiceBanner');
+      banner.textContent = msg;
+      banner.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.style.display = 'none';
+      }, duration);
+    }
+
+    /* ============================================================
+       7. SUMMARY, STATS & REPORTS (WHATSAPP + PDF)
+    ============================================================ */
+    function renderSummary() {
+      const dateKey = document.getElementById('summaryDatePicker').value || todayStr();
+      const day = getDayRecord(dateKey);
+
+      const recText = day.reception
+        ? `🌅 Apertura AM: ${day.reception.time} por <strong>${day.reception.cook}</strong> (${day.reception.status === 'ok' ? 'Conforme' : day.reception.diffs.length + ' dif.'})`
+        : '🌅 Apertura AM: Pendiente';
+
+      const relText = day.relevo
+        ? `🤝 Relevo Mediodía: ${day.relevo.time} (<strong>${day.relevo.amCook} ↔ ${day.relevo.pmCook}</strong> · ${day.relevo.diffs.length} dif.)`
+        : '🤝 Relevo Mediodía: Pendiente';
+
+      const cloText = day.closing
+        ? `🔒 Cierre PM: ${day.closing.time} por <strong>${day.closing.cook}</strong>`
+        : '🔒 Cierre PM: En curso';
+
+      document.getElementById('summaryShiftMeta').innerHTML = `${recText}<br>${relText}<br>${cloText}`;
+
+      const tbody = document.getElementById('summaryTbody');
+      tbody.innerHTML = '';
+
+      state.products.forEach(p => {
+        const st = day.startSnap[p.id] || { thawed: p.thawed, frozen: p.frozen };
+        const initTotal = roundHalf(st.thawed + (p.type === 'single' ? 0 : st.frozen));
+        const amSold = roundHalf(day.am[p.id] || 0);
+        const pmSold = roundHalf(day.pm[p.id] || 0);
+        const totSold = roundHalf(amSold + pmSold);
+
+        const curThawed = dateKey === todayStr() ? p.thawed : (day.closing ? (day.closing.snap[p.id]?.thawed ?? p.thawed) : p.thawed);
+        const curFrozen = dateKey === todayStr() ? p.frozen : (day.closing ? (day.closing.snap[p.id]?.frozen ?? p.frozen) : p.frozen);
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.name}</td>
+            <td>${fmtNum(initTotal)}<span class="sub-kg">${fmtKg(initTotal, p.grams)}</span></td>
+            <td>${fmtNum(amSold)}<span class="sub-kg">${fmtKg(amSold, p.grams)}</span></td>
+            <td>${fmtNum(pmSold)}<span class="sub-kg">${fmtKg(pmSold, p.grams)}</span></td>
+            <td><strong>${fmtNum(totSold)}</strong><span class="sub-kg">${fmtKg(totSold, p.grams)}</span></td>
+            <td>${fmtNum(curThawed)}<span class="sub-kg">${fmtKg(curThawed, p.grams)}</span></td>
+            <td>${p.type === 'single' ? '—' : fmtNum(curFrozen)}<span class="sub-kg">${p.type === 'single' ? '' : fmtKg(curFrozen, p.grams)}</span></td>
+          </tr>`;
+      });
+
+      // Egg Breakdown + Relevo Diffs + Notes
+      const eb = day.eggBreakdown || {};
+      let extrasHtml = `<div><strong>🍳 Huevos AM por receta:</strong> Hotcake: ${eb.Hotcake || 0} · Crepe: ${eb.Crepe || 0} · Tostadas fr.: ${eb['Tostadas francesas'] || 0} · S. holandesa: ${eb['Salsa holandesa'] || 0} · Otros: ${eb.Otros || 0}</div>`;
+
+      if (day.reception && day.reception.diffs && day.reception.diffs.length) {
+        const dStr = day.reception.diffs.map(d => `${d.name} (${d.delta > 0 ? '+' : ''}${fmtNum(d.delta)})`).join(', ');
+        extrasHtml += `<div style="margin-top:6px; color:var(--amber);"><strong>⚠️ Diferencias Apertura AM:</strong> ${dStr}</div>`;
+      }
+
+      if (day.relevo && day.relevo.diffs && day.relevo.diffs.length) {
+        const rStr = day.relevo.diffs.map(d => `${d.name} (${d.delta > 0 ? '+' : ''}${fmtNum(d.delta)})`).join(', ');
+        extrasHtml += `<div style="margin-top:6px; color:var(--blue);"><strong>🤝 Diferencias Relevo Mediodía:</strong> ${rStr}</div>`;
+      }
+
+      if (day.notes && day.notes.length) {
+        const nList = day.notes.map(n => `<li>[${n.time} ${n.shift} - ${n.cook}] ${n.text}</li>`).join('');
+        extrasHtml += `<div style="margin-top:8px;"><strong>📝 Notas del día:</strong><ul style="margin:4px 0 0 18px; padding:0;">${nList}</ul></div>`;
+      }
+
+      document.getElementById('summaryExtrasContent').innerHTML = extrasHtml;
+    }
+
+    function renderStats() {
+      const range = parseInt(document.getElementById('statsRange').value, 10) || 30;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - range);
+
+      const totals = {};
+      let activeDays = 0;
+      let totalPortions = 0;
+
+      Object.values(state.days).forEach(d => {
+        if (new Date(d.date) >= cutoff) {
+          activeDays++;
+          state.products.forEach(p => {
+            const sold = roundHalf((d.am[p.id] || 0) + (d.pm[p.id] || 0));
+            totals[p.id] = roundHalf((totals[p.id] || 0) + sold);
+            if (p.id !== 'huevos') totalPortions = roundHalf(totalPortions + sold);
+          });
+        }
+      });
+
+      const eggsTotal = totals['huevos'] || 0;
+      document.getElementById('statsKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-val">${activeDays}</div><div class="kpi-lbl">Días reg.</div></div>
+        <div class="kpi-card"><div class="kpi-val">${fmtNum(totalPortions)}</div><div class="kpi-lbl">Porciones</div></div>
+        <div class="kpi-card"><div class="kpi-val">${fmtNum(eggsTotal)}</div><div class="kpi-lbl">Huevos</div></div>
+      `;
+
+      const bars = document.getElementById('statsProductBars');
+      bars.innerHTML = '';
+      const maxVal = Math.max(1, ...state.products.map(p => totals[p.id] || 0));
+
+      state.products.forEach(p => {
+        const val = totals[p.id] || 0;
+        const pct = Math.round((val / maxVal) * 100);
+        bars.innerHTML += `
+          <div style="margin-bottom:9px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:3px;">
+              <span>${p.name}</span>
+              <span>${fmtNum(val)} ${p.grams ? '(' + fmtKg(val, p.grams) + ')' : 'un.'}</span>
+            </div>
+            <div style="height:8px; background:var(--surface-2); border-radius:99px; overflow:hidden; border:1px solid var(--border);">
+              <div style="width:${pct}%; height:100%; background:var(--primary);"></div>
+            </div>
+          </div>`;
+      });
+    }
+
+    function exportWhatsApp() {
+      const dateKey = document.getElementById('summaryDatePicker').value || todayStr();
+      const day = getDayRecord(dateKey);
+      let msg = `*📋 RESUMEN ${state.settings.bizName.toUpperCase()} (${dateKey})*\n`;
+      if (day.reception) msg += `🌅 Apertura: ${day.reception.time} (${day.reception.cook})\n`;
+      if (day.relevo) msg += `🤝 Relevo: ${day.relevo.time} (${day.relevo.amCook} ↔ ${day.relevo.pmCook})\n`;
+      if (day.closing) msg += `🔒 Cierre: ${day.closing.time} (${day.closing.cook})\n`;
+      msg += `\n*CONSUMO Y STOCK ACTUAL:*\n`;
+
+      state.products.forEach(p => {
+        const sold = roundHalf((day.am[p.id] || 0) + (day.pm[p.id] || 0));
+        msg += `• *${p.name}:* Vendido ${fmtNum(sold)} | Queda Desc: ${fmtNum(p.thawed)}${p.type === 'both' ? ' / Cong: ' + fmtNum(p.frozen) : ''}\n`;
+      });
+
+      if (day.notes.length) {
+        msg += `\n*📝 NOTAS DEL TURNO:*\n`;
+        day.notes.forEach(n => {
+          msg += `- (${n.time} ${n.cook}) ${n.text}\n`;
+        });
+      }
+
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const dateKey = document.getElementById('summaryDatePicker').value || todayStr();
+      const day = getDayRecord(dateKey);
+
+      doc.setFontSize(16);
+      doc.setTextColor(225, 29, 72);
+      doc.text(`${state.settings.bizName} — Informe de Stock y Turnos`, 14, 18);
+
+      doc.setFontSize(10);
+      doc.setTextColor(80);
+      doc.text(`${state.settings.bizSub} | Fecha: ${dateKey}`, 14, 24);
+
+      const metaLines = [
+        day.reception ? `Apertura AM: ${day.reception.time} - ${day.reception.cook} (${day.reception.status === 'ok' ? 'Conforme' : 'Con diferencias'})` : 'Apertura AM: Sin registro',
+        day.relevo ? `Relevo Mediodia: ${day.relevo.time} - ${day.relevo.amCook} / ${day.relevo.pmCook} (${day.relevo.diffs.length} dif.)` : 'Relevo Mediodia: Sin registro',
+        day.closing ? `Cierre PM: ${day.closing.time} - ${day.closing.cook}` : 'Cierre PM: En curso'
+      ];
+      doc.text(metaLines, 14, 31);
+
+      const rows = state.products.map(p => {
+        const st = day.startSnap[p.id] || { thawed: p.thawed, frozen: p.frozen };
+        const initTot = roundHalf(st.thawed + (p.type === 'single' ? 0 : st.frozen));
+        const am = roundHalf(day.am[p.id] || 0);
+        const pm = roundHalf(day.pm[p.id] || 0);
+        const tot = roundHalf(am + pm);
+        return [
+          p.name,
+          fmtNum(initTot),
+          fmtNum(am),
+          fmtNum(pm),
+          fmtNum(tot),
+          fmtNum(p.thawed),
+          p.type === 'single' ? '-' : fmtNum(p.frozen)
+        ];
+      });
+
+      doc.autoTable({
+        startY: 46,
+        head: [['Producto', 'Inicio', 'AM', 'PM', 'Vendido', 'Desc.', 'Cong.']],
+        body: rows,
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [225, 29, 72] }
+      });
+
+      let finalY = doc.lastAutoTable.finalY + 8;
+      const eb = day.eggBreakdown || {};
+      doc.setFontSize(9);
+      doc.setTextColor(40);
+      doc.text(`Desglose Huevos AM -> Hotcake: ${eb.Hotcake || 0} | Crepe: ${eb.Crepe || 0} | Tostadas fr.: ${eb['Tostadas francesas'] || 0} | S. holandesa: ${eb['Salsa holandesa'] || 0}`, 14, finalY);
+
+      if (day.notes.length) {
+        finalY += 7;
+        doc.text('Notas del turno:', 14, finalY);
+        day.notes.forEach(n => {
+          finalY += 5;
+          doc.text(`• [${n.time} ${n.shift} - ${n.cook}] ${n.text}`, 16, finalY);
+        });
+      }
+
+      doc.save(`FacilStock_${dateKey}.pdf`);
+    }
+
+    /* ============================================================
+       8. SETTINGS (CLEAN TEXTS, SAFE DELETE, NO PRESET COOKS)
+    ============================================================ */
+    function renderSettings() {
+      // Staff
+      const staffList = document.getElementById('staffSettingsList');
+      staffList.innerHTML = '';
+      state.staff.forEach((name, idx) => {
+        staffList.innerHTML += `
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <input type="text" class="input-ctrl" value="${name}" placeholder="Nombre cocinera" oninput="updateStaff(${idx}, this.value)" />
+            <button class="btn-del-small" onclick="removeStaff(${idx})">✕</button>
+          </div>`;
+      });
+
+      // Theme & Biz
+      document.getElementById('themeSelect').value = state.settings.theme || 'light';
+      document.getElementById('bizNameInput').value = state.settings.bizName || '';
+      document.getElementById('bizSubInput').value = state.settings.bizSub || '';
+
+      // Products
+      const pList = document.getElementById('productsSettingsList');
+      pList.innerHTML = '';
+      state.products.forEach((p, idx) => {
+        pList.innerHTML += `
+          <div class="prod-edit-card">
+            <div class="prod-edit-head" style="margin-bottom:8px;">
+              <input type="text" class="input-ctrl" style="font-weight:800;" value="${p.name}" oninput="updateProd(${idx}, 'name', this.value)" />
+              <button class="btn-del-small" onclick="deleteProduct(${idx})">🗑️ Eliminar</button>
+            </div>
+            <div class="settings-grid">
+              <div>
+                <label class="field-label">Modalidad</label>
+                <select class="input-ctrl" onchange="updateProd(${idx}, 'mode', this.value)">
+                  <option value="weight" ${p.mode === 'weight' ? 'selected' : ''}>Por peso (g)</option>
+                  <option value="unit" ${p.mode === 'unit' ? 'selected' : ''}>Por unidad</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Gramos porción</label>
+                <input type="number" class="input-ctrl" value="${p.grams}" oninput="updateProd(${idx}, 'grams', Number(this.value))" />
+              </div>
+              <div>
+                <label class="field-label">Alerta mínimo</label>
+                <input type="number" step="0.5" class="input-ctrl" value="${p.min}" oninput="updateProd(${idx}, 'min', Number(this.value))" />
+              </div>
+              <div>
+                <label class="field-label">Control stock</label>
+                <select class="input-ctrl" onchange="updateProd(${idx}, 'type', this.value)">
+                  <option value="both" ${p.type === 'both' ? 'selected' : ''}>Cong. + Desc.</option>
+                  <option value="single" ${p.type === 'single' ? 'selected' : ''}>Solo directo</option>
+                </select>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    function addStaffMember() {
+      state.staff.push('');
+      saveState();
+      renderSettings();
+      renderShiftControls();
+    }
+
+    function updateStaff(idx, val) {
+      state.staff[idx] = val.trim();
+      saveState();
+      renderShiftControls();
+    }
+
+    function removeStaff(idx) {
+      state.staff.splice(idx, 1);
+      saveState();
+      renderSettings();
+      renderShiftControls();
+    }
+
+    function changeTheme(val) {
+      state.settings.theme = val;
+      applyTheme(val);
+      saveState();
+    }
+
+    function applyTheme(theme) {
+      document.body.classList.toggle('dark', theme === 'dark');
+    }
+
+    function saveBizSettings() {
+      state.settings.bizName = document.getElementById('bizNameInput').value;
+      state.settings.bizSub = document.getElementById('bizSubInput').value;
+      saveState();
+      updateHeader();
+    }
+
+    function uploadLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.settings.logo = ev.target.result;
+        saveState();
+        updateHeader();
+        showToast('🖼️ Logo actualizado.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateProd(idx, field, val) {
+      state.products[idx][field] = val;
+      saveState();
+      renderProducts();
+    }
+
+    function addNewProduct() {
+      state.products.push({
+        id: 'prod_' + Date.now(),
+        name: 'Nuevo producto',
+        mode: 'weight',
+        grams: 180,
+        min: 5,
+        type: 'both',
+        thawed: 0,
+        frozen: 0
+      });
+      saveState();
+      renderSettings();
+      renderProducts();
+    }
+
+    function deleteProduct(idx) {
+      const name = state.products[idx].name;
+      if (confirm(`¿Seguro que deseas eliminar "${name}" del inventario?`)) {
+        state.products.splice(idx, 1);
+        saveState();
+        renderSettings();
+        renderProducts();
+      }
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FacilStock_Respaldo_${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          saveState();
+          init();
+          showToast('✅ Respaldo restaurado correctamente.');
+        } catch (err) {
+          showToast('⚠️ Archivo de respaldo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    init();
+  </script>
 </body>
 </html>
