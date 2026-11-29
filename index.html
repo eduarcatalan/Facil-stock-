@@ -3,48 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FácilStock · Control de Cocina y Turnos</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <title>FácilStock · Gestión de Cocina</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
-      --bg: #f3f5f8;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #e11d48;
-      --primary-dark: #be123c;
-      --primary-soft: #ffe4e6;
-      --emerald: #059669;
-      --emerald-soft: #d1fae5;
-      --amber: #d97706;
-      --amber-soft: #fef3c7;
-      --blue: #2563eb;
-      --blue-soft: #dbeafe;
+      --primary: #d81b4b;
+      --primary-dark: #ad123a;
+      --primary-soft: #fde8ee;
+      --bg: #f4f5f8;
+      --card: #ffffff;
+      --text: #1c202b;
+      --muted: #687082;
+      --border: #e4e7ee;
+      --ok: #128a52;
+      --ok-soft: #e6f6ee;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
       --danger: #dc2626;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --danger-soft: #fee2e2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --shadow: 0 2px 10px rgba(18, 24, 38, 0.06);
       --radius: 16px;
-    }
-
-    body.dark {
-      --bg: #0b1120;
-      --surface: #1e293b;
-      --surface-2: #0f172a;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #f43f5e;
-      --primary-dark: #e11d48;
-      --primary-soft: rgba(244, 63, 94, 0.16);
-      --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.16);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.16);
-      --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.16);
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -57,62 +37,64 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 92px;
-      transition: background 0.2s, color 0.2s;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+      user-select: none;
     }
 
-    /* Header */
-    .app-header {
+    input, select, textarea {
+      user-select: text;
+      font-size: 16px;
+    }
+
+    /* TOP BAR */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow);
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
     }
 
-    .brand-logo {
+    .brand-icon {
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #f43f5e, #be123c);
-      color: #fff;
+      background: linear-gradient(135deg, #e11d48, #be123c);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 18px;
+      color: #fff;
+      font-size: 20px;
       flex-shrink: 0;
       overflow: hidden;
+      box-shadow: 0 3px 8px rgba(216, 27, 75, 0.25);
     }
 
-    .brand-logo img {
+    .brand-icon img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .brand-info {
-      min-width: 0;
-    }
-
     .brand-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.3px;
       line-height: 1.1;
+      letter-spacing: -0.3px;
     }
 
     .brand-title span {
@@ -128,678 +110,476 @@
       margin-top: 2px;
     }
 
-    .header-actions {
+    .top-actions {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .btn-icon {
+    .btn-top {
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: #fff;
       color: var(--text);
-      border-radius: 11px;
-      padding: 8px 11px;
-      font-size: 13px;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      cursor: pointer;
     }
 
-    .btn-icon:active {
+    .btn-top:active {
       transform: scale(0.97);
     }
 
-    /* Container */
-    .container {
-      max-width: 780px;
+    /* MAIN SWIPE CONTAINER */
+    #mainContainer {
+      max-width: 640px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px 12px 24px;
+      min-height: calc(100vh - 135px);
+      transition: transform 0.18s ease-out, opacity 0.18s ease-out;
     }
 
-    .view {
+    .tab-panel {
       display: none;
     }
 
-    .view.active {
+    .tab-panel.active {
       display: block;
+      animation: fadeTab 0.2s ease;
     }
 
-    /* Cards */
+    @keyframes fadeTab {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS & SHARED UI */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0 0 10px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* Shift Control Bar */
-    .shift-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .shift-btn {
-      padding: 12px 10px;
-      border-radius: 13px;
-      border: 2px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: all 0.15s;
-    }
-
-    .shift-btn.active-am {
-      border-color: var(--amber);
-      background: var(--amber-soft);
-      color: #92400e;
-    }
-
-    body.dark .shift-btn.active-am {
-      color: #fcd34d;
-    }
-
-    .shift-btn.active-pm {
-      border-color: var(--blue);
-      background: var(--blue-soft);
-      color: #1e40af;
-    }
-
-    body.dark .shift-btn.active-pm {
-      color: #93c5fd;
-    }
-
-    .cook-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .cook-row select,
-    .cook-row input,
-    .input-ctrl {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .cook-row select:focus,
-    .cook-row input:focus,
-    .input-ctrl:focus {
-      border-color: var(--primary);
-    }
-
-    .protocol-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-proto {
-      padding: 10px 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-proto.relevo {
-      background: var(--blue-soft);
-      border-color: rgba(37, 99, 235, 0.35);
-      color: var(--blue);
-    }
-
-    .btn-proto.cierre {
-      background: var(--primary-soft);
-      border-color: rgba(225, 29, 72, 0.35);
-      color: var(--primary);
-    }
-
-    /* Reception Banner */
-    .reception-card {
-      border: 2px solid var(--amber);
-      background: var(--amber-soft);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .reception-header {
-      font-weight: 800;
-      font-size: 15px;
-      color: #92400e;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    body.dark .reception-header {
-      color: #fcd34d;
-    }
-
-    .reception-list {
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin: 8px 0 10px 0;
-      max-height: 210px;
-      overflow-y: auto;
-      border: 1px solid var(--border);
-    }
-
-    .reception-item {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      padding: 5px 0;
-      border-bottom: 1px dashed var(--border);
-    }
-
-    .reception-item:last-child {
-      border-bottom: none;
-    }
-
-    .reception-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-ok {
-      background: var(--emerald);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 11px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .btn-warn {
-      background: var(--surface);
-      color: #b45309;
-      border: 1px solid #d97706;
-      border-radius: 12px;
-      padding: 11px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    /* Quick Notes Card */
-    .notes-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .note-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 11px;
-      margin-bottom: 7px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    .note-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .note-del {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-
-    /* Product Cards */
-    .prod-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--card);
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
-      transition: border-color 0.2s;
+      border: 1px solid var(--border);
     }
 
-    .prod-card.low-stock {
-      border-left: 5px solid var(--danger);
-    }
-
-    .prod-top {
+    .card-header {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
       margin-bottom: 10px;
     }
 
-    .prod-name {
-      font-size: 17px;
+    .card-title {
+      font-size: 16px;
       font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* USER & SHIFT BANNER */
+    .shift-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shift-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .operator-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cloud-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .handoff-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-action {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
       line-height: 1.2;
     }
 
-    .prod-sub {
+    .btn-action:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+    .btn-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid #bbf7d0; }
+    .btn-gray { background: #f1f3f7; color: var(--text); border: 1px solid var(--border); }
+
+    /* STOCK PRODUCT CARD */
+    .prod-card.low-stock {
+      border-left: 4px solid var(--danger);
+    }
+
+    .prod-meta {
       font-size: 12px;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .badge {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .badge-ok {
-      background: var(--emerald-soft);
-      color: var(--emerald);
-    }
-
-    .badge-low {
-      background: var(--primary-soft);
-      color: var(--danger);
-    }
-
     .stock-boxes {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin: 10px 0;
     }
 
     .stock-boxes.single {
       grid-template-columns: 1fr;
     }
 
-    .s-box {
-      background: var(--surface-2);
+    .stock-box {
+      background: #f8f9fc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 11px;
+      padding: 10px;
       text-align: center;
+      position: relative;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
 
-    .s-box-label {
+    .stock-box:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .stock-box-label {
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-    }
-
-    .s-box-val {
-      font-size: 22px;
-      font-weight: 900;
-      margin-top: 2px;
-    }
-
-    .s-box-kg {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-    }
-
-    .action-row.three {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .act-btn {
-      border: none;
-      border-radius: 12px;
-      padding: 12px 6px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
+      letter-spacing: 0.4px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      transition: transform 0.1s;
     }
 
-    .act-btn:active {
-      transform: scale(0.95);
+    .stock-box-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+      margin: 2px 0;
     }
 
-    .btn-sell {
-      background: var(--primary);
-      color: #fff;
+    .stock-box-num.danger {
+      color: var(--danger);
     }
 
-    .btn-half {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border: 1px solid rgba(225, 29, 72, 0.25);
+    .stock-box-kg {
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    body.dark .btn-half {
-      color: #fda4af;
+    .prod-controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
     }
 
-    .btn-thaw {
-      background: var(--blue-soft);
+    .prod-controls.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .btn-qty {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .btn-qty.minus {
+      background: #fff5f7;
+      border-color: #fecdd3;
+      color: var(--primary);
+    }
+
+    .btn-qty.plus {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: var(--ok);
+    }
+
+    .btn-qty.thaw {
+      background: #eff6ff;
+      border-color: #bfdbfe;
       color: var(--blue);
+      font-size: 12px;
     }
 
-    .btn-restock {
-      background: var(--emerald-soft);
-      color: var(--emerald);
+    .btn-qty.merma {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+      font-size: 12px;
     }
 
-    /* Egg Recipe Quick Presets */
-    .egg-presets {
+    /* QUICK EGG RECIPES */
+    .egg-recipes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
     }
 
-    .egg-presets-title {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--amber);
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      letter-spacing: 0.3px;
-    }
-
-    .egg-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 7px;
-    }
-
-    .egg-btn {
-      background: var(--amber-soft);
+    .btn-recipe {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
       color: #92400e;
-      border: 1px solid rgba(217, 119, 6, 0.3);
-      border-radius: 11px;
-      padding: 9px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    body.dark .egg-btn {
-      color: #fcd34d;
-    }
-
-    .egg-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Sticky Summary Table */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      position: relative;
-    }
-
-    table.sum-table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      font-size: 13px;
-    }
-
-    table.sum-table th,
-    table.sum-table td {
-      padding: 10px 9px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-      background: var(--surface);
-    }
-
-    table.sum-table th {
-      background: var(--surface-2);
-      font-size: 11px;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-weight: 800;
-    }
-
-    table.sum-table th:first-child,
-    table.sum-table td:first-child {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      text-align: left;
-      font-weight: 800;
-      min-width: 138px;
-      max-width: 155px;
-      white-space: normal;
-      line-height: 1.2;
-      border-right: 2px solid var(--border);
-    }
-
-    table.sum-table th:first-child {
-      z-index: 3;
-      background: var(--surface-2);
-    }
-
-    .sub-kg {
-      display: block;
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    /* Settings */
-    .settings-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .field-label {
-      display: block;
+      border-radius: 10px;
+      padding: 8px 8px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .prod-edit-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .prod-edit-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .btn-del-small {
-      background: var(--primary-soft);
-      color: var(--danger);
-      border: 1px solid rgba(220, 38, 38, 0.25);
-      border-radius: 9px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 800;
       cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* TABLES */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      background: #f8f9fc;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
-    /* Bottom Navigation */
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr.row-low {
+      background: #fff5f5;
+    }
+
+    /* FORMS IN SETTINGS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* FLOATING VOICE BUTTON (LLUVIA) */
+    #voiceFab {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      border: 3px solid #fff;
+      box-shadow: 0 6px 20px rgba(216, 27, 75, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      z-index: 60;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    #voiceFab.listening {
+      background: linear-gradient(135deg, #059669, #10b981);
+      animation: pulseMic 1.1s infinite;
+    }
+
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* VOICE TOAST */
+    #voiceBanner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: 66px;
+      max-width: 616px;
+      margin: 0 auto;
+      background: #1c202b;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--surface);
+      height: 68px;
+      background: #fff;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      z-index: 45;
+      z-index: 50;
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    .nav-item {
+    .nav-btn {
       border: none;
-      background: none;
-      color: var(--muted);
-      padding: 10px 4px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      background: transparent;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
       position: relative;
     }
 
-    .nav-item.active {
+    .nav-btn.active {
       color: var(--primary);
     }
 
-    .nav-item.active::before {
+    .nav-btn.active::before {
       content: "";
       position: absolute;
       top: 0;
-      left: 20%;
-      right: 20%;
+      width: 34px;
       height: 3px;
-      background: var(--primary);
       border-radius: 0 0 4px 4px;
+      background: var(--primary);
     }
 
     .nav-icon {
-      font-size: 18px;
+      font-size: 20px;
+      line-height: 1;
     }
 
-    /* Floating Draggable Mic Button (Preserved behavior) */
-    #micFab {
-      position: fixed;
-      right: 18px;
-      bottom: 84px;
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #e11d48, #be123c);
-      color: #fff;
-      border: 3px solid #fff;
-      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.42);
-      font-size: 25px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      z-index: 60;
-      touch-action: none;
-      user-select: none;
-    }
-
-    #micFab.listening {
-      background: linear-gradient(135deg, #059669, #047857);
-      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.25);
-      animation: pulse 1.2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-      100% { transform: scale(1); }
-    }
-
-    /* Voice Toast */
-    #voiceBanner {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 154px;
-      max-width: 520px;
-      margin: 0 auto;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 12px 15px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-      z-index: 65;
-      display: none;
-    }
-
-    /* Modal */
+    /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      z-index: 80;
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
+      z-index: 100;
     }
 
     .modal-backdrop.open {
@@ -807,339 +587,433 @@
     }
 
     .modal-box {
-      background: var(--surface);
-      color: var(--text);
-      border-radius: 18px;
+      background: #fff;
       width: 100%;
-      max-width: 540px;
+      max-width: 440px;
+      border-radius: 18px;
+      padding: 18px;
       max-height: 88vh;
       overflow-y: auto;
-      padding: 16px;
-      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
     }
 
-    .relevo-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .relevo-ctrl {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .relevo-ctrl input {
-      width: 68px;
-      text-align: center;
-      padding: 7px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
+    .modal-title {
+      font-size: 17px;
       font-weight: 800;
-      font-size: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .stat-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .kpi-card {
-      background: var(--surface-2);
+    .merma-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
+      cursor: pointer;
     }
 
-    .kpi-val {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--primary);
-    }
-
-    .kpi-lbl {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
+    /* HIDDEN EXECUTIVE PDF TEMPLATE */
+    #pdfExportArea {
+      display: none;
+      background: #fff;
+      color: #111827;
+      padding: 24px;
+      width: 760px;
     }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="app-header">
+  <!-- TOP BAR -->
+  <header class="topbar">
     <div class="brand">
-      <div class="brand-logo" id="headerLogo">📦</div>
-      <div class="brand-info">
+      <div class="brand-icon" id="headerLogoBox">📦</div>
+      <div>
         <div class="brand-title">Fácil<span>Stock</span></div>
-        <div class="brand-sub" id="headerSub">Mi Negocio · Hoy</div>
+        <div class="brand-sub" id="headerSub">Mi Negocio · 2026-11-28</div>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="btn-icon" onclick="exportWhatsApp()" title="Enviar resumen por WhatsApp">📲 WA</button>
-      <button class="btn-icon" onclick="exportPDF()" title="Descargar informe PDF">📄 PDF</button>
+    <div class="top-actions">
+      <button class="btn-top" onclick="shareWhatsAppSummary()">📲 WA</button>
+      <button class="btn-top" onclick="generateExecutivePDF()">📄 PDF</button>
     </div>
   </header>
 
-  <main class="container">
+  <!-- VOICE STATUS BANNER -->
+  <div id="voiceBanner">
+    <span id="voiceBannerText">💧 Lluvia escuchando...</span>
+    <button onclick="hideVoiceBanner()" style="background:none;border:none;color:#9ca3af;font-weight:800;font-size:15px;">✕</button>
+  </div>
 
-    <!-- ==================== VIEW 1: STOCK ==================== -->
-    <section id="view-stock" class="view active">
+  <!-- MAIN SWIPEABLE CONTENT -->
+  <main id="mainContainer">
 
-      <!-- AM Reception Banner (Shown when previous PM closing exists and not yet confirmed today) -->
-      <div id="receptionBanner" class="reception-card" style="display:none;">
-        <div class="reception-header">
-          <span>🌅 Apertura AM · Cierre de ayer</span>
-          <span id="recPrevInfo" style="font-size:12px;"></span>
-        </div>
-        <div style="font-size:12px; color:var(--text);">
-          Revisa lo que quedó al cierre de la tarde anterior antes de comenzar el turno:
-        </div>
-        <div class="reception-list" id="recPrevList"></div>
-        <div class="reception-actions">
-          <button class="btn-ok" onclick="confirmReception(true)">✅ Recibido conforme</button>
-          <button class="btn-warn" onclick="openReceptionDiffModal()">⚠️ Reportar diferencia</button>
-        </div>
-      </div>
-
-      <!-- Shift & Staff Card -->
-      <div class="card">
-        <div class="shift-grid">
-          <button id="btnShiftAM" class="shift-btn active-am" onclick="setShift('AM')">☀️ Turno AM</button>
-          <button id="btnShiftPM" class="shift-btn" onclick="setShift('PM')">🌙 Turno PM</button>
+    <!-- TAB 1: STOCK -->
+    <section id="tab-stock" class="tab-panel active">
+      <!-- SHIFT & CLOUD BAR -->
+      <div class="card shift-banner">
+        <div class="shift-top">
+          <div class="operator-pill">
+            <span id="activeShiftBadge">☀️ AM</span>
+            <span>·</span>
+            <span id="activeUserLabel">Rocío</span>
+          </div>
+          <div id="cloudStatusPill" class="cloud-pill badge-gray" onclick="syncFromCloud(true)">
+            ☁️ Local
+          </div>
         </div>
 
-        <div class="cook-row">
-          <select id="cookSelect" onchange="onCookSelectChange()">
-            <option value="">-- Seleccionar cocinera --</option>
-          </select>
-          <input type="text" id="cookCustomInput" placeholder="O escribe nombre..." oninput="onCookInput(this.value)" />
-        </div>
-
-        <div class="protocol-bar">
-          <button class="btn-proto relevo" onclick="openRelevoModal()">🤝 Relevo Mediodía</button>
-          <button class="btn-proto cierre" onclick="closeDayPM()">🔒 Cerrar Día PM</button>
+        <div class="handoff-bar" id="handoffActionsBar">
+          <!-- Rendered dynamically depending on AM/PM role -->
         </div>
       </div>
 
-      <!-- Quick Voice / Manual Notes -->
-      <div class="card">
-        <div class="notes-bar">
-          <div style="font-weight:800; font-size:14px;">📝 Notas del turno (<span id="notesCount">0</span>)</div>
-          <button class="btn-icon" style="padding:5px 9px; font-size:12px;" onclick="promptManualNote()">+ Nota</button>
+      <!-- PENDING CLOUD HANDOFF ALERT -->
+      <div id="incomingHandoffCard" class="card" style="display:none; background:#eff6ff; border-color:#93c5fd;">
+        <div class="card-header" style="margin-bottom:6px;">
+          <div class="card-title" style="color:#1e40af; font-size:14px;">📥 Traspaso de turno disponible</div>
+          <span class="badge badge-blue" id="incomingHandoffBadge">Nube</span>
         </div>
-        <div id="notesList"></div>
+        <div id="incomingHandoffDesc" style="font-size:12px; color:#1e3a8a; margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-action btn-primary" style="flex:1;" onclick="openReceiveHandoffModal()">Revisar y recibir</button>
+          <button class="btn-action btn-gray" onclick="dismissIncomingHandoff()">Omitir</button>
+        </div>
       </div>
 
-      <!-- Product List -->
-      <div id="productList"></div>
+      <!-- PRODUCT CARDS LIST -->
+      <div id="productListContainer"></div>
     </section>
 
-    <!-- ==================== VIEW 2: RESUMEN ==================== -->
-    <section id="view-resumen" class="view">
+    <!-- TAB 2: RESUMEN -->
+    <section id="tab-resumen" class="tab-panel">
       <div class="card">
-        <div class="section-title">
-          <span>📋 Resumen Diario</span>
-          <input type="date" id="summaryDatePicker" class="input-ctrl" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderSummary()" />
+        <div class="card-header">
+          <div class="card-title">📋 Cuadratura del Día</div>
+          <input type="date" id="summaryDatePicker" style="width:auto; padding:5px 8px; font-size:12px;" onchange="changeWorkingDate(this.value)" />
         </div>
-        <div id="summaryShiftMeta" style="font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5;"></div>
+
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button id="filterAllBtn" class="btn-action btn-primary" style="flex:1; padding:7px;" onclick="setReportScope('ALL')">Día Completo (AM+PM)</button>
+          <button id="filterMyBtn" class="btn-action btn-gray" style="flex:1; padding:7px;" onclick="setReportScope('MY')">Solo Mi Turno</button>
+        </div>
+
+        <div id="turnStatusBox" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px; font-size:11px;"></div>
 
         <div class="table-wrap">
-          <table class="sum-table">
+          <table>
             <thead>
               <tr>
                 <th>Producto</th>
-                <th>Inicio</th>
+                <th>Ini</th>
                 <th>AM</th>
                 <th>PM</th>
-                <th>Vendido</th>
-                <th>Desc.</th>
-                <th>Cong.</th>
+                <th>Merma</th>
+                <th>Desc</th>
+                <th>Cong</th>
               </tr>
             </thead>
-            <tbody id="summaryTbody"></tbody>
+            <tbody id="summaryTableBody"></tbody>
           </table>
         </div>
+        <div id="eggBreakdownBox" style="margin-top:10px; font-size:12px; color:var(--muted); background:#fffbeb; padding:8px 10px; border-radius:10px; border:1px solid #fde68a;"></div>
       </div>
 
-      <!-- Egg Breakdown & Turn Logs in Summary -->
-      <div class="card" id="summaryExtrasCard">
-        <div class="section-title"><span>🍳 Desglose Huevos AM y Bitácora</span></div>
-        <div id="summaryExtrasContent" style="font-size:13px; line-height:1.55;"></div>
+      <!-- MERMAS LOG WITH PHOTOS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📸 Registro de Mermas</div>
+          <span class="badge badge-warn" id="mermaCountBadge">0</span>
+        </div>
+        <div id="mermaListContainer" style="font-size:12px; color:var(--muted);">Sin mermas registradas hoy.</div>
+      </div>
+
+      <!-- SHIFT NOTES -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 Notas del Turno</div>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="manualNoteInput" placeholder="Escribe una nota rápida..." />
+          <button class="btn-action btn-primary" style="width:auto; padding:0 14px;" onclick="addManualNote()">Guardar</button>
+        </div>
+        <div id="notesListContainer" style="font-size:12px; color:var(--text);"></div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: ESTADÍSTICAS ==================== -->
-    <section id="view-estadisticas" class="view">
+    <!-- TAB 3: ESTADÍSTICAS -->
+    <section id="tab-estadisticas" class="tab-panel">
       <div class="card">
-        <div class="section-title">
-          <span>📊 Estadísticas</span>
-          <select id="statsRange" class="input-ctrl" style="width:auto; padding:6px 10px; font-size:13px;" onchange="renderStats()">
+        <div class="card-header">
+          <div class="card-title">📊 Consumo y Rotación</div>
+          <select id="statsRangeSelect" style="width:auto; padding:5px 8px; font-size:12px;" onchange="renderStats()">
             <option value="7">Últimos 7 días</option>
-            <option value="30" selected>Últimos 30 días</option>
+            <option value="30">Últimos 30 días</option>
             <option value="90">Últimos 90 días</option>
           </select>
         </div>
-        <div class="stat-kpis" id="statsKpis"></div>
-        <div id="statsProductBars"></div>
+        <div id="statsKpiGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Vendido</th>
+                <th>Mermas</th>
+                <th>Prom/día</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: AJUSTES ==================== -->
-    <section id="view-ajustes" class="view">
-      <!-- Staff Settings -->
+    <!-- TAB 4: AJUSTES -->
+    <section id="tab-ajustes" class="tab-panel">
+      <!-- PERFIL DEL CELULAR & ASISTENTE -->
       <div class="card">
-        <div class="section-title"><span>👩‍🍳 Personal de Cocina (Turnos AM / PM)</span></div>
-        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
-          Agrega los nombres habituales de tu equipo (si queda vacío, pueden escribir su nombre directo en la pantalla principal):
+        <div class="card-header">
+          <div class="card-title">👩‍🍳 Perfil de este Celular y Asistente</div>
         </div>
-        <div id="staffSettingsList"></div>
-        <button class="btn-ok" style="width:100%; margin-top:6px;" onclick="addStaffMember()">+ Agregar cocinera</button>
-      </div>
-
-      <!-- Appearance & Mic -->
-      <div class="card">
-        <div class="section-title"><span>🎨 Apariencia y Micrófono</span></div>
-        <label class="field-label">Tema visual</label>
-        <select id="themeSelect" class="input-ctrl" style="margin-bottom:10px;" onchange="changeTheme(this.value)">
-          <option value="light">☀️ Claro (Comercial limpio)</option>
-          <option value="dark">🌙 Oscuro (Descanso visual)</option>
-        </select>
-        <button class="btn-icon" style="width:100%; justify-content:center; padding:11px;" onclick="resetMicPosition()">
-          🎙️ Restablecer posición del micrófono
-        </button>
-      </div>
-
-      <!-- Business Data -->
-      <div class="card">
-        <div class="section-title"><span>🏪 Datos de tu negocio (Informes)</span></div>
-        <div class="settings-grid" style="margin-bottom:10px;">
-          <div>
-            <label class="field-label">Nombre del local</label>
-            <input type="text" id="bizNameInput" class="input-ctrl" oninput="saveBizSettings()" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nombre del Negocio</label>
+            <input type="text" id="cfgBusinessName" onchange="saveGeneralConfig()" />
           </div>
-          <div>
-            <label class="field-label">Subtítulo en PDF</label>
-            <input type="text" id="bizSubInput" class="input-ctrl" oninput="saveBizSettings()" />
+          <div class="form-group">
+            <label>Nombre de tu Asistente</label>
+            <input type="text" id="cfgAssistantName" placeholder="Lluvia" onchange="saveGeneralConfig()" />
+          </div>
+          <div class="form-group">
+            <label>Cocinera de este teléfono</label>
+            <input type="text" id="cfgOperatorName" placeholder="Rocío" onchange="saveGeneralConfig()" />
+          </div>
+          <div class="form-group">
+            <label>Turno fijo de este teléfono</label>
+            <select id="cfgOperatorShift" onchange="saveGeneralConfig()">
+              <option value="AM">☀️ Turno AM (Mañana)</option>
+              <option value="PM">🌙 Turno PM (Tarde)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Logo para encabezado y PDF (opcional)</label>
+            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" style="font-size:13px;" />
           </div>
         </div>
-        <label class="field-label">Logo personalizado (opcional)</label>
-        <input type="file" accept="image/*" class="input-ctrl" onchange="uploadLogo(event)" />
       </div>
 
-      <!-- Products Management -->
+      <!-- NUBE FIREBASE (2 CELULARES) -->
       <div class="card">
-        <div class="section-title">
-          <span>📦 Productos en inventario</span>
-          <button class="btn-ok" style="padding:7px 11px; font-size:12px;" onclick="addNewProduct()">+ Nuevo</button>
+        <div class="card-header">
+          <div class="card-title">☁️ Conexión Nube (2 Celulares)</div>
+          <span class="badge badge-blue">Firebase Gratis</span>
         </div>
-        <div id="productsSettingsList"></div>
+        <p style="font-size:12px; color:var(--muted); margin-top:0;">
+          Conecta ambos teléfonos pegando la URL de tu Firebase Realtime Database y un mismo Código de Cocina.
+        </p>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>URL Firebase Realtime Database</label>
+            <input type="text" id="cfgFirebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" onchange="saveGeneralConfig()" />
+          </div>
+          <div class="form-group">
+            <label>Código de Cocina (igual en ambos)</label>
+            <input type="text" id="cfgKitchenRoom" placeholder="cocina-principal" onchange="saveGeneralConfig()" />
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <button class="btn-action btn-blue" style="height:40px;" onclick="testAndSyncCloud()">🔄 Probar y Sincronizar</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Backup -->
+      <!-- PRODUCTOS -->
       <div class="card">
-        <div class="section-title"><span>💾 Respaldo de datos</span></div>
-        <div class="settings-grid">
-          <button class="btn-icon" style="justify-content:center; padding:11px;" onclick="exportJSON()">⬇️ Exportar copia</button>
-          <label class="btn-icon" style="justify-content:center; padding:11px; cursor:pointer;">
-            ⬆️ Importar copia
-            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-          </label>
+        <div class="card-header">
+          <div class="card-title">🥩 Productos y Huevos por Porción</div>
+          <button class="btn-action btn-primary" style="width:auto; padding:6px 12px;" onclick="addNewProduct()">+ Agregar</button>
         </div>
+        <div id="settingsProductsContainer"></div>
+      </div>
+
+      <!-- RESPALDO DE DATOS REPARADO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💾 Respaldo de datos</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn-action btn-gray" onclick="copyAndExportBackup()">📋 Copiar respaldo</button>
+          <button class="btn-action btn-gray" onclick="openImportModal()">📥 Pegar / Importar</button>
+        </div>
+        <div id="backupStatusMsg" style="font-size:12px; color:var(--ok); margin-top:8px; font-weight:700;"></div>
       </div>
     </section>
 
   </main>
 
-  <!-- FLOATING MIC BUTTON -->
-  <button id="micFab" title="Asistente de voz FácilStock">🎙️</button>
-  <div id="voiceBanner"></div>
+  <!-- FLOATING MICROPHONE BUTTON (LLUVIA) -->
+  <button id="voiceFab" title="Hablar con Lluvia">🎙️</button>
 
-  <!-- MODAL: RELEVO MEDIODÍA / DIFERENCIA APERTURA -->
-  <div id="protocolModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="section-title">
-        <span id="modalTitle">🤝 Relevo del Mediodía</span>
-        <button class="btn-icon" onclick="closeModal()">✕</button>
-      </div>
-      <div id="modalDesc" style="font-size:12px; color:var(--muted); margin-bottom:10px;"></div>
-      <div id="modalItemsList"></div>
-
-      <div id="relevoSignatures" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
-        <div class="settings-grid">
-          <div>
-            <label class="field-label">Saliente AM</label>
-            <input type="text" id="relevoAmName" class="input-ctrl" placeholder="Nombre AM" />
-          </div>
-          <div>
-            <label class="field-label">Entrante PM</label>
-            <input type="text" id="relevoPmName" class="input-ctrl" placeholder="Nombre PM" />
-          </div>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
-        <button class="btn-icon" style="justify-content:center; padding:12px;" onclick="closeModal()">Cancelar</button>
-        <button class="btn-ok" id="modalConfirmBtn" onclick="submitProtocolModal()">🔒 Confirmar y Guardar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAV -->
+  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
-    <button class="nav-item active" data-view="stock" onclick="switchView('stock', this)">
+    <button class="nav-btn active" data-tab="stock" onclick="switchTab('stock')">
       <span class="nav-icon">📦</span>
       <span>Stock</span>
     </button>
-    <button class="nav-item" data-view="resumen" onclick="switchView('resumen', this)">
+    <button class="nav-btn" data-tab="resumen" onclick="switchTab('resumen')">
       <span class="nav-icon">📋</span>
       <span>Resumen</span>
     </button>
-    <button class="nav-item" data-view="estadisticas" onclick="switchView('estadisticas', this)">
+    <button class="nav-btn" data-tab="estadisticas" onclick="switchTab('estadisticas')">
       <span class="nav-icon">📊</span>
       <span>Estadísticas</span>
     </button>
-    <button class="nav-item" data-view="ajustes" onclick="switchView('ajustes', this)">
+    <button class="nav-btn" data-tab="ajustes" onclick="switchTab('ajustes')">
       <span class="nav-icon">⚙️</span>
       <span>Ajustes</span>
     </button>
   </nav>
 
+  <!-- MODAL: FAST DIRECT STOCK EDIT -->
+  <div id="editStockModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span id="editStockTitle">Editar Stock</span>
+        <button onclick="closeModal('editStockModal')" style="background:none;border:none;font-size:18px;">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">
+        Ajuste directo de inventario (no suma ventas). Permite decimales como <b>0.5</b>.
+      </p>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label id="editStockFieldLabel">Cantidad actual</label>
+        <input type="number" step="0.5" min="0" id="editStockInput" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-action btn-gray" style="flex:1;" onclick="closeModal('editStockModal')">Cancelar</button>
+        <button class="btn-action btn-primary" style="flex:1;" onclick="confirmDirectStockEdit()">Guardar exacto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MERMA WITH PHOTO -->
+  <div id="mermaModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>📸 Registrar Merma</span>
+        <button onclick="closeModal('mermaModal')" style="background:none;border:none;font-size:18px;">✕</button>
+      </div>
+      <div id="mermaProdLabel" style="font-weight:800; color:var(--primary); margin-bottom:10px;"></div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="form-group">
+          <label>Cantidad perdida</label>
+          <input type="number" step="0.5" min="0.5" value="1" id="mermaQtyInput" />
+        </div>
+        <div class="form-group" id="mermaSourceGroup">
+          <label>Descontar de</label>
+          <select id="mermaSourceSelect">
+            <option value="desc">Descongelado / Disp.</option>
+            <option value="cong">Congelado</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Motivo breve</label>
+          <input type="text" id="mermaReasonInput" placeholder="Ej: Se rompieron al sacar bandeja" />
+        </div>
+        <div class="form-group full">
+          <label>Fotografía de respaldo (Cámara)</label>
+          <input type="file" accept="image/*" capture="environment" id="mermaPhotoInput" onchange="previewMermaPhoto(event)" />
+          <img id="mermaPhotoPreview" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:10px; margin-top:8px;" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-action btn-gray" style="flex:1;" onclick="closeModal('mermaModal')">Cancelar</button>
+        <button class="btn-action btn-primary" style="flex:1;" onclick="saveMermaRecord()">Guardar Merma</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECEIVE / ADJUST HANDOFF BETWEEN PHONES -->
+  <div id="handoffModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span id="handoffModalTitle">📥 Recibir y Ajustar Turno</span>
+        <button onclick="closeModal('handoffModal')" style="background:none;border:none;font-size:18px;">✕</button>
+      </div>
+      <p id="handoffModalSub" style="font-size:12px; color:var(--muted); margin-top:0;"></p>
+      <div id="handoffAdjustList" style="max-height:46vh; overflow-y:auto; margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-action btn-gray" style="flex:1;" onclick="closeModal('handoffModal')">Cancelar</button>
+        <button class="btn-action btn-primary" style="flex:1;" onclick="applyReceivedHandoff()">Confirmar Inicio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT / PASTE BACKUP -->
+  <div id="importModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>📥 Pegar o Importar Respaldo</span>
+        <button onclick="closeModal('importModal')" style="background:none;border:none;font-size:18px;">✕</button>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>Opción 1: Pega aquí el texto copiado</label>
+        <textarea id="importPasteArea" rows="4" placeholder='{"config":...}'></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Opción 2: Seleccionar archivo .json</label>
+        <input type="file" accept=".json,application/json" onchange="handleImportFile(event)" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-action btn-gray" style="flex:1;" onclick="closeModal('importModal')">Cerrar</button>
+        <button class="btn-action btn-primary" style="flex:1;" onclick="restoreFromPastedText()">Restaurar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN EXECUTIVE PDF CONTAINER -->
+  <div id="pdfExportArea"></div>
+
   <script>
-    /* ============================================================
-       1. STATE & DEFAULT DATA (No preset staff names)
-    ============================================================ */
+    // =========================================================
+    // 1. STATE & DEFAULT DATA
+    // =========================================================
     const STORAGE_KEY = 'facilstock_v3_data';
+    const TABS = ['stock', 'resumen', 'estadisticas', 'ajustes'];
+    let currentTab = 'stock';
+    let reportScope = 'ALL'; // 'ALL' or 'MY'
+    let undoStack = [];
+    let editTarget = null;
+    let mermaTargetId = null;
+    let mermaCompressedBase64 = '';
+    let pendingCloudHandoff = null;
 
     const DEFAULT_PRODUCTS = [
-      { id: 'vacuno', name: 'Vacuno', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 20 },
-      { id: 'pollo_sand', name: 'Pollo sándwich', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 8, frozen: 76 },
-      { id: 'pechuga', name: 'Pechuga al plato', mode: 'weight', grams: 200, min: 5, type: 'both', thawed: 40, frozen: 0 },
-      { id: 'lomo', name: 'Lomo', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 5 },
-      { id: 'mechada', name: 'Mechada', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 44, frozen: 5 },
-      { id: 'lentejas', name: 'Hamburguesa de lentejas', mode: 'weight', grams: 150, min: 5, type: 'both', thawed: 26, frozen: 50 },
-      { id: 'salmon_porc', name: 'Salmón porción', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 0 },
-      { id: 'salmon_cal', name: 'Salmón en caliente', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 10, frozen: 20 },
-      { id: 'salmon_frio', name: 'Salmón en frío', mode: 'weight', grams: 180, min: 5, type: 'both', thawed: 5, frozen: 10 },
-      { id: 'huevos', name: 'Huevos', mode: 'unit', grams: 0, min: 30, type: 'single', thawed: 590, frozen: 0 }
+      { id: 'vacuno', name: 'Vacuno', mode: 'weight', grams: 160, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 10, cong: 20 },
+      { id: 'pollo_sand', name: 'Pollo sándwich', mode: 'weight', grams: 150, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 8, cong: 76 },
+      { id: 'pechuga', name: 'Pechuga al plato', mode: 'weight', grams: 200, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 40, cong: 0 },
+      { id: 'lomo', name: 'Lomo', mode: 'weight', grams: 180, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 5, cong: 5 },
+      { id: 'mechada', name: 'Mechada', mode: 'weight', grams: 160, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 44, cong: 5 },
+      { id: 'hamb_lentejas', name: 'Hamburguesa de lentejas', mode: 'unit', grams: 0, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 0, cong: 50 },
+      { id: 'salmon_porc', name: 'Salmón porción', mode: 'weight', grams: 180, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 10, cong: 0 },
+      { id: 'salmon_cal', name: 'Salmón en caliente', mode: 'weight', grams: 180, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 10, cong: 20 },
+      { id: 'salmon_frio', name: 'Salmón en frío', mode: 'weight', grams: 180, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 4, cong: 10 },
+      { id: 'huevos', name: 'Huevos', mode: 'unit', grams: 0, minAlert: 30, control: 'single', eggsPerUnit: 0, desc: 450, cong: 0 }
     ];
 
-    function todayStr() {
-      const d = new Date();
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    }
+    const EGG_RECIPES = [
+      { key: 'Hotcake', eggs: 2 },
+      { key: 'Crepe', eggs: 2 },
+      { key: 'Tostadas fr.', eggs: 1 },
+      { key: 'S. holandesa', eggs: 3 }
+    ];
 
-    function nowTimeStr() {
-      return new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - off).toISOString().slice(0, 10);
     }
 
     let state = loadState();
@@ -1149,1155 +1023,1409 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (!parsed.staff) parsed.staff = [];
+          if (!parsed.config) parsed.config = {};
+          parsed.config.assistantName = parsed.config.assistantName || 'Lluvia';
+          parsed.config.operatorName = parsed.config.operatorName || 'Rocío';
+          parsed.config.operatorShift = parsed.config.operatorShift || 'AM';
+          parsed.config.businessName = parsed.config.businessName || 'Mi Negocio';
+          parsed.config.firebaseUrl = parsed.config.firebaseUrl || '';
+          parsed.config.kitchenRoom = parsed.config.kitchenRoom || 'cocina-1';
+          if (!parsed.workingDate) parsed.workingDate = todayISO();
           if (!parsed.days) parsed.days = {};
-          if (!parsed.settings) parsed.settings = { bizName: 'Mi Negocio', bizSub: 'Control de cocina y turnos', theme: 'light', logo: '' };
           return parsed;
         }
       } catch (e) {}
-      return {
-        settings: {
-          bizName: 'Mi Negocio',
-          bizSub: 'Control de cocina y turnos',
-          theme: 'light',
-          logo: ''
+      const d = todayISO();
+      const fresh = {
+        workingDate: d,
+        config: {
+          businessName: 'Mi Negocio',
+          assistantName: 'Lluvia',
+          operatorName: 'Rocío',
+          operatorShift: 'AM',
+          firebaseUrl: '',
+          kitchenRoom: 'cocina-1',
+          logoDataUrl: ''
         },
-        staff: [], // Sin nombres predefinidos de fábrica
-        activeShift: 'AM',
-        activeCook: '',
         products: JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
-        days: {},
-        lastPmClosing: null
+        days: {}
       };
+      ensureDayRecord(fresh, d);
+      return fresh;
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function getDayRecord(dateKey = todayStr()) {
-      if (!state.days[dateKey]) {
-        const startSnap = {};
-        state.products.forEach(p => {
-          startSnap[p.id] = { thawed: p.thawed, frozen: p.frozen };
+    function ensureDayRecord(st, dateStr) {
+      if (!st.days[dateStr]) {
+        const initMap = {};
+        st.products.forEach(p => {
+          initMap[p.id] = (p.desc || 0) + (p.cong || 0);
         });
-        state.days[dateKey] = {
-          date: dateKey,
-          startSnap,
-          am: {},
-          pm: {},
-          eggBreakdown: { Hotcake: 0, Crepe: 0, 'Tostadas francesas': 0, 'Salsa holandesa': 0, Otros: 0 },
+        st.days[dateStr] = {
+          initStock: initMap,
+          soldAM: {},
+          soldPM: {},
+          mermaAM: {},
+          mermaPM: {},
+          eggBreakdown: { AM: {}, PM: {} },
+          mermaLogs: [],
           notes: [],
-          reception: null, // { status: 'ok'|'diff', time, cook, diffs: [] }
-          relevo: null,    // { time, amCook, pmCook, diffs: [] }
-          closing: null,   // { time, cook, snap: {} }
-          amCook: '',
-          pmCook: ''
-        };
-      }
-      return state.days[dateKey];
-    }
-
-    /* ============================================================
-       2. INITIALIZATION & UI RENDERING
-    ============================================================ */
-    function init() {
-      const day = getDayRecord();
-      if (state.activeShift === 'AM' && state.activeCook && !day.amCook) day.amCook = state.activeCook;
-      if (state.activeShift === 'PM' && state.activeCook && !day.pmCook) day.pmCook = state.activeCook;
-
-      applyTheme(state.settings.theme);
-      updateHeader();
-      document.getElementById('summaryDatePicker').value = todayStr();
-      renderAll();
-      initDraggableMic();
-    }
-
-    function renderAll() {
-      renderReceptionBanner();
-      renderShiftControls();
-      renderNotes();
-      renderProducts();
-      renderSummary();
-      renderStats();
-      renderSettings();
-    }
-
-    function updateHeader() {
-      document.getElementById('headerSub').textContent = `${state.settings.bizName || 'Mi Negocio'} · ${todayStr()}`;
-      const logoEl = document.getElementById('headerLogo');
-      if (state.settings.logo) {
-        logoEl.innerHTML = `<img src="${state.settings.logo}" alt="Logo">`;
-      } else {
-        logoEl.textContent = '📦';
-      }
-    }
-
-    function switchView(viewName, btn) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById('view-' + viewName).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-
-      if (viewName === 'resumen') renderSummary();
-      if (viewName === 'estadisticas') renderStats();
-      if (viewName === 'ajustes') renderSettings();
-    }
-
-    /* ============================================================
-       3. SHIFT, STAFF & RECEPTION PROTOCOL
-    ============================================================ */
-    function setShift(shift) {
-      state.activeShift = shift;
-      const day = getDayRecord();
-      if (shift === 'AM' && day.amCook) state.activeCook = day.amCook;
-      if (shift === 'PM' && day.pmCook) state.activeCook = day.pmCook;
-      saveState();
-      renderShiftControls();
-      renderProducts();
-    }
-
-    function renderShiftControls() {
-      const btnAM = document.getElementById('btnShiftAM');
-      const btnPM = document.getElementById('btnShiftPM');
-      btnAM.className = 'shift-btn' + (state.activeShift === 'AM' ? ' active-am' : '');
-      btnPM.className = 'shift-btn' + (state.activeShift === 'PM' ? ' active-pm' : '');
-
-      const sel = document.getElementById('cookSelect');
-      sel.innerHTML = '<option value="">-- Cocinera de turno --</option>';
-      state.staff.forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
-        if (state.activeCook === name) opt.selected = true;
-        sel.appendChild(opt);
-      });
-
-      const customInp = document.getElementById('cookCustomInput');
-      customInp.value = state.activeCook || '';
-    }
-
-    function onCookSelectChange() {
-      const val = document.getElementById('cookSelect').value;
-      if (val) {
-        state.activeCook = val;
-        document.getElementById('cookCustomInput').value = val;
-        syncCookToDay(val);
-        saveState();
-      }
-    }
-
-    function onCookInput(val) {
-      state.activeCook = val.trim();
-      syncCookToDay(state.activeCook);
-      saveState();
-    }
-
-    function syncCookToDay(name) {
-      const day = getDayRecord();
-      if (state.activeShift === 'AM') day.amCook = name;
-      else day.pmCook = name;
-    }
-
-    function renderReceptionBanner() {
-      const banner = document.getElementById('receptionBanner');
-      const day = getDayRecord();
-      const prev = state.lastPmClosing;
-
-      if (!prev || prev.date === todayStr() || day.reception) {
-        banner.style.display = 'none';
-        return;
-      }
-
-      banner.style.display = 'block';
-      document.getElementById('recPrevInfo').textContent = `${prev.date} · ${prev.time} (${prev.cook || 'PM'})`;
-
-      const list = document.getElementById('recPrevList');
-      list.innerHTML = '';
-      state.products.forEach(p => {
-        const snap = prev.snap[p.id] || { thawed: p.thawed, frozen: p.frozen };
-        const detail = p.type === 'single'
-          ? `<strong>${fmtNum(snap.thawed)} un.</strong>`
-          : `Desc: <strong>${fmtNum(snap.thawed)}</strong> · Cong: <strong>${fmtNum(snap.frozen)}</strong>`;
-        list.innerHTML += `<div class="reception-item"><span>${p.name}</span><span>${detail}</span></div>`;
-      });
-    }
-
-    function confirmReception(isOk, diffs = []) {
-      const day = getDayRecord();
-      day.reception = {
-        status: isOk ? 'ok' : 'diff',
-        time: nowTimeStr(),
-        cook: state.activeCook || 'Turno AM',
-        diffs
-      };
-      saveState();
-      renderReceptionBanner();
-      renderSummary();
-      showToast(isOk ? '✅ Apertura AM recibida conforme.' : '⚠️ Apertura AM registrada con diferencias.');
-    }
-
-    let modalMode = 'relevo'; // 'relevo' | 'receptionDiff'
-
-    function openReceptionDiffModal() {
-      modalMode = 'receptionDiff';
-      document.getElementById('modalTitle').textContent = '⚠️ Reportar Diferencia en Apertura AM';
-      document.getElementById('modalDesc').textContent = 'Ajusta la cantidad física real encontrada al abrir a las 8:00 AM. Se guardará el respaldo de la diferencia.';
-      document.getElementById('relevoSignatures').style.display = 'none';
-      buildComparisonList();
-      document.getElementById('protocolModal').classList.add('open');
-    }
-
-    function openRelevoModal() {
-      modalMode = 'relevo';
-      const day = getDayRecord();
-      document.getElementById('modalTitle').textContent = '🤝 Relevo del Mediodía (Conteo Conjunto)';
-      document.getElementById('modalDesc').textContent = 'Cuenten juntas el stock físico total (descongelado + congelado) y confirmen el cambio de turno.';
-      document.getElementById('relevoSignatures').style.display = 'block';
-      document.getElementById('relevoAmName').value = day.amCook || (state.activeShift === 'AM' ? state.activeCook : '');
-      document.getElementById('relevoPmName').value = day.pmCook || (state.activeShift === 'PM' ? state.activeCook : '');
-      buildComparisonList();
-      document.getElementById('protocolModal').classList.add('open');
-    }
-
-    function buildComparisonList() {
-      const container = document.getElementById('modalItemsList');
-      container.innerHTML = '';
-      state.products.forEach(p => {
-        const sysTotal = roundHalf(p.thawed + (p.type === 'single' ? 0 : p.frozen));
-        container.innerHTML += `
-          <div class="relevo-row">
-            <div>
-              <div style="font-weight:800; font-size:13px;">${p.name}</div>
-              <div style="font-size:11px; color:var(--muted);">Sistema: ${fmtNum(sysTotal)} (Desc: ${fmtNum(p.thawed)}${p.type === 'both' ? ' / Cong: ' + fmtNum(p.frozen) : ''})</div>
-            </div>
-            <div class="relevo-ctrl">
-              <input type="number" step="0.5" id="cmp_${p.id}" value="${sysTotal}" />
-            </div>
-          </div>
-        `;
-      });
-    }
-
-    function closeModal() {
-      document.getElementById('protocolModal').classList.remove('open');
-    }
-
-    function submitProtocolModal() {
-      const diffs = [];
-      state.products.forEach(p => {
-        const inp = document.getElementById('cmp_' + p.id);
-        if (!inp) return;
-        const realTotal = roundHalf(parseFloat(inp.value) || 0);
-        const sysTotal = roundHalf(p.thawed + (p.type === 'single' ? 0 : p.frozen));
-        const delta = roundHalf(realTotal - sysTotal);
-
-        if (delta !== 0) {
-          diffs.push({
-            id: p.id,
-            name: p.name,
-            expected: sysTotal,
-            actual: realTotal,
-            delta
-          });
-          // Adjust thawed stock to match physical reality
-          p.thawed = Math.max(0, roundHalf(p.thawed + delta));
-        }
-      });
-
-      const day = getDayRecord();
-
-      if (modalMode === 'receptionDiff') {
-        confirmReception(false, diffs);
-      } else {
-        const amCook = document.getElementById('relevoAmName').value.trim() || 'Turno AM';
-        const pmCook = document.getElementById('relevoPmName').value.trim() || 'Turno PM';
-        day.amCook = amCook;
-        day.pmCook = pmCook;
-        day.relevo = {
-          time: nowTimeStr(),
-          amCook,
-          pmCook,
-          diffs
-        };
-        // Auto-switch to PM shift after joint handoff
-        state.activeShift = 'PM';
-        state.activeCook = pmCook;
-        saveState();
-        renderAll();
-        showToast(`🤝 Relevo guardado (${amCook} ↔ ${pmCook}). ${diffs.length} diferencia(s).`);
-      }
-      closeModal();
-    }
-
-    function closeDayPM() {
-      const day = getDayRecord();
-      const snap = {};
-      state.products.forEach(p => {
-        snap[p.id] = { thawed: p.thawed, frozen: p.frozen };
-      });
-      const closingData = {
-        date: todayStr(),
-        time: nowTimeStr(),
-        cook: state.activeCook || day.pmCook || 'Turno PM',
-        snap
-      };
-      day.closing = closingData;
-      state.lastPmClosing = closingData;
-      saveState();
-      renderSummary();
-      showToast(`🔒 Cierre PM guardado (${closingData.time}). Listo para mañana.`);
-    }
-
-    /* ============================================================
-       4. STOCK OPERATIONS (WITH 0.5 DECIMALS & EGG PRESETS)
-    ============================================================ */
-    function roundHalf(n) {
-      return Math.round(n * 2) / 2;
-    }
-
-    function fmtNum(n) {
-      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
-    }
-
-    function fmtKg(qty, grams) {
-      if (!grams) return '';
-      const kg = (qty * grams) / 1000;
-      return kg.toFixed(2).replace('.', ',') + ' kg';
-    }
-
-    function consumeProduct(id, qty, eggReason = null) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return false;
-      qty = roundHalf(qty);
-      if (qty <= 0) return false;
-
-      if (p.thawed < qty) {
-        showToast(`⚠️ Stock insuficiente en ${p.name} (disponible: ${fmtNum(p.thawed)}).`);
-        return false;
-      }
-
-      p.thawed = roundHalf(p.thawed - qty);
-      const day = getDayRecord();
-      const bucket = state.activeShift === 'AM' ? day.am : day.pm;
-      bucket[id] = roundHalf((bucket[id] || 0) + qty);
-
-      if (id === 'huevos') {
-        const key = eggReason || 'Otros';
-        day.eggBreakdown[key] = (day.eggBreakdown[key] || 0) + qty;
-      }
-
-      saveState();
-      renderProducts();
-      return true;
-    }
-
-    function thawProduct(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p || p.type === 'single') return;
-      if (p.frozen <= 0) {
-        showToast(`⚠️ No hay stock congelado de ${p.name}.`);
-        return;
-      }
-      const step = p.frozen >= 1 ? 1 : 0.5;
-      p.frozen = roundHalf(p.frozen - step);
-      p.thawed = roundHalf(p.thawed + step);
-      saveState();
-      renderProducts();
-      showToast(`❄️→🔥 Pasado ${fmtNum(step)} de ${p.name} a descongelado.`);
-    }
-
-    function restockProduct(id) {
-      const p = state.products.find(x => x.id === id);
-      if (!p) return;
-      const val = prompt(`¿Cuánto ingresa a ${p.name} (${p.type === 'both' ? 'Congelado' : 'Stock'})?`, '10');
-      if (val === null) return;
-      const num = roundHalf(parseFloat(val.replace(',', '.')));
-      if (isNaN(num) || num <= 0) return;
-
-      if (p.type === 'both') p.frozen = roundHalf(p.frozen + num);
-      else p.thawed = roundHalf(p.thawed + num);
-
-      saveState();
-      renderProducts();
-      showToast(`📦 +${fmtNum(num)} agregado a ${p.name}.`);
-    }
-
-    function renderProducts() {
-      const container = document.getElementById('productList');
-      container.innerHTML = '';
-
-      state.products.forEach(p => {
-        const isLow = p.thawed <= p.min;
-        const isEggs = p.id === 'huevos';
-        const showEggPresets = isEggs && state.activeShift === 'AM';
-
-        let boxesHtml = '';
-        if (p.type === 'single') {
-          boxesHtml = `
-            <div class="stock-boxes single">
-              <div class="s-box">
-                <div class="s-box-label">Disponible</div>
-                <div class="s-box-val">${fmtNum(p.thawed)}</div>
-              </div>
-            </div>`;
-        } else {
-          boxesHtml = `
-            <div class="stock-boxes">
-              <div class="s-box">
-                <div class="s-box-label">Descongelado</div>
-                <div class="s-box-val">${fmtNum(p.thawed)}</div>
-                <div class="s-box-kg">${fmtKg(p.thawed, p.grams)}</div>
-              </div>
-              <div class="s-box">
-                <div class="s-box-label">Congelado</div>
-                <div class="s-box-val">${fmtNum(p.frozen)}</div>
-                <div class="s-box-kg">${fmtKg(p.frozen, p.grams)}</div>
-              </div>
-            </div>`;
-        }
-
-        let actionsHtml = '';
-        if (p.type === 'single') {
-          actionsHtml = `
-            <div class="action-row three">
-              <button class="act-btn btn-sell" onclick="consumeProduct('${p.id}', 1)">−1</button>
-              <button class="act-btn btn-half" onclick="consumeProduct('${p.id}', 0.5)">−0,5</button>
-              <button class="act-btn btn-restock" onclick="restockProduct('${p.id}')">+ Ingreso</button>
-            </div>`;
-        } else {
-          actionsHtml = `
-            <div class="action-row">
-              <button class="act-btn btn-sell" onclick="consumeProduct('${p.id}', 1)">−1</button>
-              <button class="act-btn btn-half" onclick="consumeProduct('${p.id}', 0.5)">−0,5</button>
-              <button class="act-btn btn-thaw" onclick="thawProduct('${p.id}')">❄️ Descong.</button>
-              <button class="act-btn btn-restock" onclick="restockProduct('${p.id}')">+ Cong.</button>
-            </div>`;
-        }
-
-        const eggPresetsHtml = showEggPresets ? `
-          <div class="egg-presets">
-            <div class="egg-presets-title">🍳 Recetas rápidas Turno AM (Huevos)</div>
-            <div class="egg-grid">
-              <button class="egg-btn" onclick="consumeProduct('huevos', 4, 'Hotcake')"><span>🥞 Hotcake</span><span>−4</span></button>
-              <button class="egg-btn" onclick="consumeProduct('huevos', 4, 'Crepe')"><span>🌯 Crepe</span><span>−4</span></button>
-              <button class="egg-btn" onclick="consumeProduct('huevos', 2, 'Tostadas francesas')"><span>🍞 Tostadas fr.</span><span>−2</span></button>
-              <button class="egg-btn" onclick="consumeProduct('huevos', 5, 'Salsa holandesa')"><span>🥣 S. holandesa</span><span>−5</span></button>
-            </div>
-          </div>` : '';
-
-        container.innerHTML += `
-          <div class="prod-card ${isLow ? 'low-stock' : ''}">
-            <div class="prod-top">
-              <div>
-                <div class="prod-name">${p.name}</div>
-                <div class="prod-sub">${p.grams ? p.grams + ' g/porción' : 'Por unidad'} · Mín: ${p.min}</div>
-              </div>
-              <span class="badge ${isLow ? 'badge-low' : 'badge-ok'}">${isLow ? '⚠️ Stock bajo' : '✓ OK'}</span>
-            </div>
-            ${boxesHtml}
-            ${actionsHtml}
-            ${eggPresetsHtml}
-          </div>`;
-      });
-    }
-
-    /* ============================================================
-       5. QUICK NOTES (VOICE & MANUAL)
-    ============================================================ */
-    function addQuickNote(text) {
-      const clean = text.trim();
-      if (!clean) return;
-      const formatted = clean.charAt(0).toUpperCase() + clean.slice(1);
-      const day = getDayRecord();
-      day.notes.unshift({
-        id: Date.now(),
-        text: formatted,
-        time: nowTimeStr(),
-        shift: state.activeShift,
-        cook: state.activeCook || 'Sin nombre'
-      });
-      saveState();
-      renderNotes();
-    }
-
-    function promptManualNote() {
-      const txt = prompt('Escribe la nota rápida del turno (ej: Cambié el aceite):');
-      if (txt && txt.trim()) {
-        addQuickNote(txt);
-        showToast('📝 Nota guardada.');
-      }
-    }
-
-    function deleteNote(noteId) {
-      const day = getDayRecord();
-      day.notes = day.notes.filter(n => n.id !== noteId);
-      saveState();
-      renderNotes();
-    }
-
-    function renderNotes() {
-      const day = getDayRecord();
-      document.getElementById('notesCount').textContent = day.notes.length;
-      const list = document.getElementById('notesList');
-      if (day.notes.length === 0) {
-        list.innerHTML = `<div style="font-size:12px; color:var(--muted);">Sin notas aún. Di por voz: <em>"Agrega esta nota: cambié el aceite"</em></div>`;
-        return;
-      }
-      list.innerHTML = '';
-      day.notes.forEach(n => {
-        list.innerHTML += `
-          <div class="note-pill">
-            <div>
-              <div style="font-weight:700;">${n.text}</div>
-              <div class="note-meta">${n.time} · Turno ${n.shift} · ${n.cook}</div>
-            </div>
-            <button class="note-del" onclick="deleteNote(${n.id})" title="Eliminar nota">✕</button>
-          </div>`;
-      });
-    }
-
-    /* ============================================================
-       6. VOICE ASSISTANT (PERSONALIZED + PHONETIC + NOTES)
-    ============================================================ */
-    const PHONETIC_MAP = [
-      { wrong: /\b(juegos|juevos|guevos|uevo)\b/gi, right: 'huevos' },
-      { wrong: /\b(salon|salón|salomon|salomón)\b/gi, right: 'salmón' },
-      { wrong: /\b(lombo|plomo|lobo)\b/gi, right: 'lomo' },
-      { wrong: /\b(vacuna|bajar|bakuno)\b/gi, right: 'vacuno' },
-      { wrong: /\b(mechadas|mecha)\b/gi, right: 'mechada' },
-      { wrong: /\b(pechugas)\b/gi, right: 'pechuga' },
-      { wrong: /\b(lenteja)\b/gi, right: 'lentejas' }
-    ];
-
-    function normalizeVoiceText(raw) {
-      let txt = raw.toLowerCase().trim();
-      PHONETIC_MAP.forEach(rule => {
-        txt = txt.replace(rule.wrong, rule.right);
-      });
-      return txt;
-    }
-
-    function speakResponse(message) {
-      showToast('🗣️ ' + message, 4500);
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(message);
-        utter.lang = 'es-CL';
-        utter.rate = 1.03;
-        window.speechSynthesis.speak(utter);
-      }
-    }
-
-    function getCookGreetingName() {
-      return state.activeCook ? state.activeCook : '';
-    }
-
-    function parseSpokenNumber(txt) {
-      if (/medio|media|0[.,]5/.test(txt)) {
-        if (/uno y medi|una y medi|1[.,]5/.test(txt)) return 1.5;
-        if (/dos y medi|2[.,]5/.test(txt)) return 2.5;
-        if (/tres y medi|3[.,]5/.test(txt)) return 3.5;
-        return 0.5;
-      }
-      const numMatch = txt.match(/(\d+(?:[.,]\d+)?)/);
-      if (numMatch) return roundHalf(parseFloat(numMatch[1].replace(',', '.')));
-
-      const words = {
-        un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5,
-        seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10
-      };
-      for (const [w, val] of Object.entries(words)) {
-        if (new RegExp(`\\b${w}\\b`).test(txt)) return val;
-      }
-      return 1;
-    }
-
-    function findProductInSpeech(txt) {
-      if (txt.includes('salmón frío') || txt.includes('salmón en frío') || txt.includes('frío')) {
-        return state.products.find(p => p.id === 'salmon_frio');
-      }
-      if (txt.includes('salmón caliente') || txt.includes('salmón en caliente') || txt.includes('caliente')) {
-        return state.products.find(p => p.id === 'salmon_cal');
-      }
-      if (txt.includes('salmón')) {
-        return state.products.find(p => p.id === 'salmon_porc');
-      }
-      if (txt.includes('pollo') || txt.includes('sándwich') || txt.includes('sandwich')) {
-        return state.products.find(p => p.id === 'pollo_sand');
-      }
-      if (txt.includes('pechuga')) return state.products.find(p => p.id === 'pechuga');
-      if (txt.includes('lentejas') || txt.includes('hamburguesa')) return state.products.find(p => p.id === 'lentejas');
-      if (txt.includes('vacuno')) return state.products.find(p => p.id === 'vacuno');
-      if (txt.includes('lomo')) return state.products.find(p => p.id === 'lomo');
-      if (txt.includes('mechada')) return state.products.find(p => p.id === 'mechada');
-      if (txt.includes('huevo')) return state.products.find(p => p.id === 'huevos');
-
-      return state.products.find(p => txt.includes(p.name.toLowerCase()));
-    }
-
-    function handleVoiceCommand(rawTranscript) {
-      const cook = getCookGreetingName();
-      const prefixCook = cook ? `${cook}, ` : '';
-      const rawLower = rawTranscript.trim();
-
-      // 1. Check Quick Note Trigger first (preserving original wording)
-      const noteMatch = rawLower.match(/^(?:por favor\s+)?(?:agrega esta nota|agregar nota|anota que|anota|nota)\s*[:,-]?\s*(.+)$/i);
-      if (noteMatch && noteMatch[1]) {
-        addQuickNote(noteMatch[1]);
-        speakResponse(cook ? `Okay ${cook}, listo en tus notas.` : 'Okay, listo en tus notas.');
-        return;
-      }
-
-      const txt = normalizeVoiceText(rawLower);
-
-      // 2. Greetings
-      if (/^(hola|buenos días|buenas tardes|buenas noches|qué tal|hey)\b/.test(txt)) {
-        const greet = cook
-          ? `¡Hola, ${cook}! Lista en el turno ${state.activeShift}. ¿Qué anotamos?`
-          : `¡Hola! Lista para ayudarte en el turno ${state.activeShift}. ¿Qué anotamos?`;
-        speakResponse(greet);
-        return;
-      }
-
-      // 3. Egg Recipe Shortcuts by Voice
-      if (txt.includes('hotcake')) {
-        if (consumeProduct('huevos', 4, 'Hotcake')) speakResponse(`${prefixCook}anotados 4 huevos por Hotcake.`);
-        return;
-      }
-      if (txt.includes('crepe')) {
-        if (consumeProduct('huevos', 4, 'Crepe')) speakResponse(`${prefixCook}anotados 4 huevos por Crepe.`);
-        return;
-      }
-      if (txt.includes('tostada')) {
-        if (consumeProduct('huevos', 2, 'Tostadas francesas')) speakResponse(`${prefixCook}anotados 2 huevos por tostadas francesas.`);
-        return;
-      }
-      if (txt.includes('holandesa')) {
-        if (consumeProduct('huevos', 5, 'Salsa holandesa')) speakResponse(`${prefixCook}anotados 5 huevos por salsa holandesa.`);
-        return;
-      }
-
-      // 4. Stock Query ("cuántos quedan", "cuánto hay", "qué queda")
-      const prod = findProductInSpeech(txt);
-      if (/cuánto|cuántos|cuántas|queda|quedan|hay|stock/.test(txt)) {
-        if (prod) {
-          const total = roundHalf(prod.thawed + (prod.type === 'single' ? 0 : prod.frozen));
-          if (prod.type === 'single') {
-            speakResponse(`${prefixCook}quedan ${fmtNum(prod.thawed)} ${prod.name.toLowerCase()} disponibles.`);
-          } else {
-            speakResponse(`${prefixCook}de ${prod.name} quedan ${fmtNum(prod.thawed)} descongelados y ${fmtNum(prod.frozen)} congelados. Total ${fmtNum(total)}.`);
+          turns: {
+            aperturaAM: 'Sin registro',
+            relevoMD: 'Sin registro',
+            cierrePM: 'En curso'
           }
-        } else {
-          const lows = state.products.filter(p => p.thawed <= p.min).map(p => p.name);
-          if (lows.length) speakResponse(`${prefixCook}tenemos stock bajo en: ${lows.join(', ')}.`);
-          else speakResponse(`${prefixCook}todo el inventario está sobre el mínimo.`);
-        }
+        };
+      }
+      return st.days[dateStr];
+    }
+
+    function saveState(pushCloud = false) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (pushCloud && state.config.firebaseUrl) {
+        pushLiveStateToCloud();
+      }
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(JSON.stringify({
+        products: state.products,
+        day: state.days[state.workingDate]
+      }));
+      if (undoStack.length > 15) undoStack.shift();
+    }
+
+    function undoLastAction() {
+      if (!undoStack.length) {
+        speakLluvia(`No hay nada reciente para deshacer, ${state.config.operatorName}.`);
         return;
       }
+      const snap = JSON.parse(undoStack.pop());
+      state.products = snap.products;
+      state.days[state.workingDate] = snap.day;
+      saveState(true);
+      renderAll();
+      speakLluvia(`Listo ${state.config.operatorName}, deshecho.`);
+    }
 
-      // 5. Stock Deduction by Voice ("vendí 2 vacunos", "descuenta 1.5 mechada", "saca 3 huevos")
+    // =========================================================
+    // 2. SWIPE NAVIGATION BETWEEN TABS
+    // =========================================================
+    function switchTab(tabName) {
+      if (!TABS.includes(tabName)) return;
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      if (tabName === 'resumen') renderSummary();
+      if (tabName === 'estadisticas') renderStats();
+      if (tabName === 'ajustes') renderSettings();
+    }
+
+    (function initSwipeNavigation() {
+      const container = document.getElementById('mainContainer');
+      let startX = 0, startY = 0, isHorizontalTable = false;
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        isHorizontalTable = !!e.target.closest('.table-wrap');
+      }, { passive: true });
+
+      container.addEventListener('touchend', (e) => {
+        if (isHorizontalTable || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          const idx = TABS.indexOf(currentTab);
+          if (dx < 0 && idx < TABS.length - 1) switchTab(TABS[idx + 1]);
+          if (dx > 0 && idx > 0) switchTab(TABS[idx - 1]);
+        }
+      }, { passive: true });
+    })();
+
+    // =========================================================
+    // 3. STOCK OPERATIONS & AUTO EGG DEDUCTION
+    // =========================================================
+    function adjustStock(prodId, delta, source = 'desc', recipeLabel = null) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return { ok: false };
+      const day = ensureDayRecord(state, state.workingDate);
+      const shift = state.config.operatorShift; // 'AM' or 'PM'
+      const soldMap = shift === 'AM' ? day.soldAM : day.soldPM;
+
+      pushUndoSnapshot();
+
+      if (delta < 0) {
+        const qty = Math.abs(delta);
+        if (prod.control === 'single') {
+          prod.desc = Math.max(0, +(prod.desc - qty).toFixed(2));
+        } else {
+          if (prod.desc >= qty) {
+            prod.desc = +(prod.desc - qty).toFixed(2);
+          } else {
+            const rem = +(qty - prod.desc).toFixed(2);
+            prod.desc = 0;
+            prod.cong = Math.max(0, +(prod.cong - rem).toFixed(2));
+          }
+        }
+        soldMap[prod.id] = +((soldMap[prod.id] || 0) + qty).toFixed(2);
+
+        // Egg recipe tracking
+        if (prod.id === 'huevos' && recipeLabel) {
+          if (!day.eggBreakdown[shift]) day.eggBreakdown[shift] = {};
+          day.eggBreakdown[shift][recipeLabel] = (day.eggBreakdown[shift][recipeLabel] || 0) + qty;
+        }
+
+        // Auto-deduct eggs if product has eggsPerUnit > 0
+        let autoEggs = 0;
+        if (prod.id !== 'huevos' && prod.eggsPerUnit > 0) {
+          const eggProd = state.products.find(p => p.id === 'huevos');
+          if (eggProd) {
+            autoEggs = +(qty * prod.eggsPerUnit).toFixed(2);
+            eggProd.desc = Math.max(0, +(eggProd.desc - autoEggs).toFixed(2));
+            soldMap['huevos'] = +((soldMap['huevos'] || 0) + autoEggs).toFixed(2);
+            if (!day.eggBreakdown[shift]) day.eggBreakdown[shift] = {};
+            day.eggBreakdown[shift][prod.name] = +((day.eggBreakdown[shift][prod.name] || 0) + autoEggs).toFixed(2);
+          }
+        }
+
+        saveState(true);
+        renderAll();
+        return { ok: true, prod, qty, autoEggs };
+      } else {
+        // Adding stock (ingreso)
+        if (prod.control === 'single' || source === 'desc') {
+          prod.desc = +(prod.desc + delta).toFixed(2);
+        } else {
+          prod.cong = +(prod.cong + delta).toFixed(2);
+        }
+        saveState(true);
+        renderAll();
+        return { ok: true, prod, qty: delta, autoEggs: 0 };
+      }
+    }
+
+    function thawProduct(prodId, qty = 1) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod || prod.control !== 'dual') return false;
+      if (prod.cong <= 0) return false;
+      pushUndoSnapshot();
+      const move = Math.min(qty, prod.cong);
+      prod.cong = +(prod.cong - move).toFixed(2);
+      prod.desc = +(prod.desc + move).toFixed(2);
+      saveState(true);
+      renderAll();
+      return move;
+    }
+
+    // FAST DIRECT NUMBER EDIT
+    function openDirectStockEdit(prodId, field) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      editTarget = { prodId, field };
+      document.getElementById('editStockTitle').textContent = `✏️ ${prod.name}`;
+      document.getElementById('editStockFieldLabel').textContent =
+        prod.control === 'single' ? 'Cantidad disponible' : (field === 'desc' ? 'Cantidad Descongelada' : 'Cantidad Congelada');
+      document.getElementById('editStockInput').value = prod[field];
+      document.getElementById('editStockModal').classList.add('open');
+      setTimeout(() => document.getElementById('editStockInput').focus(), 80);
+    }
+
+    function confirmDirectStockEdit() {
+      if (!editTarget) return;
+      const val = parseFloat(document.getElementById('editStockInput').value);
+      if (isNaN(val) || val < 0) return;
+      const prod = state.products.find(p => p.id === editTarget.prodId);
       if (prod) {
-        const qty = parseSpokenNumber(txt);
-        if (consumeProduct(prod.id, qty)) {
-          speakResponse(`${prefixCook}descontado ${fmtNum(qty)} de ${prod.name}. Quedan ${fmtNum(prod.thawed)}.`);
-        }
-        return;
+        pushUndoSnapshot();
+        prod[editTarget.field] = +val.toFixed(2);
+        saveState(true);
+        renderAll();
       }
-
-      speakResponse(`${prefixCook}escuché "${rawTranscript}", pero no reconocí el producto. Prueba decir "Hola", "Cuántos huevos quedan" o "Agrega esta nota".`);
+      closeModal('editStockModal');
     }
 
-    /* Draggable Mic Fab (Preserving smooth tap + drag behavior) */
-    let recognition = null;
-    let isListening = false;
-
-    function initDraggableMic() {
-      const fab = document.getElementById('micFab');
-      let startX = 0, startY = 0, origX = 0, origY = 0, moved = false, dragging = false;
-
-      const savedPos = JSON.parse(localStorage.getItem('facilstock_mic_pos') || 'null');
-      if (savedPos) {
-        fab.style.left = savedPos.left + 'px';
-        fab.style.top = savedPos.top + 'px';
-        fab.style.right = 'auto';
-        fab.style.bottom = 'auto';
-      }
-
-      fab.addEventListener('pointerdown', e => {
-        dragging = true;
-        moved = false;
-        startX = e.clientX;
-        startY = e.clientY;
-        const rect = fab.getBoundingClientRect();
-        origX = rect.left;
-        origY = rect.top;
-        fab.setPointerCapture(e.pointerId);
-      });
-
-      fab.addEventListener('pointermove', e => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
-        if (moved) {
-          const maxX = window.innerWidth - 66;
-          const maxY = window.innerHeight - 66;
-          const nx = Math.max(6, Math.min(maxX, origX + dx));
-          const ny = Math.max(6, Math.min(maxY, origY + dy));
-          fab.style.left = nx + 'px';
-          fab.style.top = ny + 'px';
-          fab.style.right = 'auto';
-          fab.style.bottom = 'auto';
-        }
-      });
-
-      fab.addEventListener('pointerup', e => {
-        if (!dragging) return;
-        dragging = false;
-        fab.releasePointerCapture(e.pointerId);
-        if (moved) {
-          const rect = fab.getBoundingClientRect();
-          localStorage.setItem('facilstock_mic_pos', JSON.stringify({ left: rect.left, top: rect.top }));
-        } else {
-          toggleVoiceRecognition();
-        }
-      });
+    // =========================================================
+    // 4. MERMA WITH COMPRESSED CAMERA PHOTO
+    // =========================================================
+    function openMermaModal(prodId) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      mermaTargetId = prodId;
+      mermaCompressedBase64 = '';
+      document.getElementById('mermaProdLabel').textContent = `Producto: ${prod.name}`;
+      document.getElementById('mermaQtyInput').value = 1;
+      document.getElementById('mermaReasonInput').value = '';
+      document.getElementById('mermaPhotoInput').value = '';
+      document.getElementById('mermaPhotoPreview').style.display = 'none';
+      document.getElementById('mermaSourceGroup').style.display = prod.control === 'dual' ? 'flex' : 'none';
+      document.getElementById('mermaModal').classList.add('open');
     }
 
-    function resetMicPosition() {
-      localStorage.removeItem('facilstock_mic_pos');
-      const fab = document.getElementById('micFab');
-      fab.style.left = 'auto';
-      fab.style.top = 'auto';
-      fab.style.right = '18px';
-      fab.style.bottom = '84px';
-      showToast('🎙️ Posición del micrófono restablecida.');
-    }
-
-    function toggleVoiceRecognition() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        showToast('⚠️ Tu navegador no soporta reconocimiento de voz.');
-        return;
-      }
-
-      const fab = document.getElementById('micFab');
-      if (isListening && recognition) {
-        recognition.stop();
-        return;
-      }
-
-      recognition = new SpeechRec();
-      recognition.lang = 'es-CL';
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        isListening = true;
-        fab.classList.add('listening');
-        showToast('🎙️ Escuchando... habla ahora', 6000);
-      };
-
-      recognition.onresult = event => {
-        const transcript = event.results[0][0].transcript;
-        handleVoiceCommand(transcript);
-      };
-
-      recognition.onerror = () => {
-        showToast('⚠️ No pude escucharte bien, intenta de nuevo.');
-      };
-
-      recognition.onend = () => {
-        isListening = false;
-        fab.classList.remove('listening');
-      };
-
-      recognition.start();
-    }
-
-    let toastTimer = null;
-    function showToast(msg, duration = 3200) {
-      const banner = document.getElementById('voiceBanner');
-      banner.textContent = msg;
-      banner.style.display = 'block';
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.style.display = 'none';
-      }, duration);
-    }
-
-    /* ============================================================
-       7. SUMMARY, STATS & REPORTS (WHATSAPP + PDF)
-    ============================================================ */
-    function renderSummary() {
-      const dateKey = document.getElementById('summaryDatePicker').value || todayStr();
-      const day = getDayRecord(dateKey);
-
-      const recText = day.reception
-        ? `🌅 Apertura AM: ${day.reception.time} por <strong>${day.reception.cook}</strong> (${day.reception.status === 'ok' ? 'Conforme' : day.reception.diffs.length + ' dif.'})`
-        : '🌅 Apertura AM: Pendiente';
-
-      const relText = day.relevo
-        ? `🤝 Relevo Mediodía: ${day.relevo.time} (<strong>${day.relevo.amCook} ↔ ${day.relevo.pmCook}</strong> · ${day.relevo.diffs.length} dif.)`
-        : '🤝 Relevo Mediodía: Pendiente';
-
-      const cloText = day.closing
-        ? `🔒 Cierre PM: ${day.closing.time} por <strong>${day.closing.cook}</strong>`
-        : '🔒 Cierre PM: En curso';
-
-      document.getElementById('summaryShiftMeta').innerHTML = `${recText}<br>${relText}<br>${cloText}`;
-
-      const tbody = document.getElementById('summaryTbody');
-      tbody.innerHTML = '';
-
-      state.products.forEach(p => {
-        const st = day.startSnap[p.id] || { thawed: p.thawed, frozen: p.frozen };
-        const initTotal = roundHalf(st.thawed + (p.type === 'single' ? 0 : st.frozen));
-        const amSold = roundHalf(day.am[p.id] || 0);
-        const pmSold = roundHalf(day.pm[p.id] || 0);
-        const totSold = roundHalf(amSold + pmSold);
-
-        const curThawed = dateKey === todayStr() ? p.thawed : (day.closing ? (day.closing.snap[p.id]?.thawed ?? p.thawed) : p.thawed);
-        const curFrozen = dateKey === todayStr() ? p.frozen : (day.closing ? (day.closing.snap[p.id]?.frozen ?? p.frozen) : p.frozen);
-
-        tbody.innerHTML += `
-          <tr>
-            <td>${p.name}</td>
-            <td>${fmtNum(initTotal)}<span class="sub-kg">${fmtKg(initTotal, p.grams)}</span></td>
-            <td>${fmtNum(amSold)}<span class="sub-kg">${fmtKg(amSold, p.grams)}</span></td>
-            <td>${fmtNum(pmSold)}<span class="sub-kg">${fmtKg(pmSold, p.grams)}</span></td>
-            <td><strong>${fmtNum(totSold)}</strong><span class="sub-kg">${fmtKg(totSold, p.grams)}</span></td>
-            <td>${fmtNum(curThawed)}<span class="sub-kg">${fmtKg(curThawed, p.grams)}</span></td>
-            <td>${p.type === 'single' ? '—' : fmtNum(curFrozen)}<span class="sub-kg">${p.type === 'single' ? '' : fmtKg(curFrozen, p.grams)}</span></td>
-          </tr>`;
-      });
-
-      // Egg Breakdown + Relevo Diffs + Notes
-      const eb = day.eggBreakdown || {};
-      let extrasHtml = `<div><strong>🍳 Huevos AM por receta:</strong> Hotcake: ${eb.Hotcake || 0} · Crepe: ${eb.Crepe || 0} · Tostadas fr.: ${eb['Tostadas francesas'] || 0} · S. holandesa: ${eb['Salsa holandesa'] || 0} · Otros: ${eb.Otros || 0}</div>`;
-
-      if (day.reception && day.reception.diffs && day.reception.diffs.length) {
-        const dStr = day.reception.diffs.map(d => `${d.name} (${d.delta > 0 ? '+' : ''}${fmtNum(d.delta)})`).join(', ');
-        extrasHtml += `<div style="margin-top:6px; color:var(--amber);"><strong>⚠️ Diferencias Apertura AM:</strong> ${dStr}</div>`;
-      }
-
-      if (day.relevo && day.relevo.diffs && day.relevo.diffs.length) {
-        const rStr = day.relevo.diffs.map(d => `${d.name} (${d.delta > 0 ? '+' : ''}${fmtNum(d.delta)})`).join(', ');
-        extrasHtml += `<div style="margin-top:6px; color:var(--blue);"><strong>🤝 Diferencias Relevo Mediodía:</strong> ${rStr}</div>`;
-      }
-
-      if (day.notes && day.notes.length) {
-        const nList = day.notes.map(n => `<li>[${n.time} ${n.shift} - ${n.cook}] ${n.text}</li>`).join('');
-        extrasHtml += `<div style="margin-top:8px;"><strong>📝 Notas del día:</strong><ul style="margin:4px 0 0 18px; padding:0;">${nList}</ul></div>`;
-      }
-
-      document.getElementById('summaryExtrasContent').innerHTML = extrasHtml;
-    }
-
-    function renderStats() {
-      const range = parseInt(document.getElementById('statsRange').value, 10) || 30;
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - range);
-
-      const totals = {};
-      let activeDays = 0;
-      let totalPortions = 0;
-
-      Object.values(state.days).forEach(d => {
-        if (new Date(d.date) >= cutoff) {
-          activeDays++;
-          state.products.forEach(p => {
-            const sold = roundHalf((d.am[p.id] || 0) + (d.pm[p.id] || 0));
-            totals[p.id] = roundHalf((totals[p.id] || 0) + sold);
-            if (p.id !== 'huevos') totalPortions = roundHalf(totalPortions + sold);
-          });
-        }
-      });
-
-      const eggsTotal = totals['huevos'] || 0;
-      document.getElementById('statsKpis').innerHTML = `
-        <div class="kpi-card"><div class="kpi-val">${activeDays}</div><div class="kpi-lbl">Días reg.</div></div>
-        <div class="kpi-card"><div class="kpi-val">${fmtNum(totalPortions)}</div><div class="kpi-lbl">Porciones</div></div>
-        <div class="kpi-card"><div class="kpi-val">${fmtNum(eggsTotal)}</div><div class="kpi-lbl">Huevos</div></div>
-      `;
-
-      const bars = document.getElementById('statsProductBars');
-      bars.innerHTML = '';
-      const maxVal = Math.max(1, ...state.products.map(p => totals[p.id] || 0));
-
-      state.products.forEach(p => {
-        const val = totals[p.id] || 0;
-        const pct = Math.round((val / maxVal) * 100);
-        bars.innerHTML += `
-          <div style="margin-bottom:9px;">
-            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:3px;">
-              <span>${p.name}</span>
-              <span>${fmtNum(val)} ${p.grams ? '(' + fmtKg(val, p.grams) + ')' : 'un.'}</span>
-            </div>
-            <div style="height:8px; background:var(--surface-2); border-radius:99px; overflow:hidden; border:1px solid var(--border);">
-              <div style="width:${pct}%; height:100%; background:var(--primary);"></div>
-            </div>
-          </div>`;
-      });
-    }
-
-    function exportWhatsApp() {
-      const dateKey = document.getElementById('summaryDatePicker').value || todayStr();
-      const day = getDayRecord(dateKey);
-      let msg = `*📋 RESUMEN ${state.settings.bizName.toUpperCase()} (${dateKey})*\n`;
-      if (day.reception) msg += `🌅 Apertura: ${day.reception.time} (${day.reception.cook})\n`;
-      if (day.relevo) msg += `🤝 Relevo: ${day.relevo.time} (${day.relevo.amCook} ↔ ${day.relevo.pmCook})\n`;
-      if (day.closing) msg += `🔒 Cierre: ${day.closing.time} (${day.closing.cook})\n`;
-      msg += `\n*CONSUMO Y STOCK ACTUAL:*\n`;
-
-      state.products.forEach(p => {
-        const sold = roundHalf((day.am[p.id] || 0) + (day.pm[p.id] || 0));
-        msg += `• *${p.name}:* Vendido ${fmtNum(sold)} | Queda Desc: ${fmtNum(p.thawed)}${p.type === 'both' ? ' / Cong: ' + fmtNum(p.frozen) : ''}\n`;
-      });
-
-      if (day.notes.length) {
-        msg += `\n*📝 NOTAS DEL TURNO:*\n`;
-        day.notes.forEach(n => {
-          msg += `- (${n.time} ${n.cook}) ${n.text}\n`;
-        });
-      }
-
-      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
-    }
-
-    function exportPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const dateKey = document.getElementById('summaryDatePicker').value || todayStr();
-      const day = getDayRecord(dateKey);
-
-      doc.setFontSize(16);
-      doc.setTextColor(225, 29, 72);
-      doc.text(`${state.settings.bizName} — Informe de Stock y Turnos`, 14, 18);
-
-      doc.setFontSize(10);
-      doc.setTextColor(80);
-      doc.text(`${state.settings.bizSub} | Fecha: ${dateKey}`, 14, 24);
-
-      const metaLines = [
-        day.reception ? `Apertura AM: ${day.reception.time} - ${day.reception.cook} (${day.reception.status === 'ok' ? 'Conforme' : 'Con diferencias'})` : 'Apertura AM: Sin registro',
-        day.relevo ? `Relevo Mediodia: ${day.relevo.time} - ${day.relevo.amCook} / ${day.relevo.pmCook} (${day.relevo.diffs.length} dif.)` : 'Relevo Mediodia: Sin registro',
-        day.closing ? `Cierre PM: ${day.closing.time} - ${day.closing.cook}` : 'Cierre PM: En curso'
-      ];
-      doc.text(metaLines, 14, 31);
-
-      const rows = state.products.map(p => {
-        const st = day.startSnap[p.id] || { thawed: p.thawed, frozen: p.frozen };
-        const initTot = roundHalf(st.thawed + (p.type === 'single' ? 0 : st.frozen));
-        const am = roundHalf(day.am[p.id] || 0);
-        const pm = roundHalf(day.pm[p.id] || 0);
-        const tot = roundHalf(am + pm);
-        return [
-          p.name,
-          fmtNum(initTot),
-          fmtNum(am),
-          fmtNum(pm),
-          fmtNum(tot),
-          fmtNum(p.thawed),
-          p.type === 'single' ? '-' : fmtNum(p.frozen)
-        ];
-      });
-
-      doc.autoTable({
-        startY: 46,
-        head: [['Producto', 'Inicio', 'AM', 'PM', 'Vendido', 'Desc.', 'Cong.']],
-        body: rows,
-        styles: { fontSize: 9 },
-        headStyles: { fillColor: [225, 29, 72] }
-      });
-
-      let finalY = doc.lastAutoTable.finalY + 8;
-      const eb = day.eggBreakdown || {};
-      doc.setFontSize(9);
-      doc.setTextColor(40);
-      doc.text(`Desglose Huevos AM -> Hotcake: ${eb.Hotcake || 0} | Crepe: ${eb.Crepe || 0} | Tostadas fr.: ${eb['Tostadas francesas'] || 0} | S. holandesa: ${eb['Salsa holandesa'] || 0}`, 14, finalY);
-
-      if (day.notes.length) {
-        finalY += 7;
-        doc.text('Notas del turno:', 14, finalY);
-        day.notes.forEach(n => {
-          finalY += 5;
-          doc.text(`• [${n.time} ${n.shift} - ${n.cook}] ${n.text}`, 16, finalY);
-        });
-      }
-
-      doc.save(`FacilStock_${dateKey}.pdf`);
-    }
-
-    /* ============================================================
-       8. SETTINGS (CLEAN TEXTS, SAFE DELETE, NO PRESET COOKS)
-    ============================================================ */
-    function renderSettings() {
-      // Staff
-      const staffList = document.getElementById('staffSettingsList');
-      staffList.innerHTML = '';
-      state.staff.forEach((name, idx) => {
-        staffList.innerHTML += `
-          <div style="display:flex; gap:8px; margin-bottom:8px;">
-            <input type="text" class="input-ctrl" value="${name}" placeholder="Nombre cocinera" oninput="updateStaff(${idx}, this.value)" />
-            <button class="btn-del-small" onclick="removeStaff(${idx})">✕</button>
-          </div>`;
-      });
-
-      // Theme & Biz
-      document.getElementById('themeSelect').value = state.settings.theme || 'light';
-      document.getElementById('bizNameInput').value = state.settings.bizName || '';
-      document.getElementById('bizSubInput').value = state.settings.bizSub || '';
-
-      // Products
-      const pList = document.getElementById('productsSettingsList');
-      pList.innerHTML = '';
-      state.products.forEach((p, idx) => {
-        pList.innerHTML += `
-          <div class="prod-edit-card">
-            <div class="prod-edit-head" style="margin-bottom:8px;">
-              <input type="text" class="input-ctrl" style="font-weight:800;" value="${p.name}" oninput="updateProd(${idx}, 'name', this.value)" />
-              <button class="btn-del-small" onclick="deleteProduct(${idx})">🗑️ Eliminar</button>
-            </div>
-            <div class="settings-grid">
-              <div>
-                <label class="field-label">Modalidad</label>
-                <select class="input-ctrl" onchange="updateProd(${idx}, 'mode', this.value)">
-                  <option value="weight" ${p.mode === 'weight' ? 'selected' : ''}>Por peso (g)</option>
-                  <option value="unit" ${p.mode === 'unit' ? 'selected' : ''}>Por unidad</option>
-                </select>
-              </div>
-              <div>
-                <label class="field-label">Gramos porción</label>
-                <input type="number" class="input-ctrl" value="${p.grams}" oninput="updateProd(${idx}, 'grams', Number(this.value))" />
-              </div>
-              <div>
-                <label class="field-label">Alerta mínimo</label>
-                <input type="number" step="0.5" class="input-ctrl" value="${p.min}" oninput="updateProd(${idx}, 'min', Number(this.value))" />
-              </div>
-              <div>
-                <label class="field-label">Control stock</label>
-                <select class="input-ctrl" onchange="updateProd(${idx}, 'type', this.value)">
-                  <option value="both" ${p.type === 'both' ? 'selected' : ''}>Cong. + Desc.</option>
-                  <option value="single" ${p.type === 'single' ? 'selected' : ''}>Solo directo</option>
-                </select>
-              </div>
-            </div>
-          </div>`;
-      });
-    }
-
-    function addStaffMember() {
-      state.staff.push('');
-      saveState();
-      renderSettings();
-      renderShiftControls();
-    }
-
-    function updateStaff(idx, val) {
-      state.staff[idx] = val.trim();
-      saveState();
-      renderShiftControls();
-    }
-
-    function removeStaff(idx) {
-      state.staff.splice(idx, 1);
-      saveState();
-      renderSettings();
-      renderShiftControls();
-    }
-
-    function changeTheme(val) {
-      state.settings.theme = val;
-      applyTheme(val);
-      saveState();
-    }
-
-    function applyTheme(theme) {
-      document.body.classList.toggle('dark', theme === 'dark');
-    }
-
-    function saveBizSettings() {
-      state.settings.bizName = document.getElementById('bizNameInput').value;
-      state.settings.bizSub = document.getElementById('bizSubInput').value;
-      saveState();
-      updateHeader();
-    }
-
-    function uploadLogo(e) {
-      const file = e.target.files[0];
+    function previewMermaPhoto(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        state.settings.logo = ev.target.result;
-        saveState();
-        updateHeader();
-        showToast('🖼️ Logo actualizado.');
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          mermaCompressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          const prev = document.getElementById('mermaPhotoPreview');
+          prev.src = mermaCompressedBase64;
+          prev.style.display = 'block';
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function updateProd(idx, field, val) {
-      state.products[idx][field] = val;
-      saveState();
-      renderProducts();
-    }
+    function saveMermaRecord(customQty = null, customReason = null) {
+      const prod = state.products.find(p => p.id === mermaTargetId);
+      if (!prod) return;
+      const qty = customQty !== null ? customQty : parseFloat(document.getElementById('mermaQtyInput').value);
+      if (isNaN(qty) || qty <= 0) return;
+      const source = prod.control === 'single' ? 'desc' : document.getElementById('mermaSourceSelect').value;
+      const reason = (customReason !== null ? customReason : document.getElementById('mermaReasonInput').value.trim()) || 'Rotura / Pérdida en cocina';
 
-    function addNewProduct() {
-      state.products.push({
-        id: 'prod_' + Date.now(),
-        name: 'Nuevo producto',
-        mode: 'weight',
-        grams: 180,
-        min: 5,
-        type: 'both',
-        thawed: 0,
-        frozen: 0
+      pushUndoSnapshot();
+      prod[source] = Math.max(0, +(prod[source] - qty).toFixed(2));
+
+      const day = ensureDayRecord(state, state.workingDate);
+      const shift = state.config.operatorShift;
+      const mMap = shift === 'AM' ? day.mermaAM : day.mermaPM;
+      mMap[prod.id] = +((mMap[prod.id] || 0) + qty).toFixed(2);
+
+      const timeStr = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      day.mermaLogs.unshift({
+        id: Date.now(),
+        time: timeStr,
+        shift,
+        user: state.config.operatorName,
+        prodId: prod.id,
+        prodName: prod.name,
+        qty,
+        reason,
+        photo: mermaCompressedBase64 || ''
       });
-      saveState();
-      renderSettings();
-      renderProducts();
+
+      saveState(true);
+      renderAll();
+      closeModal('mermaModal');
     }
 
-    function deleteProduct(idx) {
-      const name = state.products[idx].name;
-      if (confirm(`¿Seguro que deseas eliminar "${name}" del inventario?`)) {
-        state.products.splice(idx, 1);
-        saveState();
-        renderSettings();
-        renderProducts();
+    // =========================================================
+    // 5. TWO-PHONE CLOUD SYNC & TURN HANDOFF (FIREBASE)
+    // =========================================================
+    function getFirebaseBase() {
+      let url = (state.config.firebaseUrl || '').trim().replace(/\/+$/, '');
+      if (!url) return null;
+      const room = (state.config.kitchenRoom || 'cocina-1').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      return `${url}/facilstock/${room}`;
+    }
+
+    async function pushLiveStateToCloud() {
+      const base = getFirebaseBase();
+      if (!base) return;
+      try {
+        await fetch(`${base}/live/${state.workingDate}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            updatedAt: new Date().toISOString(),
+            updatedBy: `${state.config.operatorName} (${state.config.operatorShift})`,
+            products: state.products,
+            day: state.days[state.workingDate]
+          })
+        });
+        updateCloudPill(true);
+      } catch (e) {
+        updateCloudPill(false);
       }
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `FacilStock_Respaldo_${todayStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+    async function sendTurnHandoff(type) {
+      // type: 'AM_TO_PM' or 'PM_CLOSE'
+      const day = ensureDayRecord(state, state.workingDate);
+      const nowTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      if (type === 'AM_TO_PM') {
+        day.turns.relevoMD = `${nowTime} (${state.config.operatorName})`;
+      } else {
+        day.turns.cierrePM = `${nowTime} (${state.config.operatorName})`;
+      }
+      saveState(true);
+      renderAll();
+
+      const payload = {
+        type,
+        date: state.workingDate,
+        fromUser: state.config.operatorName,
+        fromShift: state.config.operatorShift,
+        timestamp: nowTime,
+        products: state.products.map(p => ({ id: p.id, name: p.name, desc: p.desc, cong: p.cong, control: p.control })),
+        daySnapshot: day
+      };
+
+      const base = getFirebaseBase();
+      if (base) {
+        try {
+          await fetch(`${base}/handoff.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          speakLluvia(`Turno enviado a la nube, ${state.config.operatorName}.`);
+          alert(`✅ Turno enviado a la nube (${nowTime}). El otro celular ya puede recibirlo.`);
+          return;
+        } catch (e) {}
+      }
+
+      // Offline fallback: copy handoff code
+      const code = 'FS_TURNO:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      copyTextFallback(code);
+      alert('📋 No hay nube configurada o sin señal. Se copió el código de traspaso al portapapeles para enviarlo o pegarlo en el otro teléfono.');
     }
 
-    function importJSON(e) {
+    async function syncFromCloud(manual = false) {
+      const base = getFirebaseBase();
+      if (!base) {
+        if (manual) alert('Configura primero la URL de Firebase en Ajustes.');
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/handoff.json`);
+        const data = await res.json();
+        updateCloudPill(true);
+        if (data && data.fromShift !== state.config.operatorShift) {
+          pendingCloudHandoff = data;
+          const card = document.getElementById('incomingHandoffCard');
+          card.style.display = 'block';
+          document.getElementById('incomingHandoffBadge').textContent = `${data.fromShift} · ${data.timestamp}`;
+          document.getElementById('incomingHandoffDesc').textContent =
+            `${data.fromUser} dejó listo el cierre/relevo del ${data.date}. Revisa y ajusta si hubo diferencias.`;
+        } else if (manual) {
+          alert('☁️ Conectado y al día. No hay traspasos pendientes del otro turno.');
+        }
+      } catch (e) {
+        updateCloudPill(false);
+        if (manual) alert('No se pudo conectar con Firebase. Revisa tu conexión o la URL.');
+      }
+    }
+
+    function updateCloudPill(ok) {
+      const pill = document.getElementById('cloudStatusPill');
+      if (!state.config.firebaseUrl) {
+        pill.className = 'cloud-pill badge-gray';
+        pill.textContent = '📱 Solo local';
+      } else if (ok) {
+        pill.className = 'cloud-pill badge-ok';
+        pill.textContent = '☁️ Nube activa';
+      } else {
+        pill.className = 'cloud-pill badge-warn';
+        pill.textContent = '⚠️ Sin señal';
+      }
+    }
+
+    function openReceiveHandoffModal() {
+      if (!pendingCloudHandoff) return;
+      const h = pendingCloudHandoff;
+      document.getElementById('handoffModalTitle').textContent =
+        state.config.operatorShift === 'AM' ? '☀️ Apertura AM (desde cierre PM)' : '🌙 Relevo Mediodía (desde AM)';
+      document.getElementById('handoffModalSub').textContent =
+        `Recibido de ${h.fromUser} (${h.timestamp}). Ajusta aquí si encontraste alguna diferencia real antes de iniciar:`;
+
+      const list = document.getElementById('handoffAdjustList');
+      list.innerHTML = h.products.map(hp => {
+        return `
+          <div style="border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:6px; background:#f9fafb;">
+            <div style="font-weight:700; font-size:13px; margin-bottom:4px;">${hp.name}</div>
+            <div style="display:grid; grid-template-columns:${hp.control === 'dual' ? '1fr 1fr' : '1fr'}; gap:6px;">
+              <div>
+                <label>${hp.control === 'dual' ? 'Descongelado' : 'Disponible'}</label>
+                <input type="number" step="0.5" min="0" data-hid="${hp.id}" data-hfield="desc" value="${hp.desc}" />
+              </div>
+              ${hp.control === 'dual' ? `
+              <div>
+                <label>Congelado</label>
+                <input type="number" step="0.5" min="0" data-hid="${hp.id}" data-hfield="cong" value="${hp.cong}" />
+              </div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('handoffModal').classList.add('open');
+    }
+
+    function applyReceivedHandoff() {
+      if (!pendingCloudHandoff) return;
+      const today = todayISO();
+      if (state.config.operatorShift === 'AM' && state.workingDate !== today) {
+        state.workingDate = today;
+      }
+      const day = ensureDayRecord(state, state.workingDate);
+      const nowTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+
+      // Apply adjusted values
+      document.querySelectorAll('#handoffAdjustList input').forEach(inp => {
+        const pid = inp.dataset.hid;
+        const field = inp.dataset.hfield;
+        const val = parseFloat(inp.value) || 0;
+        const prod = state.products.find(p => p.id === pid);
+        if (prod) prod[field] = val;
+      });
+
+      if (state.config.operatorShift === 'AM') {
+        // Set Apertura AM initial stock
+        state.products.forEach(p => {
+          day.initStock[p.id] = (p.desc || 0) + (p.cong || 0);
+        });
+        day.turns.aperturaAM = `${nowTime} (${state.config.operatorName})`;
+      } else {
+        // Merge AM sales and mermas into PM phone so consolidated report has both
+        if (pendingCloudHandoff.daySnapshot && pendingCloudHandoff.date === state.workingDate) {
+          day.initStock = pendingCloudHandoff.daySnapshot.initStock || day.initStock;
+          day.soldAM = pendingCloudHandoff.daySnapshot.soldAM || {};
+          day.mermaAM = pendingCloudHandoff.daySnapshot.mermaAM || {};
+          day.eggBreakdown.AM = (pendingCloudHandoff.daySnapshot.eggBreakdown && pendingCloudHandoff.daySnapshot.eggBreakdown.AM) || {};
+          day.turns.aperturaAM = pendingCloudHandoff.daySnapshot.turns.aperturaAM || day.turns.aperturaAM;
+          day.turns.relevoMD = pendingCloudHandoff.daySnapshot.turns.relevoMD || `${nowTime}`;
+        }
+      }
+
+      pendingCloudHandoff = null;
+      document.getElementById('incomingHandoffCard').style.display = 'none';
+      closeModal('handoffModal');
+      saveState(true);
+      renderAll();
+      speakLluvia(`Turno recibido y ajustado, ${state.config.operatorName}.`);
+    }
+
+    function dismissIncomingHandoff() {
+      document.getElementById('incomingHandoffCard').style.display = 'none';
+    }
+
+    // =========================================================
+    // 6. VOICE ASSISTANT "LLUVIA" (PHONETIC + CONCISE ERRORS)
+    // =========================================================
+    function speakLluvia(text) {
+      showVoiceBanner(`💧 ${state.config.assistantName}: ${text}`);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'es-CL';
+        utt.rate = 1.06;
+        window.speechSynthesis.speak(utt);
+      }
+    }
+
+    function showVoiceBanner(msg) {
+      const b = document.getElementById('voiceBanner');
+      document.getElementById('voiceBannerText').textContent = msg;
+      b.style.display = 'flex';
+      clearTimeout(window._vbTimer);
+      window._vbTimer = setTimeout(() => { b.style.display = 'none'; }, 5500);
+    }
+
+    function hideVoiceBanner() {
+      document.getElementById('voiceBanner').style.display = 'none';
+    }
+
+    function normalizeStr(s) {
+      return s.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+    }
+
+    // Levenshtein distance for noisy kitchen voice recognition
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function findBestProductByVoice(spokenNorm) {
+      const phoneticAliases = {
+        vacuno: ['vacuno', 'vacunos', 'bacuno', 'bacunos', 'macuno', 'vacuna'],
+        pollo_sand: ['pollo sandwich', 'pollo sanguche', 'pollo pan', 'pollo'],
+        pechuga: ['pechuga', 'pechugas', 'pechuca', 'pechuga al plato'],
+        lomo: ['lomo', 'lomos', 'lombo', 'plomo'],
+        mechada: ['mechada', 'mechadas', 'mecha', 'mechado'],
+        hamb_lentejas: ['lenteja', 'lentejas', 'hamburguesa', 'hamburguesa de lentejas'],
+        salmon_porc: ['salmon porcion', 'salon porcion'],
+        salmon_cal: ['salmon caliente', 'salmon en caliente', 'salon caliente'],
+        salmon_frio: ['salmon frio', 'salmon en frio', 'salon frio'],
+        huevos: ['huevo', 'huevos', 'buevo', 'webos']
+      };
+
+      // 1. Check dynamic product names & aliases
+      let bestProd = null;
+      let bestScore = 0;
+
+      for (const prod of state.products) {
+        const candidates = [normalizeStr(prod.name), ...(phoneticAliases[prod.id] || [])];
+        for (const cand of candidates) {
+          if (spokenNorm.includes(cand)) {
+            const score = cand.length + 10;
+            if (score > bestScore) {
+              bestScore = score;
+              bestProd = prod;
+            }
+          } else {
+            // Fuzzy word-level comparison
+            const words = spokenNorm.split(' ');
+            for (const w of words) {
+              if (w.length >= 4 && cand.length >= 4) {
+                const dist = levenshtein(w, cand.split(' ')[0]);
+                if (dist <= 2) {
+                  const score = 8 - dist;
+                  if (score > bestScore) {
+                    bestScore = score;
+                    bestProd = prod;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Ambiguous "salmon" without frio/caliente/porcion
+      if (!bestProd && (spokenNorm.includes('salmon') || spokenNorm.includes('salon'))) {
+        return { ambiguousSalmon: true };
+      }
+
+      return { prod: bestProd };
+    }
+
+    function extractQuantity(spokenNorm) {
+      const numWords = {
+        'un': 1, 'uno': 1, 'una': 1, 'medio': 0.5, 'media': 0.5,
+        'dos': 2, 'tres': 3, 'cuatro': 4, 'cinco': 5, 'seis': 6,
+        'siete': 7, 'ocho': 8, 'nueve': 9, 'diez': 10, 'doce': 12, 'veinte': 20
+      };
+      const digitMatch = spokenNorm.match(/(\d+(?:[.,]\d+)?)/);
+      if (digitMatch) return parseFloat(digitMatch[1].replace(',', '.'));
+      for (const [word, val] of Object.entries(numWords)) {
+        if (new RegExp(`\\b${word}\\b`).test(spokenNorm)) return val;
+      }
+      return 1;
+    }
+
+    function processVoiceCommand(rawText) {
+      const user = state.config.operatorName;
+      const assistant = state.config.assistantName;
+      let clean = normalizeStr(rawText);
+
+      // Strip assistant wake word if present
+      const wake = normalizeStr(assistant);
+      if (clean.startsWith(wake + ' ')) clean = clean.slice(wake.length + 1).trim();
+
+      // 1. GREETING
+      if (/^(hola|buenos dias|buenas tardes|estas ahi|lluvia)$/.test(clean)) {
+        speakLluvia(`¡Hola, ${user}! Soy ${assistant}. ¿Qué anotamos?`);
+        return;
+      }
+
+      // 2. UNDO
+      if (/(deshacer|me equivoque|cancela lo ultimo|borra lo ultimo)/.test(clean)) {
+        undoLastAction();
+        return;
+      }
+
+      // 3. CLEAN NOTE DICTATION
+      if (/(nota|anota que|registra que|escribe que)/.test(clean)) {
+        let noteBody = rawText
+          .replace(/^(hola\s+)?(lluvia\s+)?(agrega\s+esta\s+nota|nueva\s+nota|anota\s+que|nota)[:\s,-]*/i, '')
+          .trim();
+        if (!noteBody) {
+          speakLluvia(`Dime la nota, ${user}.`);
+          return;
+        }
+        noteBody = noteBody.charAt(0).toUpperCase() + noteBody.slice(1);
+        saveNoteText(noteBody);
+        speakLluvia(`Nota guardada, ${user}.`);
+        return;
+      }
+
+      // 4. STATUS QUERY ("¿Cómo vamos?", "¿Qué falta?", "¿Cuántos quedan?")
+      if (/(como vamos|que falta|que esta bajo|resumen|cuantos quedan|como estamos)/.test(clean)) {
+        const low = state.products.filter(p => (p.desc + p.cong) <= p.minAlert).map(p => p.name);
+        if (low.length) {
+          speakLluvia(`Tenemos bajo: ${low.slice(0, 3).join(', ')}.`);
+        } else {
+          speakLluvia(`Todo el stock está sobre el mínimo, ${user}.`);
+        }
+        return;
+      }
+
+      // 5. EGG RECIPES DIRECT BY VOICE
+      for (const rec of EGG_RECIPES) {
+        const rNorm = normalizeStr(rec.key);
+        if (clean.includes(rNorm) || (rec.key === 'Crepe' && clean.includes('crep'))) {
+          const qty = extractQuantity(clean);
+          const totalEggs = qty * rec.eggs;
+          adjustStock('huevos', -totalEggs, 'desc', rec.key);
+          speakLluvia(`Anotado ${qty} ${rec.key}, ${totalEggs} huevos menos.`);
+          return;
+        }
+      }
+
+      // 6. PRODUCT ACTIONS (MERMA, THAW, ADD, SELL)
+      const match = findBestProductByVoice(clean);
+      if (match.ambiguousSalmon) {
+        speakLluvia(`¿Salmón en frío, caliente o porción, ${user}?`);
+        return;
+      }
+      if (!match.prod) {
+        speakLluvia(`No te entendí bien, ${user}. ¿Me repites?`);
+        return;
+      }
+
+      const prod = match.prod;
+      const qty = extractQuantity(clean);
+
+      // Merma / broken
+      if (/(merma|se rompio|rompieron|se cayo|malo|perdida|botar)/.test(clean)) {
+        mermaTargetId = prod.id;
+        mermaCompressedBase64 = '';
+        saveMermaRecord(qty, 'Registrado por voz');
+        speakLluvia(`Merma anotada: ${qty} ${prod.name}.`);
+        return;
+      }
+
+      // Thaw (descongelar)
+      if (/(descongela|descongelar|baja del congelador|saca del congelador)/.test(clean)) {
+        const moved = thawProduct(prod.id, qty);
+        if (moved) {
+          speakLluvia(`Listo, ${moved} ${prod.name} descongelados.`);
+        } else {
+          speakLluvia(`No queda ${prod.name} congelado, ${user}.`);
+        }
+        return;
+      }
+
+      // Add stock (llegaron, suma, agrega)
+      if (/(llegaron|lLego|suma|agrega|ingresa|repone|entraron)/.test(clean)) {
+        adjustStock(prod.id, qty, 'desc');
+        speakLluvia(`Sumados ${qty} ${prod.name}.`);
+        return;
+      }
+
+      // Default: Deduct / Sell (salieron, vendi, descuenta, baja, o solo "dos vacunos")
+      const res = adjustStock(prod.id, -qty, 'desc');
+      if (res.ok) {
+        let msg = `Listo, ${qty} ${prod.name}`;
+        if (res.autoEggs > 0) msg += ` y ${res.autoEggs} huevos`;
+        msg += '.';
+        if (prod.control === 'dual' && prod.desc <= 2 && prod.cong > 0) {
+          msg += ` Ojo ${user}, quedan ${prod.desc} descongelados.`;
+        }
+        speakLluvia(msg);
+      }
+    }
+
+    (function initSpeechRecognition() {
+      const fab = document.getElementById('voiceFab');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        fab.onclick = () => alert('Tu navegador no soporta reconocimiento de voz.');
+        return;
+      }
+      const recognition = new SpeechRec();
+      recognition.lang = 'es-CL';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      fab.onclick = () => {
+        try {
+          fab.classList.add('listening');
+          showVoiceBanner(`💧 ${state.config.assistantName} escuchando...`);
+          recognition.start();
+        } catch (e) {}
+      };
+
+      recognition.onresult = (event) => {
+        fab.classList.remove('listening');
+        const transcript = event.results[0][0].transcript;
+        processVoiceCommand(transcript);
+      };
+
+      recognition.onerror = () => {
+        fab.classList.remove('listening');
+        speakLluvia(`No te escuché, ${state.config.operatorName}. Toca de nuevo.`);
+      };
+
+      recognition.onend = () => {
+        fab.classList.remove('listening');
+      };
+    })();
+
+    // =========================================================
+    // 7. RENDERING UI (STOCK, SUMMARY, STATS, SETTINGS)
+    // =========================================================
+    function formatKg(units, grams) {
+      if (!grams || grams <= 0) return '';
+      const kg = (units * grams) / 1000;
+      return `${kg.toFixed(2).replace('.', ',')} kg`;
+    }
+
+    function renderAll() {
+      document.getElementById('headerSub').textContent = `${state.config.businessName} · ${state.workingDate}`;
+      if (state.config.logoDataUrl) {
+        document.getElementById('headerLogoBox').innerHTML = `<img src="${state.config.logoDataUrl}" alt="Logo" />`;
+      } else {
+        document.getElementById('headerLogoBox').textContent = '📦';
+      }
+
+      document.getElementById('activeShiftBadge').textContent = state.config.operatorShift === 'AM' ? '☀️ AM' : '🌙 PM';
+      document.getElementById('activeUserLabel').textContent = state.config.operatorName;
+      updateCloudPill(!!state.config.firebaseUrl);
+
+      // Render Handoff Buttons based on shift
+      const hBar = document.getElementById('handoffActionsBar');
+      if (state.config.operatorShift === 'AM') {
+        hBar.innerHTML = `
+          <button class="btn-action btn-blue" onclick="syncFromCloud(true)">📥 Recibir Apertura AM</button>
+          <button class="btn-action btn-primary" onclick="sendTurnHandoff('AM_TO_PM')">📤 Entregar Turno a PM</button>
+        `;
+      } else {
+        hBar.innerHTML = `
+          <button class="btn-action btn-blue" onclick="syncFromCloud(true)">📥 Recibir Relevo AM</button>
+          <button class="btn-action btn-primary" onclick="sendTurnHandoff('PM_CLOSE')">🔒 Cerrar Día PM</button>
+        `;
+      }
+
+      renderStockList();
+      if (currentTab === 'resumen') renderSummary();
+      if (currentTab === 'estadisticas') renderStats();
+    }
+
+    function renderStockList() {
+      const container = document.getElementById('productListContainer');
+      container.innerHTML = state.products.map(p => {
+        const total = +(p.desc + p.cong).toFixed(2);
+        const isLow = total <= p.minAlert;
+        const isDual = p.control === 'dual';
+
+        return `
+          <div class="card prod-card ${isLow ? 'low-stock' : ''}">
+            <div class="card-header" style="margin-bottom:4px;">
+              <div>
+                <div class="card-title">${p.name} ${p.eggsPerUnit > 0 ? `<span class="badge" style="font-size:10px;">🥚 ${p.eggsPerUnit}/u</span>` : ''}</div>
+                <div class="prod-meta">Total: <b>${total}</b> ${p.grams > 0 ? `(${formatKg(total, p.grams)})` : ''} · Mín: ${p.minAlert}</div>
+              </div>
+              ${isLow ? '<span class="badge" style="background:var(--danger-soft);color:var(--danger);">⚠️ Bajo</span>' : ''}
+            </div>
+
+            <div class="stock-boxes ${isDual ? '' : 'single'}">
+              <div class="stock-box" onclick="openDirectStockEdit('${p.id}', 'desc')" title="Tocar para editar exacto">
+                <div class="stock-box-label">${isDual ? 'Descongelado' : 'Disponible'} ✏️</div>
+                <div class="stock-box-num ${p.desc <= p.minAlert ? 'danger' : ''}">${p.desc}</div>
+                <div class="stock-box-kg">${p.grams > 0 ? formatKg(p.desc, p.grams) : 'unidades'}</div>
+              </div>
+              ${isDual ? `
+              <div class="stock-box" onclick="openDirectStockEdit('${p.id}', 'cong')" title="Tocar para editar exacto">
+                <div class="stock-box-label">Congelado ✏️</div>
+                <div class="stock-box-num">${p.cong}</div>
+                <div class="stock-box-kg">${p.grams > 0 ? formatKg(p.cong, p.grams) : 'unidades'}</div>
+              </div>` : ''}
+            </div>
+
+            <div class="prod-controls ${isDual ? '' : 'three'}">
+              <button class="btn-qty minus" onclick="adjustStock('${p.id}', -1)">−1</button>
+              <button class="btn-qty minus" onclick="adjustStock('${p.id}', -0.5)">−0,5</button>
+              ${isDual ? `<button class="btn-qty thaw" onclick="thawProduct('${p.id}', 1)">❄️→🔥 1</button>` : ''}
+              <button class="btn-qty merma" onclick="openMermaModal('${p.id}')">📸 Merma</button>
+            </div>
+
+            ${p.id === 'huevos' ? `
+              <div class="egg-recipes">
+                ${EGG_RECIPES.map(r => `
+                  <button class="btn-recipe" onclick="adjustStock('huevos', -${r.eggs}, 'desc', '${r.key}')">
+                    <span>🥞 ${r.key}</span>
+                    <span>−${r.eggs} 🥚</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setReportScope(scope) {
+      reportScope = scope;
+      document.getElementById('filterAllBtn').className = `btn-action ${scope === 'ALL' ? 'btn-primary' : 'btn-gray'}`;
+      document.getElementById('filterMyBtn').className = `btn-action ${scope === 'MY' ? 'btn-primary' : 'btn-gray'}`;
+      renderSummary();
+    }
+
+    function changeWorkingDate(newDate) {
+      if (!newDate) return;
+      state.workingDate = newDate;
+      ensureDayRecord(state, newDate);
+      saveState(false);
+      renderAll();
+    }
+
+    function renderSummary() {
+      document.getElementById('summaryDatePicker').value = state.workingDate;
+      const day = ensureDayRecord(state, state.workingDate);
+      const myShift = state.config.operatorShift;
+
+      document.getElementById('turnStatusBox').innerHTML = `
+        <div style="background:#f8f9fc; padding:6px; border-radius:8px; border:1px solid var(--border);">
+          <div style="color:var(--muted);">Apertura AM</div>
+          <b>${day.turns.aperturaAM}</b>
+        </div>
+        <div style="background:#f8f9fc; padding:6px; border-radius:8px; border:1px solid var(--border);">
+          <div style="color:var(--muted);">Relevo Mediodía</div>
+          <b>${day.turns.relevoMD}</b>
+        </div>
+        <div style="background:#f8f9fc; padding:6px; border-radius:8px; border:1px solid var(--border);">
+          <div style="color:var(--muted);">Cierre PM</div>
+          <b>${day.turns.cierrePM}</b>
+        </div>
+      `;
+
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = state.products.map(p => {
+        const ini = day.initStock[p.id] ?? (p.desc + p.cong);
+        const am = reportScope === 'MY' && myShift !== 'AM' ? '-' : (day.soldAM[p.id] || 0);
+        const pm = reportScope === 'MY' && myShift !== 'PM' ? '-' : (day.soldPM[p.id] || 0);
+        const mAM = day.mermaAM[p.id] || 0;
+        const mPM = day.mermaPM[p.id] || 0;
+        const merma = reportScope === 'MY' ? (myShift === 'AM' ? mAM : mPM) : +(mAM + mPM).toFixed(2);
+        const isLow = (p.desc + p.cong) <= p.minAlert;
+
+        return `
+          <tr class="${isLow ? 'row-low' : ''}">
+            <td><b>${p.name}</b></td>
+            <td>${ini}</td>
+            <td>${am}</td>
+            <td>${pm}</td>
+            <td style="color:${merma > 0 ? '#b45309' : 'inherit'}; font-weight:${merma > 0 ? '700' : '400'};">${merma}</td>
+            <td><b>${p.desc}</b></td>
+            <td>${p.control === 'dual' ? p.cong : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Egg breakdown
+      const amEggs = Object.entries(day.eggBreakdown.AM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
+      const pmEggs = Object.entries(day.eggBreakdown.PM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
+      document.getElementById('eggBreakdownBox').innerHTML = `
+        <b>🥚 Desglose Huevos:</b><br/>
+        AM → ${amEggs || 'Sin registros'}<br/>
+        PM → ${pmEggs || 'Sin registros'}
+      `;
+
+      // Mermas list
+      const mLogs = reportScope === 'MY'
+        ? day.mermaLogs.filter(m => m.shift === myShift)
+        : day.mermaLogs;
+      document.getElementById('mermaCountBadge').textContent = mLogs.length;
+      const mCont = document.getElementById('mermaListContainer');
+      if (!mLogs.length) {
+        mCont.innerHTML = 'Sin mermas registradas en este período.';
+      } else {
+        mCont.innerHTML = mLogs.map(m => `
+          <div style="display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+            ${m.photo ? `<img src="${m.photo}" class="merma-thumb" onclick="window.open('${m.photo}')" />` : '<div style="width:54px;height:54px;border-radius:8px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;">📷</div>'}
+            <div style="flex:1;">
+              <div><b>${m.prodName}</b> (−${m.qty}) · <span class="badge">${m.shift} · ${m.user}</span></div>
+              <div style="color:var(--text); margin-top:2px;">${m.reason}</div>
+              <div style="font-size:11px; color:var(--muted);">${m.time}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Notes
+      const notes = reportScope === 'MY'
+        ? day.notes.filter(n => n.shift === myShift)
+        : day.notes;
+      const nCont = document.getElementById('notesListContainer');
+      nCont.innerHTML = notes.length
+        ? notes.map(n => `<div style="padding:5px 0; border-bottom:1px dashed var(--border);">• <b>[${n.time} ${n.shift} - ${n.user}]</b> ${n.text}</div>`).join('')
+        : '<span style="color:var(--muted);">Sin notas registradas.</span>';
+    }
+
+    function addManualNote() {
+      const inp = document.getElementById('manualNoteInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      saveNoteText(txt);
+      inp.value = '';
+      renderSummary();
+    }
+
+    function saveNoteText(text) {
+      const day = ensureDayRecord(state, state.workingDate);
+      const time = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+      day.notes.unshift({
+        time,
+        shift: state.config.operatorShift,
+        user: state.config.operatorName,
+        text
+      });
+      saveState(true);
+    }
+
+    function renderStats() {
+      const daysLimit = parseInt(document.getElementById('statsRangeSelect').value, 10) || 7;
+      const allDates = Object.keys(state.days).sort().slice(-daysLimit);
+      const activeDays = Math.max(1, allDates.length);
+
+      let totalSold = 0, totalMerma = 0;
+      const prodStats = {};
+      state.products.forEach(p => prodStats[p.id] = { name: p.name, sold: 0, merma: 0 });
+
+      allDates.forEach(d => {
+        const rec = state.days[d];
+        state.products.forEach(p => {
+          const s = (rec.soldAM[p.id] || 0) + (rec.soldPM[p.id] || 0);
+          const m = (rec.mermaAM[p.id] || 0) + (rec.mermaPM[p.id] || 0);
+          prodStats[p.id].sold += s;
+          prodStats[p.id].merma += m;
+          if (p.id !== 'huevos') totalSold += s;
+          totalMerma += m;
+        });
+      });
+
+      document.getElementById('statsKpiGrid').innerHTML = `
+        <div style="background:var(--primary-soft); padding:10px; border-radius:12px;">
+          <div style="font-size:11px; color:var(--primary); font-weight:700;">PORCIONES VENDIDAS</div>
+          <div style="font-size:22px; font-weight:800; color:var(--primary);">${totalSold.toFixed(1).replace('.0','')}</div>
+        </div>
+        <div style="background:var(--warn-soft); padding:10px; border-radius:12px;">
+          <div style="font-size:11px; color:#b45309; font-weight:700;">TOTAL MERMAS</div>
+          <div style="font-size:22px; font-weight:800; color:#b45309;">${totalMerma.toFixed(1).replace('.0','')}</div>
+        </div>
+      `;
+
+      document.getElementById('statsTableBody').innerHTML = Object.values(prodStats).map(st => `
+        <tr>
+          <td><b>${st.name}</b></td>
+          <td>${st.sold}</td>
+          <td>${st.merma}</td>
+          <td>${(st.sold / activeDays).toFixed(1)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================
+    // 8. SETTINGS & RELIABLE MOBILE BACKUP
+    // =========================================================
+    function renderSettings() {
+      document.getElementById('cfgBusinessName').value = state.config.businessName;
+      document.getElementById('cfgAssistantName').value = state.config.assistantName;
+      document.getElementById('cfgOperatorName').value = state.config.operatorName;
+      document.getElementById('cfgOperatorShift').value = state.config.operatorShift;
+      document.getElementById('cfgFirebaseUrl').value = state.config.firebaseUrl || '';
+      document.getElementById('cfgKitchenRoom').value = state.config.kitchenRoom || 'cocina-1';
+
+      const cont = document.getElementById('settingsProductsContainer');
+      cont.innerHTML = state.products.map((p, idx) => `
+        <div style="border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; background:#fafbfc;">
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <input type="text" value="${p.name}" onchange="updateProductField(${idx}, 'name', this.value)" />
+            <button class="btn-action" style="background:var(--danger-soft); color:var(--danger); width:auto; padding:0 12px;" onclick="deleteProduct(${idx})">🗑️</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Modalidad</label>
+              <select onchange="updateProductField(${idx}, 'mode', this.value)">
+                <option value="weight" ${p.mode === 'weight' ? 'selected' : ''}>Por peso (g)</option>
+                <option value="unit" ${p.mode === 'unit' ? 'selected' : ''}>Por unidad</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Gramos porción</label>
+              <input type="number" value="${p.grams}" onchange="updateProductField(${idx}, 'grams', parseFloat(this.value)||0)" />
+            </div>
+            <div class="form-group">
+              <label>Alerta mínimo</label>
+              <input type="number" value="${p.minAlert}" onchange="updateProductField(${idx}, 'minAlert', parseFloat(this.value)||0)" />
+            </div>
+            <div class="form-group">
+              <label>Control stock</label>
+              <select onchange="updateProductField(${idx}, 'control', this.value)">
+                <option value="dual" ${p.control === 'dual' ? 'selected' : ''}>Cong. + Desc.</option>
+                <option value="single" ${p.control === 'single' ? 'selected' : ''}>Solo directo</option>
+              </select>
+            </div>
+            ${p.id !== 'huevos' ? `
+            <div class="form-group full">
+              <label>🥚 Huevos por porción (descuento automático)</label>
+              <input type="number" step="1" min="0" value="${p.eggsPerUnit || 0}" onchange="updateProductField(${idx}, 'eggsPerUnit', parseFloat(this.value)||0)" />
+            </div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveGeneralConfig() {
+      state.config.businessName = document.getElementById('cfgBusinessName').value.trim() || 'Mi Negocio';
+      state.config.assistantName = document.getElementById('cfgAssistantName').value.trim() || 'Lluvia';
+      state.config.operatorName = document.getElementById('cfgOperatorName').value.trim() || 'Rocío';
+      state.config.operatorShift = document.getElementById('cfgOperatorShift').value;
+      state.config.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim();
+      state.config.kitchenRoom = document.getElementById('cfgKitchenRoom').value.trim() || 'cocina-1';
+      saveState(false);
+      renderAll();
+    }
+
+    function testAndSyncCloud() {
+      saveGeneralConfig();
+      syncFromCloud(true);
+    }
+
+    function handleLogoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          state = JSON.parse(ev.target.result);
-          saveState();
-          init();
-          showToast('✅ Respaldo restaurado correctamente.');
-        } catch (err) {
-          showToast('⚠️ Archivo de respaldo inválido.');
+      reader.onload = (ev) => {
+        state.config.logoDataUrl = ev.target.result;
+        saveState(false);
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateProductField(idx, field, val) {
+      state.products[idx][field] = val;
+      saveState(true);
+      renderAll();
+    }
+
+    function addNewProduct() {
+      const id = 'prod_' + Date.now();
+      state.products.push({
+        id,
+        name: 'Nuevo Producto',
+        mode: 'unit',
+        grams: 0,
+        minAlert: 5,
+        control: 'dual',
+        eggsPerUnit: 0,
+        desc: 0,
+        cong: 0
+      });
+      saveState(true);
+      renderSettings();
+      renderStockList();
+    }
+
+    function deleteProduct(idx) {
+      if (!confirm('¿Eliminar este producto?')) return;
+      state.products.splice(idx, 1);
+      saveState(true);
+      renderSettings();
+      renderStockList();
+    }
+
+    // RELIABLE MOBILE BACKUP (CLIPBOARD + JSON FILE)
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyAndExportBackup() {
+      const jsonStr = JSON.stringify(state);
+      copyTextFallback(jsonStr);
+      document.getElementById('backupStatusMsg').textContent =
+        '✅ ¡Respaldo copiado al portapapeles! Puedes pegarlo en WhatsApp o Notas.';
+
+      // Also attempt standard download
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `FacilStock_Respaldo_${state.workingDate}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch (e) {}
+    }
+
+    function openImportModal() {
+      document.getElementById('importPasteArea').value = '';
+      document.getElementById('importModal').classList.add('open');
+    }
+
+    function restoreFromPastedText() {
+      const raw = document.getElementById('importPasteArea').value.trim();
+      if (!raw) return;
+      try {
+        if (raw.startsWith('FS_TURNO:')) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(raw.replace('FS_TURNO:', '')))));
+          pendingCloudHandoff = decoded;
+          closeModal('importModal');
+          openReceiveHandoffModal();
+          return;
         }
+        const parsed = JSON.parse(raw);
+        if (!parsed.products || !parsed.days) throw new Error('Formato inválido');
+        state = parsed;
+        saveState(false);
+        closeModal('importModal');
+        renderAll();
+        alert('✅ Respaldo restaurado correctamente.');
+      } catch (e) {
+        alert('❌ El texto o archivo no corresponde a un respaldo válido de FácilStock.');
+      }
+    }
+
+    function handleImportFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('importPasteArea').value = ev.target.result;
+        restoreFromPastedText();
       };
       reader.readAsText(file);
     }
 
-    init();
+    // =========================================================
+    // 9. WHATSAPP & EXECUTIVE PDF REPORT
+    // =========================================================
+    function shareWhatsAppSummary() {
+      const day = ensureDayRecord(state, state.workingDate);
+      const myShift = state.config.operatorShift;
+      let lines = [
+        `*${state.config.businessName} · Reporte Cocina*`,
+        `📅 Fecha: ${state.workingDate} | Turno: ${reportScope === 'MY' ? `${myShift} (${state.config.operatorName})` : 'Día Completo'}`,
+        `------------------------`
+      ];
+      state.products.forEach(p => {
+        const am = day.soldAM[p.id] || 0;
+        const pm = day.soldPM[p.id] || 0;
+        const m = (day.mermaAM[p.id] || 0) + (day.mermaPM[p.id] || 0);
+        const sold = reportScope === 'MY' ? (myShift === 'AM' ? am : pm) : (am + pm);
+        lines.push(`• *${p.name}*: Vendido ${sold} | Merma ${m} | Stock ${p.desc + p.cong}`);
+      });
+      if (day.mermaLogs.length) {
+        lines.push(`\n📸 *Mermas (${day.mermaLogs.length}):*`);
+        day.mermaLogs.forEach(m => lines.push(`- ${m.prodName} (−${m.qty}): ${m.reason} [${m.user}]`));
+      }
+      const url = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank');
+    }
+
+    function generateExecutivePDF() {
+      const day = ensureDayRecord(state, state.workingDate);
+      const myShift = state.config.operatorShift;
+      const isMyOnly = reportScope === 'MY';
+
+      let totalSold = 0, totalEggs = 0, totalMermas = 0, lowCount = 0;
+      state.products.forEach(p => {
+        const am = day.soldAM[p.id] || 0;
+        const pm = day.soldPM[p.id] || 0;
+        const m = (day.mermaAM[p.id] || 0) + (day.mermaPM[p.id] || 0);
+        const s = isMyOnly ? (myShift === 'AM' ? am : pm) : (am + pm);
+        if (p.id === 'huevos') totalEggs += s;
+        else totalSold += s;
+        totalMermas += m;
+        if ((p.desc + p.cong) <= p.minAlert) lowCount++;
+      });
+
+      const rowsHtml = state.products.map(p => {
+        const ini = day.initStock[p.id] ?? (p.desc + p.cong);
+        const am = isMyOnly && myShift !== 'AM' ? '-' : (day.soldAM[p.id] || 0);
+        const pm = isMyOnly && myShift !== 'PM' ? '-' : (day.soldPM[p.id] || 0);
+        const sold = isMyOnly ? (myShift === 'AM' ? (day.soldAM[p.id] || 0) : (day.soldPM[p.id] || 0)) : ((day.soldAM[p.id] || 0) + (day.soldPM[p.id] || 0));
+        const merma = isMyOnly
+          ? (myShift === 'AM' ? (day.mermaAM[p.id] || 0) : (day.mermaPM[p.id] || 0))
+          : ((day.mermaAM[p.id] || 0) + (day.mermaPM[p.id] || 0));
+        const isLow = (p.desc + p.cong) <= p.minAlert;
+
+        return `
+          <tr style="background:${isLow ? '#fef2f2' : '#ffffff'}; border-bottom:1px solid #e5e7eb;">
+            <td style="padding:7px 8px; font-weight:700;">${p.name} ${isLow ? '<span style="color:#dc2626;font-size:10px;">(BAJO)</span>' : ''}</td>
+            <td style="padding:7px 6px; text-align:center;">${ini}</td>
+            <td style="padding:7px 6px; text-align:center;">${am}</td>
+            <td style="padding:7px 6px; text-align:center;">${pm}</td>
+            <td style="padding:7px 6px; text-align:center; font-weight:700;">${sold}</td>
+            <td style="padding:7px 6px; text-align:center; color:${merma > 0 ? '#b45309' : '#6b7280'};">${merma}</td>
+            <td style="padding:7px 6px; text-align:center;"><b>${p.desc}</b>${p.grams > 0 ? `<br><span style="font-size:9px;color:#6b7280;">${formatKg(p.desc, p.grams)}</span>` : ''}</td>
+            <td style="padding:7px 6px; text-align:center;">${p.control === 'dual' ? `<b>${p.cong}</b>${p.grams > 0 ? `<br><span style="font-size:9px;color:#6b7280;">${formatKg(p.cong, p.grams)}</span>` : ''}` : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const mLogs = isMyOnly ? day.mermaLogs.filter(m => m.shift === myShift) : day.mermaLogs;
+      const mermasHtml = mLogs.length ? `
+        <div style="margin-top:16px;">
+          <div style="font-size:12px; font-weight:800; color:#111827; margin-bottom:6px; border-bottom:1px solid #e5e7eb; padding-bottom:4px;">EVIDENCIA DE MERMAS DEL TURNO</div>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+            ${mLogs.map(m => `
+              <div style="border:1px solid #e5e7eb; border-radius:8px; padding:8px; display:flex; gap:8px; align-items:center;">
+                ${m.photo ? `<img src="${m.photo}" style="width:52px;height:52px;object-fit:cover;border-radius:6px;" />` : ''}
+                <div style="font-size:10px;">
+                  <b>${m.prodName} (−${m.qty})</b> · ${m.shift} (${m.user})<br/>
+                  ${m.reason}<br/>
+                  <span style="color:#6b7280;">Hora: ${m.time}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const notes = isMyOnly ? day.notes.filter(n => n.shift === myShift) : day.notes;
+      const notesHtml = notes.length
+        ? notes.map(n => `<div style="font-size:10px; margin-bottom:3px;">• <b>[${n.time} ${n.shift} - ${n.user}]</b> ${n.text}</div>`).join('')
+        : '<div style="font-size:10px; color:#6b7280;">Sin observaciones registradas.</div>';
+
+      const amEggs = Object.entries(day.eggBreakdown.AM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ') || 'Sin registros';
+      const pmEggs = Object.entries(day.eggBreakdown.PM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ') || 'Sin registros';
+
+      const pdfDiv = document.getElementById('pdfExportArea');
+      pdfDiv.style.display = 'block';
+      pdfDiv.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #d81b4b; padding-bottom:12px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${state.config.logoDataUrl ? `<img src="${state.config.logoDataUrl}" style="width:48px;height:48px;object-fit:contain;border-radius:8px;" />` : ''}
+            <div>
+              <div style="font-size:20px; font-weight:800; color:#111827;">${state.config.businessName}</div>
+              <div style="font-size:12px; color:#4b5563;">Informe Ejecutivo de Inventario y Turnos de Cocina</div>
+            </div>
+          </div>
+          <div style="text-align:right; font-size:11px; color:#374151;">
+            <div><b>Fecha:</b> ${state.workingDate}</div>
+            <div><b>Alcance:</b> ${isMyOnly ? `Turno ${myShift} (${state.config.operatorName})` : 'Consolidado Día (AM + PM)'}</div>
+            <div><b>Emitido:</b> ${new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}</div>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:14px;">
+          <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:8px; padding:8px 10px;">
+            <div style="font-size:9px; font-weight:700; color:#be185d;">PORCIONES VENDIDAS</div>
+            <div style="font-size:18px; font-weight:800; color:#831843;">${totalSold}</div>
+          </div>
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px;">
+            <div style="font-size:9px; font-weight:700; color:#b45309;">HUEVOS UTILIZADOS</div>
+            <div style="font-size:18px; font-weight:800; color:#78350f;">${totalEggs}</div>
+          </div>
+          <div style="background:#f3f4f6; border:1px solid #d1d5db; border-radius:8px; padding:8px 10px;">
+            <div style="font-size:9px; font-weight:700; color:#374151;">TOTAL MERMAS</div>
+            <div style="font-size:18px; font-weight:800; color:#111827;">${totalMermas}</div>
+          </div>
+          <div style="background:${lowCount > 0 ? '#fef2f2' : '#ecfdf5'}; border:1px solid ${lowCount > 0 ? '#fecaca' : '#a7f3d0'}; border-radius:8px; padding:8px 10px;">
+            <div style="font-size:9px; font-weight:700; color:${lowCount > 0 ? '#dc2626' : '#059669'};">ALERTAS STOCK BAJO</div>
+            <div style="font-size:18px; font-weight:800; color:${lowCount > 0 ? '#991b1b' : '#065f46'};">${lowCount}</div>
+          </div>
+        </div>
+
+        <!-- CONTROL DE TURNOS -->
+        <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:10px; border:1px solid #e5e7eb;">
+          <tr style="background:#f9fafb;">
+            <th style="padding:6px 8px; text-align:left; border-right:1px solid #e5e7eb;">Apertura AM</th>
+            <th style="padding:6px 8px; text-align:left; border-right:1px solid #e5e7eb;">Relevo Mediodía</th>
+            <th style="padding:6px 8px; text-align:left;">Cierre PM</th>
+          </tr>
+          <tr>
+            <td style="padding:6px 8px; border-right:1px solid #e5e7eb;">${day.turns.aperturaAM}</td>
+            <td style="padding:6px 8px; border-right:1px solid #e5e7eb;">${day.turns.relevoMD}</td>
+            <td style="padding:6px 8px;">${day.turns.cierrePM}</td>
+          </tr>
+        </table>
+
+        <!-- TABLA INVENTARIO -->
+        <table style="width:100%; border-collapse:collapse; font-size:11px; border:1px solid #e5e7eb;">
+          <thead>
+            <tr style="background:#1f2937; color:#ffffff;">
+              <th style="padding:8px; text-align:left;">Producto</th>
+              <th style="padding:8px 6px; text-align:center;">Inicio</th>
+              <th style="padding:8px 6px; text-align:center;">AM</th>
+              <th style="padding:8px 6px; text-align:center;">PM</th>
+              <th style="padding:8px 6px; text-align:center;">Vendido</th>
+              <th style="padding:8px 6px; text-align:center;">Merma</th>
+              <th style="padding:8px 6px; text-align:center;">Desc. / Disp.</th>
+              <th style="padding:8px 6px; text-align:center;">Congelado</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <!-- DESGLOSE HUEVOS -->
+        <div style="margin-top:12px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px; font-size:10px;">
+          <b>Desglose Consumo de Huevos:</b> AM (${amEggs}) · PM (${pmEggs})
+        </div>
+
+        ${mermasHtml}
+
+        <!-- NOTAS -->
+        <div style="margin-top:14px;">
+          <div style="font-size:11px; font-weight:800; color:#111827; margin-bottom:4px;">OBSERVACIONES Y NOTAS DEL TURNO</div>
+          ${notesHtml}
+        </div>
+
+        <!-- FIRMA -->
+        <div style="margin-top:28px; display:flex; justify-content:space-between; align-items:flex-end; font-size:10px; color:#6b7280;">
+          <div>Generado por FácilStock · Asistente ${state.config.assistantName}</div>
+          <div style="text-align:center; width:210px; border-top:1px solid #374151; padding-top:4px; color:#111827;">
+            Firma Responsable (${state.config.operatorName})
+          </div>
+        </div>
+      `;
+
+      const opt = {
+        margin: 8,
+        filename: `FacilStock_${state.workingDate}_${isMyOnly ? myShift : 'Completo'}.pdf`,
+        image: { type: 'jpeg', quality: 0.92 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(pdfDiv).save().then(() => {
+        pdfDiv.style.display = 'none';
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // =========================================================
+    // 10. BOOTSTRAP
+    // =========================================================
+    ensureDayRecord(state, state.workingDate);
+    renderAll();
+    if (state.config.firebaseUrl) syncFromCloud(false);
   </script>
 </body>
 </html>
