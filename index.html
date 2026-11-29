@@ -1,30 +1,47 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FácilStock · Gestión de Cocina</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <title>FácilStock · Control de Cocina</title>
   <style>
     :root {
-      --primary: #d81b4b;
-      --primary-dark: #ad123a;
-      --primary-soft: #fde8ee;
-      --bg: #f4f5f8;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0284c7;
+      --bg: #f3f6fb;
       --card: #ffffff;
-      --text: #1c202b;
-      --muted: #687082;
-      --border: #e4e7ee;
-      --ok: #128a52;
-      --ok-soft: #e6f6ee;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
       --warn: #d97706;
-      --warn-soft: #fef3c7;
+      --warn-soft: #fffbeb;
       --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --blue: #2563eb;
-      --blue-soft: #eff6ff;
-      --shadow: 0 2px 10px rgba(18, 24, 38, 0.06);
+      --danger-soft: #fef2f2;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
       --radius: 16px;
+    }
+
+    body.dark {
+      --primary: #3b82f6;
+      --primary-dark: #60a5fa;
+      --primary-soft: #1e293b;
+      --accent: #38bdf8;
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --ok: #10b981;
+      --ok-soft: #064e3b;
+      --warn: #f59e0b;
+      --warn-soft: #451a03;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -40,6 +57,7 @@
       padding-bottom: 84px;
       overflow-x: hidden;
       user-select: none;
+      transition: background 0.2s, color 0.2s;
     }
 
     input, select, textarea {
@@ -52,8 +70,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+      background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px;
       display: flex;
@@ -70,18 +87,17 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #e11d48, #be123c);
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
-      font-size: 20px;
       flex-shrink: 0;
       overflow: hidden;
-      box-shadow: 0 3px 8px rgba(216, 27, 75, 0.25);
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.28);
     }
 
     .brand-icon img {
@@ -102,7 +118,7 @@
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -118,7 +134,7 @@
 
     .btn-top {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--card);
       color: var(--text);
       border-radius: 10px;
       padding: 7px 10px;
@@ -130,34 +146,87 @@
       cursor: pointer;
     }
 
-    .btn-top:active {
-      transform: scale(0.97);
+    .btn-top:active { transform: scale(0.96); }
+
+    /* ENTRY GATE OVERLAY (STEP 1 & STEP 2) */
+    #entryGateOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--bg);
+      overflow-y: auto;
+      padding: 18px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
-    /* MAIN SWIPE CONTAINER */
+    .gate-container {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .gate-hero {
+      text-align: center;
+      padding: 14px 8px 18px;
+    }
+
+    .gate-logo-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .shift-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .shift-choice-btn {
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .shift-choice-btn:active {
+      transform: scale(0.97);
+      border-color: var(--primary);
+    }
+
+    /* MAIN CONTAINER */
     #mainContainer {
       max-width: 640px;
       margin: 0 auto;
       padding: 12px 12px 24px;
       min-height: calc(100vh - 135px);
-      transition: transform 0.18s ease-out, opacity 0.18s ease-out;
     }
 
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-      animation: fadeTab 0.2s ease;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeTab 0.18s ease; }
 
     @keyframes fadeTab {
-      from { opacity: 0.4; transform: translateY(4px); }
+      from { opacity: 0.45; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* CARDS & SHARED UI */
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -194,56 +263,46 @@
 
     .badge-ok { background: var(--ok-soft); color: var(--ok); }
     .badge-warn { background: var(--warn-soft); color: var(--warn); }
-    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
 
-    /* USER & SHIFT BANNER */
-    .shift-banner {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .shift-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    /* SHIFT BANNER */
     .operator-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #f8f9fb;
+      background: var(--primary-soft);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      color: var(--primary);
+      padding: 6px 11px;
       border-radius: 12px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .cloud-pill {
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       cursor: pointer;
+      border: 1px solid var(--border);
     }
 
     .handoff-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-top: 10px;
     }
 
     .btn-action {
       border: none;
       border-radius: 12px;
-      padding: 10px 10px;
+      padding: 11px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -255,14 +314,13 @@
       line-height: 1.2;
     }
 
-    .btn-action:active { transform: scale(0.98); }
+    .btn-action:active { transform: scale(0.97); }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-soft { background: var(--primary-soft); color: var(--primary); }
-    .btn-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
-    .btn-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid #bbf7d0; }
-    .btn-gray { background: #f1f3f7; color: var(--text); border: 1px solid var(--border); }
+    .btn-blue { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+    .btn-gray { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
 
-    /* STOCK PRODUCT CARD */
+    /* STOCK CARDS */
     .prod-card.low-stock {
       border-left: 4px solid var(--danger);
     }
@@ -285,18 +343,16 @@
     }
 
     .stock-box {
-      background: #f8f9fc;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 10px 8px;
       text-align: center;
-      position: relative;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.15s;
     }
 
     .stock-box:active {
-      background: var(--primary-soft);
       border-color: var(--primary);
     }
 
@@ -305,11 +361,7 @@
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+      letter-spacing: 0.3px;
     }
 
     .stock-box-num {
@@ -320,14 +372,8 @@
       margin: 2px 0;
     }
 
-    .stock-box-num.danger {
-      color: var(--danger);
-    }
-
-    .stock-box-kg {
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .stock-box-num.danger { color: var(--danger); }
+    .stock-box-kg { font-size: 11px; color: var(--muted); }
 
     .prod-controls {
       display: grid;
@@ -342,7 +388,7 @@
 
     .btn-qty {
       border: 1px solid var(--border);
-      background: #fff;
+      background: var(--card);
       border-radius: 10px;
       padding: 10px 4px;
       font-size: 14px;
@@ -351,33 +397,11 @@
       color: var(--text);
     }
 
-    .btn-qty.minus {
-      background: #fff5f7;
-      border-color: #fecdd3;
-      color: var(--primary);
-    }
+    .btn-qty:active { transform: scale(0.95); }
+    .btn-qty.minus { background: var(--danger-soft); border-color: rgba(220,38,38,0.25); color: var(--danger); }
+    .btn-qty.thaw { background: var(--primary-soft); border-color: rgba(37,99,235,0.25); color: var(--primary); font-size: 12px; }
+    .btn-qty.merma { background: var(--warn-soft); border-color: rgba(217,119,6,0.25); color: var(--warn); font-size: 12px; }
 
-    .btn-qty.plus {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-      color: var(--ok);
-    }
-
-    .btn-qty.thaw {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-      color: var(--blue);
-      font-size: 12px;
-    }
-
-    .btn-qty.merma {
-      background: #fffbeb;
-      border-color: #fde68a;
-      color: #b45309;
-      font-size: 12px;
-    }
-
-    /* QUICK EGG RECIPES */
     .egg-recipes {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -388,11 +412,11 @@
     }
 
     .btn-recipe {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
+      background: var(--warn-soft);
+      border: 1px solid rgba(217,119,6,0.3);
+      color: var(--warn);
       border-radius: 10px;
-      padding: 8px 8px;
+      padding: 8px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -401,7 +425,7 @@
       align-items: center;
     }
 
-    /* TABLES */
+    /* TABLES & FORMS */
     .table-wrap {
       overflow-x: auto;
       border-radius: 12px;
@@ -415,7 +439,7 @@
     }
 
     th {
-      background: #f8f9fc;
+      background: var(--bg);
       color: var(--muted);
       font-weight: 700;
       text-align: left;
@@ -430,11 +454,8 @@
       vertical-align: middle;
     }
 
-    tr.row-low {
-      background: #fff5f5;
-    }
+    tr.row-low { background: var(--danger-soft); }
 
-    /* FORMS IN SETTINGS */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -447,9 +468,7 @@
       gap: 4px;
     }
 
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
+    .form-group.full { grid-column: 1 / -1; }
 
     label {
       font-size: 11px;
@@ -462,27 +481,26 @@
       padding: 9px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #f9fafb;
+      background: var(--bg);
       color: var(--text);
       font-weight: 600;
     }
 
-    /* FLOATING VOICE BUTTON (LLUVIA) */
+    /* FLOATING VECTOR BUTTON FOR LLUVIA */
     #voiceFab {
       position: fixed;
       right: 16px;
       bottom: 84px;
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #e11d48, #be123c);
+      background: linear-gradient(135deg, #2563eb, #0284c7);
       color: #fff;
       border: 3px solid #fff;
-      box-shadow: 0 6px 20px rgba(216, 27, 75, 0.4);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
       z-index: 60;
       cursor: pointer;
       touch-action: none;
@@ -499,26 +517,26 @@
       100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
 
-    /* VOICE TOAST */
-    #voiceBanner {
+    /* FEEDBACK TOAST */
+    #toastBanner {
       position: fixed;
       left: 12px;
       right: 12px;
-      top: 66px;
+      top: 64px;
       max-width: 616px;
       margin: 0 auto;
-      background: #1c202b;
+      background: #0f172a;
       color: #fff;
       padding: 11px 14px;
       border-radius: 14px;
       font-size: 13px;
       font-weight: 600;
-      z-index: 70;
+      z-index: 150;
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
 
     /* BOTTOM NAV */
@@ -528,7 +546,7 @@
       left: 0;
       right: 0;
       height: 68px;
-      background: #fff;
+      background: var(--card);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -551,9 +569,7 @@
       position: relative;
     }
 
-    .nav-btn.active {
-      color: var(--primary);
-    }
+    .nav-btn.active { color: var(--primary); }
 
     .nav-btn.active::before {
       content: "";
@@ -565,36 +581,31 @@
       background: var(--primary);
     }
 
-    .nav-icon {
-      font-size: 20px;
-      line-height: 1;
-    }
-
     /* MODALS */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      padding: 14px;
+      z-index: 130;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      background: #fff;
+      background: var(--card);
+      color: var(--text);
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
       border-radius: 18px;
       padding: 18px;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
     }
 
     .modal-title {
@@ -615,76 +626,174 @@
       cursor: pointer;
     }
 
-    /* HIDDEN EXECUTIVE PDF TEMPLATE */
-    #pdfExportArea {
-      display: none;
-      background: #fff;
-      color: #111827;
-      padding: 24px;
-      width: 760px;
+    /* NATIVE PRINT / PDF VIEW */
+    @media print {
+      body * { visibility: hidden; }
+      #pdfPrintModal, #pdfPrintModal * { visibility: visible; }
+      #pdfPrintModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .no-print { display: none !important; }
+      .modal-box {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        padding: 0 !important;
+      }
     }
   </style>
 </head>
 <body>
 
+  <!-- TOAST / LLUVIA FEEDBACK BANNER -->
+  <div id="toastBanner">
+    <span id="toastBannerText">Listo</span>
+    <button onclick="hideToast()" style="background:none;border:none;color:#94a3b8;font-weight:800;font-size:15px;">✕</button>
+  </div>
+
+  <!-- STEP 1 & 2: ENTRY GATE (SHIFT SELECTION + INITIAL CLOSING SHEET REVIEW) -->
+  <div id="entryGateOverlay">
+    <div class="gate-container">
+      <!-- STEP 1: CHOOSE TURN -->
+      <div id="gateStep1">
+        <div class="gate-hero">
+          <div class="gate-logo-circle">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <h2 style="margin:0; font-size:22px; font-weight:800;">Fácil<span style="color:var(--primary);">Stock</span></h2>
+          <p id="gateBusinessSub" style="margin:4px 0 0; font-size:13px; color:var(--muted);">Selecciona tu turno para comenzar</p>
+        </div>
+
+        <div class="card">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Tu nombre (Cocinera de turno)</label>
+            <input type="text" id="gateOperatorInput" placeholder="Ej: Rocío" />
+          </div>
+
+          <label>¿A qué turno vas a ingresar?</label>
+          <div class="shift-choice-grid">
+            <button class="shift-choice-btn" onclick="selectTurnToReview('AM')">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+              </svg>
+              <strong style="font-size:15px;">Turno AM</strong>
+              <span style="font-size:11px; color:var(--muted);">Apertura mañana</span>
+            </button>
+
+            <button class="shift-choice-btn" onclick="selectTurnToReview('PM')">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+              <strong style="font-size:15px;">Turno PM</strong>
+              <span style="font-size:11px; color:var(--muted);">Relevo tarde</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align:center; margin-top:10px;">
+          <button class="btn-action btn-gray" style="display:inline-flex; width:auto; padding:9px 16px;" onclick="skipGateDirectly()">
+            Entrar directo sin revisar hoja
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: READ & CORRECT LAST CLOSING STOCK SHEET -->
+      <div id="gateStep2" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" id="gateSheetTitle">📋 Hoja de Apertura de Turno</div>
+            <span class="badge badge-ok" id="gateSourceBadge">Stock listo</span>
+          </div>
+          <p id="gateSheetSub" style="font-size:12px; color:var(--muted); margin-top:0;">
+            Revisa con cuánto cerró el turno anterior. Si ves alguna diferencia real en refrigerador o congelador, corrige el número antes de empezar:
+          </p>
+
+          <div class="table-wrap" style="margin-bottom:12px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th style="text-align:center;">Descongelado</th>
+                  <th style="text-align:center;">Congelado</th>
+                </tr>
+              </thead>
+              <tbody id="gateReviewTableBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button class="btn-action btn-gray" style="width:auto; padding:11px 14px;" onclick="backToGateStep1()">← Volver</button>
+            <button class="btn-action btn-primary" style="flex:1;" onclick="confirmGateAndStartWork()">✅ Confirmar Hoja y Trabajar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon" id="headerLogoBox">📦</div>
+      <div class="brand-icon" id="headerLogoBox">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </div>
       <div>
         <div class="brand-title">Fácil<span>Stock</span></div>
-        <div class="brand-sub" id="headerSub">Mi Negocio · 2026-11-28</div>
+        <div class="brand-sub" id="headerSub">Mi Negocio · 2026-11-29</div>
       </div>
     </div>
     <div class="top-actions">
       <button class="btn-top" onclick="shareWhatsAppSummary()">📲 WA</button>
-      <button class="btn-top" onclick="generateExecutivePDF()">📄 PDF</button>
+      <button class="btn-top" onclick="openPrintPDFModal()">📄 PDF</button>
     </div>
   </header>
-
-  <!-- VOICE STATUS BANNER -->
-  <div id="voiceBanner">
-    <span id="voiceBannerText">💧 Lluvia escuchando...</span>
-    <button onclick="hideVoiceBanner()" style="background:none;border:none;color:#9ca3af;font-weight:800;font-size:15px;">✕</button>
-  </div>
 
   <!-- MAIN SWIPEABLE CONTENT -->
   <main id="mainContainer">
 
     <!-- TAB 1: STOCK -->
     <section id="tab-stock" class="tab-panel active">
-      <!-- SHIFT & CLOUD BAR -->
-      <div class="card shift-banner">
-        <div class="shift-top">
-          <div class="operator-pill">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div class="operator-pill" onclick="reopenEntryGate()" title="Tocar para cambiar de turno o revisar hoja inicial">
             <span id="activeShiftBadge">☀️ AM</span>
             <span>·</span>
             <span id="activeUserLabel">Rocío</span>
+            <span style="font-size:11px; opacity:0.8;">▾</span>
           </div>
           <div id="cloudStatusPill" class="cloud-pill badge-gray" onclick="syncFromCloud(true)">
-            ☁️ Local
+            📱 Local
           </div>
         </div>
 
-        <div class="handoff-bar" id="handoffActionsBar">
-          <!-- Rendered dynamically depending on AM/PM role -->
-        </div>
+        <div class="handoff-bar" id="handoffActionsBar"></div>
       </div>
 
-      <!-- PENDING CLOUD HANDOFF ALERT -->
-      <div id="incomingHandoffCard" class="card" style="display:none; background:#eff6ff; border-color:#93c5fd;">
+      <!-- INCOMING CLOUD HANDOFF BANNER -->
+      <div id="incomingHandoffCard" class="card" style="display:none; background:var(--primary-soft); border-color:var(--primary);">
         <div class="card-header" style="margin-bottom:6px;">
-          <div class="card-title" style="color:#1e40af; font-size:14px;">📥 Traspaso de turno disponible</div>
-          <span class="badge badge-blue" id="incomingHandoffBadge">Nube</span>
+          <div class="card-title" style="color:var(--primary); font-size:14px;">📥 Nuevo cierre del otro turno</div>
+          <span class="badge" id="incomingHandoffBadge">Nube</span>
         </div>
-        <div id="incomingHandoffDesc" style="font-size:12px; color:#1e3a8a; margin-bottom:8px;"></div>
+        <div id="incomingHandoffDesc" style="font-size:12px; margin-bottom:8px;"></div>
         <div style="display:flex; gap:8px;">
-          <button class="btn-action btn-primary" style="flex:1;" onclick="openReceiveHandoffModal()">Revisar y recibir</button>
+          <button class="btn-action btn-primary" style="flex:1;" onclick="openIncomingInGate()">Abrir hoja para revisar</button>
           <button class="btn-action btn-gray" onclick="dismissIncomingHandoff()">Omitir</button>
         </div>
       </div>
 
-      <!-- PRODUCT CARDS LIST -->
       <div id="productListContainer"></div>
     </section>
 
@@ -697,8 +806,8 @@
         </div>
 
         <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button id="filterAllBtn" class="btn-action btn-primary" style="flex:1; padding:7px;" onclick="setReportScope('ALL')">Día Completo (AM+PM)</button>
-          <button id="filterMyBtn" class="btn-action btn-gray" style="flex:1; padding:7px;" onclick="setReportScope('MY')">Solo Mi Turno</button>
+          <button id="filterAllBtn" class="btn-action btn-primary" style="flex:1; padding:8px;" onclick="setReportScope('ALL')">Día Completo (AM+PM)</button>
+          <button id="filterMyBtn" class="btn-action btn-gray" style="flex:1; padding:8px;" onclick="setReportScope('MY')">Solo Mi Turno</button>
         </div>
 
         <div id="turnStatusBox" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:12px; font-size:11px;"></div>
@@ -719,10 +828,9 @@
             <tbody id="summaryTableBody"></tbody>
           </table>
         </div>
-        <div id="eggBreakdownBox" style="margin-top:10px; font-size:12px; color:var(--muted); background:#fffbeb; padding:8px 10px; border-radius:10px; border:1px solid #fde68a;"></div>
+        <div id="eggBreakdownBox" style="margin-top:10px; font-size:12px; background:var(--warn-soft); color:var(--text); padding:8px 10px; border-radius:10px; border:1px solid rgba(217,119,6,0.3);"></div>
       </div>
 
-      <!-- MERMAS LOG WITH PHOTOS -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📸 Registro de Mermas</div>
@@ -731,7 +839,6 @@
         <div id="mermaListContainer" style="font-size:12px; color:var(--muted);">Sin mermas registradas hoy.</div>
       </div>
 
-      <!-- SHIFT NOTES -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">📝 Notas del Turno</div>
@@ -740,7 +847,7 @@
           <input type="text" id="manualNoteInput" placeholder="Escribe una nota rápida..." />
           <button class="btn-action btn-primary" style="width:auto; padding:0 14px;" onclick="addManualNote()">Guardar</button>
         </div>
-        <div id="notesListContainer" style="font-size:12px; color:var(--text);"></div>
+        <div id="notesListContainer" style="font-size:12px;"></div>
       </div>
     </section>
 
@@ -774,10 +881,9 @@
 
     <!-- TAB 4: AJUSTES -->
     <section id="tab-ajustes" class="tab-panel">
-      <!-- PERFIL DEL CELULAR & ASISTENTE -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title">👩‍🍳 Perfil de este Celular y Asistente</div>
+          <div class="card-title">👩‍🍳 Perfil, Apariencia y Asistente</div>
         </div>
         <div class="form-grid">
           <div class="form-group">
@@ -793,27 +899,26 @@
             <input type="text" id="cfgOperatorName" placeholder="Rocío" onchange="saveGeneralConfig()" />
           </div>
           <div class="form-group">
-            <label>Turno fijo de este teléfono</label>
-            <select id="cfgOperatorShift" onchange="saveGeneralConfig()">
-              <option value="AM">☀️ Turno AM (Mañana)</option>
-              <option value="PM">🌙 Turno PM (Tarde)</option>
+            <label>Tema visual</label>
+            <select id="cfgThemeMode" onchange="saveGeneralConfig()">
+              <option value="light">☀️ Claro limpio</option>
+              <option value="dark">🌙 Modo oscuro</option>
             </select>
           </div>
           <div class="form-group full">
-            <label>Logo para encabezado y PDF (opcional)</label>
+            <label>Logo personalizado (encabezado y PDF)</label>
             <input type="file" accept="image/*" onchange="handleLogoUpload(event)" style="font-size:13px;" />
           </div>
         </div>
       </div>
 
-      <!-- NUBE FIREBASE (2 CELULARES) -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">☁️ Conexión Nube (2 Celulares)</div>
-          <span class="badge badge-blue">Firebase Gratis</span>
+          <span class="badge">Firebase Gratis</span>
         </div>
         <p style="font-size:12px; color:var(--muted); margin-top:0;">
-          Conecta ambos teléfonos pegando la URL de tu Firebase Realtime Database y un mismo Código de Cocina.
+          Conecta ambos teléfonos pegando la URL de tu Firebase Realtime Database y el mismo Código de Cocina.
         </p>
         <div class="form-grid">
           <div class="form-group full">
@@ -821,16 +926,15 @@
             <input type="text" id="cfgFirebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com" onchange="saveGeneralConfig()" />
           </div>
           <div class="form-group">
-            <label>Código de Cocina (igual en ambos)</label>
-            <input type="text" id="cfgKitchenRoom" placeholder="cocina-principal" onchange="saveGeneralConfig()" />
+            <label>Código de Cocina</label>
+            <input type="text" id="cfgKitchenRoom" placeholder="cocina-1" onchange="saveGeneralConfig()" />
           </div>
           <div class="form-group" style="justify-content:flex-end;">
-            <button class="btn-action btn-blue" style="height:40px;" onclick="testAndSyncCloud()">🔄 Probar y Sincronizar</button>
+            <button class="btn-action btn-primary" style="height:40px;" onclick="testAndSyncCloud()">🔄 Probar Nube</button>
           </div>
         </div>
       </div>
 
-      <!-- PRODUCTOS -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">🥩 Productos y Huevos por Porción</div>
@@ -839,7 +943,6 @@
         <div id="settingsProductsContainer"></div>
       </div>
 
-      <!-- RESPALDO DE DATOS REPARADO -->
       <div class="card">
         <div class="card-header">
           <div class="card-title">💾 Respaldo de datos</div>
@@ -854,25 +957,42 @@
 
   </main>
 
-  <!-- FLOATING MICROPHONE BUTTON (LLUVIA) -->
-  <button id="voiceFab" title="Hablar con Lluvia">🎙️</button>
+  <!-- FLOATING VECTOR BUTTON FOR LLUVIA (DROP + SOUND WAVES SVG) -->
+  <button id="voiceFab" title="Hablar con Lluvia" aria-label="Hablar con Lluvia">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 3.5L6.5 8.2a6.4 6.4 0 1 0 9 0L11 3.5z" fill="rgba(255,255,255,0.18)"/>
+      <path d="M18.2 9.2a4.5 4.5 0 0 1 0 5.6"/>
+      <path d="M20.6 7a7.8 7.8 0 0 1 0 10"/>
+    </svg>
+  </button>
 
-  <!-- BOTTOM NAVIGATION -->
+  <!-- BOTTOM NAVIGATION (CUSTOM VECTOR ICONS) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="stock" onclick="switchTab('stock')">
-      <span class="nav-icon">📦</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+      </svg>
       <span>Stock</span>
     </button>
     <button class="nav-btn" data-tab="resumen" onclick="switchTab('resumen')">
-      <span class="nav-icon">📋</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/>
+      </svg>
       <span>Resumen</span>
     </button>
     <button class="nav-btn" data-tab="estadisticas" onclick="switchTab('estadisticas')">
-      <span class="nav-icon">📊</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
       <span>Estadísticas</span>
     </button>
     <button class="nav-btn" data-tab="ajustes" onclick="switchTab('ajustes')">
-      <span class="nav-icon">⚙️</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
       <span>Ajustes</span>
     </button>
   </nav>
@@ -882,7 +1002,7 @@
     <div class="modal-box">
       <div class="modal-title">
         <span id="editStockTitle">Editar Stock</span>
-        <button onclick="closeModal('editStockModal')" style="background:none;border:none;font-size:18px;">✕</button>
+        <button onclick="closeModal('editStockModal')" style="background:none;border:none;font-size:18px;color:var(--text);">✕</button>
       </div>
       <p style="font-size:12px; color:var(--muted); margin-top:0;">
         Ajuste directo de inventario (no suma ventas). Permite decimales como <b>0.5</b>.
@@ -903,7 +1023,7 @@
     <div class="modal-box">
       <div class="modal-title">
         <span>📸 Registrar Merma</span>
-        <button onclick="closeModal('mermaModal')" style="background:none;border:none;font-size:18px;">✕</button>
+        <button onclick="closeModal('mermaModal')" style="background:none;border:none;font-size:18px;color:var(--text);">✕</button>
       </div>
       <div id="mermaProdLabel" style="font-weight:800; color:var(--primary); margin-bottom:10px;"></div>
       <div class="form-grid" style="margin-bottom:10px;">
@@ -914,7 +1034,7 @@
         <div class="form-group" id="mermaSourceGroup">
           <label>Descontar de</label>
           <select id="mermaSourceSelect">
-            <option value="desc">Descongelado / Disp.</option>
+            <option value="desc">Descongelado</option>
             <option value="cong">Congelado</option>
           </select>
         </div>
@@ -935,28 +1055,12 @@
     </div>
   </div>
 
-  <!-- MODAL: RECEIVE / ADJUST HANDOFF BETWEEN PHONES -->
-  <div id="handoffModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-title">
-        <span id="handoffModalTitle">📥 Recibir y Ajustar Turno</span>
-        <button onclick="closeModal('handoffModal')" style="background:none;border:none;font-size:18px;">✕</button>
-      </div>
-      <p id="handoffModalSub" style="font-size:12px; color:var(--muted); margin-top:0;"></p>
-      <div id="handoffAdjustList" style="max-height:46vh; overflow-y:auto; margin-bottom:12px;"></div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn-action btn-gray" style="flex:1;" onclick="closeModal('handoffModal')">Cancelar</button>
-        <button class="btn-action btn-primary" style="flex:1;" onclick="applyReceivedHandoff()">Confirmar Inicio</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL: IMPORT / PASTE BACKUP -->
   <div id="importModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-title">
         <span>📥 Pegar o Importar Respaldo</span>
-        <button onclick="closeModal('importModal')" style="background:none;border:none;font-size:18px;">✕</button>
+        <button onclick="closeModal('importModal')" style="background:none;border:none;font-size:18px;color:var(--text);">✕</button>
       </div>
       <div class="form-group" style="margin-bottom:10px;">
         <label>Opción 1: Pega aquí el texto copiado</label>
@@ -973,22 +1077,35 @@
     </div>
   </div>
 
-  <!-- HIDDEN EXECUTIVE PDF CONTAINER -->
-  <div id="pdfExportArea"></div>
+  <!-- MODAL: INFALLIBLE NATIVE MOBILE PDF / PRINT PREVIEW -->
+  <div id="pdfPrintModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="modal-title no-print">
+        <span>📄 Vista Previa Informe PDF</span>
+        <button onclick="closeModal('pdfPrintModal')" style="background:none;border:none;font-size:18px;color:var(--text);">✕</button>
+      </div>
+      <div class="no-print" style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn-action btn-primary" style="flex:1;" onclick="window.print()">🖨️ Guardar PDF / Imprimir</button>
+        <button class="btn-action btn-gray" onclick="closeModal('pdfPrintModal')">Cerrar</button>
+      </div>
+      <div id="pdfPreviewContent" style="background:#ffffff; color:#111827; padding:16px; border-radius:12px; border:1px solid #e5e7eb;"></div>
+    </div>
+  </div>
 
   <script>
     // =========================================================
-    // 1. STATE & DEFAULT DATA
+    // 1. STATE, DEFAULT DATA & AUTO-MIGRATION (FIXES NULL/NaN)
     // =========================================================
-    const STORAGE_KEY = 'facilstock_v3_data';
+    const STORAGE_KEY = 'facilstock_v4_data';
     const TABS = ['stock', 'resumen', 'estadisticas', 'ajustes'];
     let currentTab = 'stock';
-    let reportScope = 'ALL'; // 'ALL' or 'MY'
+    let reportScope = 'ALL';
     let undoStack = [];
     let editTarget = null;
     let mermaTargetId = null;
     let mermaCompressedBase64 = '';
     let pendingCloudHandoff = null;
+    let selectedGateShift = 'AM';
 
     const DEFAULT_PRODUCTS = [
       { id: 'vacuno', name: 'Vacuno', mode: 'weight', grams: 160, minAlert: 5, control: 'dual', eggsPerUnit: 0, desc: 10, cong: 20 },
@@ -1016,25 +1133,49 @@
       return new Date(d.getTime() - off).toISOString().slice(0, 10);
     }
 
-    let state = loadState();
+    function safeNum(val, fallback = 0) {
+      const n = parseFloat(val);
+      return isNaN(n) ? fallback : n;
+    }
+
+    function sanitizeProducts(list) {
+      if (!Array.isArray(list) || !list.length) return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      return list.map(p => {
+        const isEgg = p.id === 'huevos' || (p.name && p.name.toLowerCase().includes('huevo'));
+        return {
+          id: p.id || ('prod_' + Math.random().toString(36).slice(2, 8)),
+          name: p.name || 'Producto',
+          mode: p.mode || (safeNum(p.grams, 0) > 0 ? 'weight' : 'unit'),
+          grams: safeNum(p.grams, 0),
+          minAlert: safeNum(p.minAlert, isEgg ? 30 : 5),
+          control: p.control === 'single' || isEgg ? 'single' : 'dual',
+          eggsPerUnit: safeNum(p.eggsPerUnit, 0),
+          desc: safeNum(p.desc, 0),
+          cong: isEgg ? 0 : safeNum(p.cong, 0)
+        };
+      });
+    }
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
+      let raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('facilstock_v3_data');
+      if (raw) {
+        try {
           const parsed = JSON.parse(raw);
           if (!parsed.config) parsed.config = {};
+          parsed.config.businessName = parsed.config.businessName || 'Mi Negocio';
           parsed.config.assistantName = parsed.config.assistantName || 'Lluvia';
           parsed.config.operatorName = parsed.config.operatorName || 'Rocío';
           parsed.config.operatorShift = parsed.config.operatorShift || 'AM';
-          parsed.config.businessName = parsed.config.businessName || 'Mi Negocio';
+          parsed.config.themeMode = parsed.config.themeMode || 'light';
           parsed.config.firebaseUrl = parsed.config.firebaseUrl || '';
           parsed.config.kitchenRoom = parsed.config.kitchenRoom || 'cocina-1';
-          if (!parsed.workingDate) parsed.workingDate = todayISO();
+          parsed.workingDate = parsed.workingDate || todayISO();
+          parsed.products = sanitizeProducts(parsed.products);
           if (!parsed.days) parsed.days = {};
+          ensureDayRecord(parsed, parsed.workingDate);
           return parsed;
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
       const d = todayISO();
       const fresh = {
         workingDate: d,
@@ -1043,6 +1184,7 @@
           assistantName: 'Lluvia',
           operatorName: 'Rocío',
           operatorShift: 'AM',
+          themeMode: 'light',
           firebaseUrl: '',
           kitchenRoom: 'cocina-1',
           logoDataUrl: ''
@@ -1054,11 +1196,13 @@
       return fresh;
     }
 
+    let state = loadState();
+
     function ensureDayRecord(st, dateStr) {
       if (!st.days[dateStr]) {
         const initMap = {};
         st.products.forEach(p => {
-          initMap[p.id] = (p.desc || 0) + (p.cong || 0);
+          initMap[p.id] = safeNum(p.desc, 0) + safeNum(p.cong, 0);
         });
         st.days[dateStr] = {
           initStock: initMap,
@@ -1080,10 +1224,23 @@
     }
 
     function saveState(pushCloud = false) {
+      state.products = sanitizeProducts(state.products);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (pushCloud && state.config.firebaseUrl) {
         pushLiveStateToCloud();
       }
+    }
+
+    function showToast(msg) {
+      const b = document.getElementById('toastBanner');
+      document.getElementById('toastBannerText').textContent = msg;
+      b.style.display = 'flex';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { b.style.display = 'none'; }, 4200);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').style.display = 'none';
     }
 
     function pushUndoSnapshot() {
@@ -1100,7 +1257,7 @@
         return;
       }
       const snap = JSON.parse(undoStack.pop());
-      state.products = snap.products;
+      state.products = sanitizeProducts(snap.products);
       state.days[state.workingDate] = snap.day;
       saveState(true);
       renderAll();
@@ -1108,7 +1265,136 @@
     }
 
     // =========================================================
-    // 2. SWIPE NAVIGATION BETWEEN TABS
+    // 2. STEP 1 & STEP 2: ENTRY GATE + LAST CLOSING SHEET REVIEW
+    // =========================================================
+    function initEntryGate() {
+      document.getElementById('gateBusinessSub').textContent = `${state.config.businessName} · ${state.workingDate}`;
+      document.getElementById('gateOperatorInput').value = state.config.operatorName || 'Rocío';
+      document.getElementById('gateStep1').style.display = 'block';
+      document.getElementById('gateStep2').style.display = 'none';
+      document.getElementById('entryGateOverlay').style.display = 'flex';
+    }
+
+    function reopenEntryGate() {
+      initEntryGate();
+    }
+
+    function skipGateDirectly() {
+      const name = document.getElementById('gateOperatorInput').value.trim();
+      if (name) state.config.operatorName = name;
+      saveState(false);
+      document.getElementById('entryGateOverlay').style.display = 'none';
+      renderAll();
+      showToast(`✅ Trabajando en Turno ${state.config.operatorShift} (${state.config.operatorName})`);
+    }
+
+    async function selectTurnToReview(shift) {
+      selectedGateShift = shift;
+      const name = document.getElementById('gateOperatorInput').value.trim() || state.config.operatorName || 'Rocío';
+      state.config.operatorName = name;
+      state.config.operatorShift = shift;
+      saveState(false);
+
+      document.getElementById('gateStep1').style.display = 'none';
+      document.getElementById('gateStep2').style.display = 'block';
+      document.getElementById('gateSheetTitle').textContent =
+        shift === 'AM' ? `☀️ Hoja Apertura AM · ${name}` : `🌙 Hoja Relevo PM · ${name}`;
+
+      // Check cloud for latest handoff from the other shift
+      let sourceList = state.products.map(p => ({ id: p.id, name: p.name, desc: p.desc, cong: p.cong, control: p.control }));
+      let sourceNote = 'Último stock guardado en este equipo';
+      let badgeTxt = 'Stock local';
+
+      const base = getFirebaseBase();
+      if (base) {
+        try {
+          const res = await fetch(`${base}/handoff.json`);
+          const data = await res.json();
+          if (data && Array.isArray(data.products)) {
+            pendingCloudHandoff = data;
+            sourceList = data.products.map(hp => {
+              const localP = state.products.find(x => x.id === hp.id) || {};
+              return {
+                id: hp.id,
+                name: hp.name || localP.name || 'Producto',
+                desc: safeNum(hp.desc, 0),
+                cong: safeNum(hp.cong, 0),
+                control: hp.control || localP.control || 'dual'
+              };
+            });
+            sourceNote = `Traído desde cierre de ${data.fromUser} (${data.fromShift} · ${data.timestamp}). Corrige si notas diferencias:`;
+            badgeTxt = `☁️ Cierre ${data.fromShift}`;
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById('gateSheetSub').textContent = sourceNote;
+      document.getElementById('gateSourceBadge').textContent = badgeTxt;
+
+      const tbody = document.getElementById('gateReviewTableBody');
+      tbody.innerHTML = sourceList.map(item => `
+        <tr>
+          <td><b>${item.name}</b></td>
+          <td style="text-align:center;">
+            <input type="number" step="0.5" min="0" data-gid="${item.id}" data-gfield="desc" value="${item.desc}" style="width:76px; text-align:center; padding:6px;" />
+          </td>
+          <td style="text-align:center;">
+            ${item.control === 'dual'
+              ? `<input type="number" step="0.5" min="0" data-gid="${item.id}" data-gfield="cong" value="${item.cong}" style="width:76px; text-align:center; padding:6px;" />`
+              : `<span style="color:var(--muted);">-</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function backToGateStep1() {
+      document.getElementById('gateStep2').style.display = 'none';
+      document.getElementById('gateStep1').style.display = 'block';
+    }
+
+    function confirmGateAndStartWork() {
+      const today = todayISO();
+      if (selectedGateShift === 'AM' && state.workingDate !== today) {
+        state.workingDate = today;
+      }
+      const day = ensureDayRecord(state, state.workingDate);
+      const nowTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+
+      // Apply reviewed & corrected numbers
+      document.querySelectorAll('#gateReviewTableBody input').forEach(inp => {
+        const pid = inp.dataset.gid;
+        const field = inp.dataset.gfield;
+        const val = safeNum(inp.value, 0);
+        const prod = state.products.find(p => p.id === pid);
+        if (prod) prod[field] = val;
+      });
+
+      if (selectedGateShift === 'AM') {
+        state.products.forEach(p => {
+          day.initStock[p.id] = safeNum(p.desc, 0) + safeNum(p.cong, 0);
+        });
+        day.turns.aperturaAM = `${nowTime} (${state.config.operatorName})`;
+      } else {
+        if (pendingCloudHandoff && pendingCloudHandoff.daySnapshot && pendingCloudHandoff.date === state.workingDate) {
+          day.initStock = pendingCloudHandoff.daySnapshot.initStock || day.initStock;
+          day.soldAM = pendingCloudHandoff.daySnapshot.soldAM || {};
+          day.mermaAM = pendingCloudHandoff.daySnapshot.mermaAM || {};
+          day.eggBreakdown.AM = (pendingCloudHandoff.daySnapshot.eggBreakdown && pendingCloudHandoff.daySnapshot.eggBreakdown.AM) || {};
+          day.turns.aperturaAM = pendingCloudHandoff.daySnapshot.turns.aperturaAM || day.turns.aperturaAM;
+        }
+        day.turns.relevoMD = `${nowTime} (${state.config.operatorName})`;
+      }
+
+      pendingCloudHandoff = null;
+      document.getElementById('incomingHandoffCard').style.display = 'none';
+      document.getElementById('entryGateOverlay').style.display = 'none';
+      saveState(true);
+      renderAll();
+      showToast(`✅ Turno ${selectedGateShift} iniciado con stock confirmado`);
+    }
+
+    // =========================================================
+    // 3. SWIPE NAVIGATION BETWEEN TABS
     // =========================================================
     function switchTab(tabName) {
       if (!TABS.includes(tabName)) return;
@@ -1147,13 +1433,13 @@
     })();
 
     // =========================================================
-    // 3. STOCK OPERATIONS & AUTO EGG DEDUCTION
+    // 4. STOCK OPERATIONS & AUTO EGG DEDUCTION
     // =========================================================
     function adjustStock(prodId, delta, source = 'desc', recipeLabel = null) {
       const prod = state.products.find(p => p.id === prodId);
       if (!prod) return { ok: false };
       const day = ensureDayRecord(state, state.workingDate);
-      const shift = state.config.operatorShift; // 'AM' or 'PM'
+      const shift = state.config.operatorShift;
       const soldMap = shift === 'AM' ? day.soldAM : day.soldPM;
 
       pushUndoSnapshot();
@@ -1173,13 +1459,11 @@
         }
         soldMap[prod.id] = +((soldMap[prod.id] || 0) + qty).toFixed(2);
 
-        // Egg recipe tracking
         if (prod.id === 'huevos' && recipeLabel) {
           if (!day.eggBreakdown[shift]) day.eggBreakdown[shift] = {};
           day.eggBreakdown[shift][recipeLabel] = (day.eggBreakdown[shift][recipeLabel] || 0) + qty;
         }
 
-        // Auto-deduct eggs if product has eggsPerUnit > 0
         let autoEggs = 0;
         if (prod.id !== 'huevos' && prod.eggsPerUnit > 0) {
           const eggProd = state.products.find(p => p.id === 'huevos');
@@ -1194,9 +1478,9 @@
 
         saveState(true);
         renderAll();
+        showToast(`✓ −${qty} ${prod.name}${autoEggs > 0 ? ` (−${autoEggs} huevos)` : ''}`);
         return { ok: true, prod, qty, autoEggs };
       } else {
-        // Adding stock (ingreso)
         if (prod.control === 'single' || source === 'desc') {
           prod.desc = +(prod.desc + delta).toFixed(2);
         } else {
@@ -1204,6 +1488,7 @@
         }
         saveState(true);
         renderAll();
+        showToast(`✓ +${delta} ${prod.name}`);
         return { ok: true, prod, qty: delta, autoEggs: 0 };
       }
     }
@@ -1211,17 +1496,20 @@
     function thawProduct(prodId, qty = 1) {
       const prod = state.products.find(p => p.id === prodId);
       if (!prod || prod.control !== 'dual') return false;
-      if (prod.cong <= 0) return false;
+      if (prod.cong <= 0) {
+        showToast(`⚠️ No queda ${prod.name} en congelado`);
+        return false;
+      }
       pushUndoSnapshot();
       const move = Math.min(qty, prod.cong);
       prod.cong = +(prod.cong - move).toFixed(2);
       prod.desc = +(prod.desc + move).toFixed(2);
       saveState(true);
       renderAll();
+      showToast(`❄️→🔥 Pasado ${move} ${prod.name} a descongelado`);
       return move;
     }
 
-    // FAST DIRECT NUMBER EDIT
     function openDirectStockEdit(prodId, field) {
       const prod = state.products.find(p => p.id === prodId);
       if (!prod) return;
@@ -1244,12 +1532,13 @@
         prod[editTarget.field] = +val.toFixed(2);
         saveState(true);
         renderAll();
+        showToast(`✓ ${prod.name} actualizado a ${val}`);
       }
       closeModal('editStockModal');
     }
 
     // =========================================================
-    // 4. MERMA WITH COMPRESSED CAMERA PHOTO
+    // 5. MERMA WITH CAMERA PHOTO
     // =========================================================
     function openMermaModal(prodId) {
       const prod = state.products.find(p => p.id === prodId);
@@ -1321,10 +1610,11 @@
       saveState(true);
       renderAll();
       closeModal('mermaModal');
+      showToast(`📸 Merma registrada: −${qty} ${prod.name}`);
     }
 
     // =========================================================
-    // 5. TWO-PHONE CLOUD SYNC & TURN HANDOFF (FIREBASE)
+    // 6. CLOUD SYNC & TURN HANDOFF
     // =========================================================
     function getFirebaseBase() {
       let url = (state.config.firebaseUrl || '').trim().replace(/\/+$/, '');
@@ -1354,7 +1644,6 @@
     }
 
     async function sendTurnHandoff(type) {
-      // type: 'AM_TO_PM' or 'PM_CLOSE'
       const day = ensureDayRecord(state, state.workingDate);
       const nowTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
       if (type === 'AM_TO_PM') {
@@ -1384,21 +1673,23 @@
             body: JSON.stringify(payload)
           });
           speakLluvia(`Turno enviado a la nube, ${state.config.operatorName}.`);
-          alert(`✅ Turno enviado a la nube (${nowTime}). El otro celular ya puede recibirlo.`);
+          showToast(`☁️ Cierre/traspaso enviado a la nube (${nowTime})`);
           return;
         } catch (e) {}
       }
 
-      // Offline fallback: copy handoff code
       const code = 'FS_TURNO:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       copyTextFallback(code);
-      alert('📋 No hay nube configurada o sin señal. Se copió el código de traspaso al portapapeles para enviarlo o pegarlo en el otro teléfono.');
+      showToast('📋 Código de traspaso copiado (sin nube activa)');
     }
 
     async function syncFromCloud(manual = false) {
       const base = getFirebaseBase();
       if (!base) {
-        if (manual) alert('Configura primero la URL de Firebase en Ajustes.');
+        if (manual) {
+          switchTab('ajustes');
+          showToast('⚙️ Pega primero tu URL de Firebase en Ajustes');
+        }
         return;
       }
       try {
@@ -1411,14 +1702,24 @@
           card.style.display = 'block';
           document.getElementById('incomingHandoffBadge').textContent = `${data.fromShift} · ${data.timestamp}`;
           document.getElementById('incomingHandoffDesc').textContent =
-            `${data.fromUser} dejó listo el cierre/relevo del ${data.date}. Revisa y ajusta si hubo diferencias.`;
+            `${data.fromUser} cerró su turno (${data.date}). Abre la hoja para revisar y confirmar.`;
+          if (manual) openIncomingInGate();
         } else if (manual) {
-          alert('☁️ Conectado y al día. No hay traspasos pendientes del otro turno.');
+          showToast('☁️ Conectado y al día. Sin traspasos pendientes.');
         }
       } catch (e) {
         updateCloudPill(false);
-        if (manual) alert('No se pudo conectar con Firebase. Revisa tu conexión o la URL.');
+        if (manual) showToast('⚠️ Sin conexión con Firebase');
       }
+    }
+
+    function openIncomingInGate() {
+      initEntryGate();
+      selectTurnToReview(state.config.operatorShift);
+    }
+
+    function dismissIncomingHandoff() {
+      document.getElementById('incomingHandoffCard').style.display = 'none';
     }
 
     function updateCloudPill(ok) {
@@ -1435,89 +1736,11 @@
       }
     }
 
-    function openReceiveHandoffModal() {
-      if (!pendingCloudHandoff) return;
-      const h = pendingCloudHandoff;
-      document.getElementById('handoffModalTitle').textContent =
-        state.config.operatorShift === 'AM' ? '☀️ Apertura AM (desde cierre PM)' : '🌙 Relevo Mediodía (desde AM)';
-      document.getElementById('handoffModalSub').textContent =
-        `Recibido de ${h.fromUser} (${h.timestamp}). Ajusta aquí si encontraste alguna diferencia real antes de iniciar:`;
-
-      const list = document.getElementById('handoffAdjustList');
-      list.innerHTML = h.products.map(hp => {
-        return `
-          <div style="border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:6px; background:#f9fafb;">
-            <div style="font-weight:700; font-size:13px; margin-bottom:4px;">${hp.name}</div>
-            <div style="display:grid; grid-template-columns:${hp.control === 'dual' ? '1fr 1fr' : '1fr'}; gap:6px;">
-              <div>
-                <label>${hp.control === 'dual' ? 'Descongelado' : 'Disponible'}</label>
-                <input type="number" step="0.5" min="0" data-hid="${hp.id}" data-hfield="desc" value="${hp.desc}" />
-              </div>
-              ${hp.control === 'dual' ? `
-              <div>
-                <label>Congelado</label>
-                <input type="number" step="0.5" min="0" data-hid="${hp.id}" data-hfield="cong" value="${hp.cong}" />
-              </div>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-      document.getElementById('handoffModal').classList.add('open');
-    }
-
-    function applyReceivedHandoff() {
-      if (!pendingCloudHandoff) return;
-      const today = todayISO();
-      if (state.config.operatorShift === 'AM' && state.workingDate !== today) {
-        state.workingDate = today;
-      }
-      const day = ensureDayRecord(state, state.workingDate);
-      const nowTime = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
-
-      // Apply adjusted values
-      document.querySelectorAll('#handoffAdjustList input').forEach(inp => {
-        const pid = inp.dataset.hid;
-        const field = inp.dataset.hfield;
-        const val = parseFloat(inp.value) || 0;
-        const prod = state.products.find(p => p.id === pid);
-        if (prod) prod[field] = val;
-      });
-
-      if (state.config.operatorShift === 'AM') {
-        // Set Apertura AM initial stock
-        state.products.forEach(p => {
-          day.initStock[p.id] = (p.desc || 0) + (p.cong || 0);
-        });
-        day.turns.aperturaAM = `${nowTime} (${state.config.operatorName})`;
-      } else {
-        // Merge AM sales and mermas into PM phone so consolidated report has both
-        if (pendingCloudHandoff.daySnapshot && pendingCloudHandoff.date === state.workingDate) {
-          day.initStock = pendingCloudHandoff.daySnapshot.initStock || day.initStock;
-          day.soldAM = pendingCloudHandoff.daySnapshot.soldAM || {};
-          day.mermaAM = pendingCloudHandoff.daySnapshot.mermaAM || {};
-          day.eggBreakdown.AM = (pendingCloudHandoff.daySnapshot.eggBreakdown && pendingCloudHandoff.daySnapshot.eggBreakdown.AM) || {};
-          day.turns.aperturaAM = pendingCloudHandoff.daySnapshot.turns.aperturaAM || day.turns.aperturaAM;
-          day.turns.relevoMD = pendingCloudHandoff.daySnapshot.turns.relevoMD || `${nowTime}`;
-        }
-      }
-
-      pendingCloudHandoff = null;
-      document.getElementById('incomingHandoffCard').style.display = 'none';
-      closeModal('handoffModal');
-      saveState(true);
-      renderAll();
-      speakLluvia(`Turno recibido y ajustado, ${state.config.operatorName}.`);
-    }
-
-    function dismissIncomingHandoff() {
-      document.getElementById('incomingHandoffCard').style.display = 'none';
-    }
-
     // =========================================================
-    // 6. VOICE ASSISTANT "LLUVIA" (PHONETIC + CONCISE ERRORS)
+    // 7. VOICE ASSISTANT "LLUVIA"
     // =========================================================
     function speakLluvia(text) {
-      showVoiceBanner(`💧 ${state.config.assistantName}: ${text}`);
+      showToast(`💧 ${state.config.assistantName}: ${text}`);
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const utt = new SpeechSynthesisUtterance(text);
@@ -1527,18 +1750,6 @@
       }
     }
 
-    function showVoiceBanner(msg) {
-      const b = document.getElementById('voiceBanner');
-      document.getElementById('voiceBannerText').textContent = msg;
-      b.style.display = 'flex';
-      clearTimeout(window._vbTimer);
-      window._vbTimer = setTimeout(() => { b.style.display = 'none'; }, 5500);
-    }
-
-    function hideVoiceBanner() {
-      document.getElementById('voiceBanner').style.display = 'none';
-    }
-
     function normalizeStr(s) {
       return s.toLowerCase()
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -1546,7 +1757,6 @@
         .replace(/\s+/g, ' ').trim();
     }
 
-    // Levenshtein distance for noisy kitchen voice recognition
     function levenshtein(a, b) {
       const m = a.length, n = b.length;
       const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
@@ -1576,7 +1786,6 @@
         huevos: ['huevo', 'huevos', 'buevo', 'webos']
       };
 
-      // 1. Check dynamic product names & aliases
       let bestProd = null;
       let bestScore = 0;
 
@@ -1585,22 +1794,15 @@
         for (const cand of candidates) {
           if (spokenNorm.includes(cand)) {
             const score = cand.length + 10;
-            if (score > bestScore) {
-              bestScore = score;
-              bestProd = prod;
-            }
+            if (score > bestScore) { bestScore = score; bestProd = prod; }
           } else {
-            // Fuzzy word-level comparison
             const words = spokenNorm.split(' ');
             for (const w of words) {
               if (w.length >= 4 && cand.length >= 4) {
                 const dist = levenshtein(w, cand.split(' ')[0]);
                 if (dist <= 2) {
                   const score = 8 - dist;
-                  if (score > bestScore) {
-                    bestScore = score;
-                    bestProd = prod;
-                  }
+                  if (score > bestScore) { bestScore = score; bestProd = prod; }
                 }
               }
             }
@@ -1608,11 +1810,9 @@
         }
       }
 
-      // Ambiguous "salmon" without frio/caliente/porcion
       if (!bestProd && (spokenNorm.includes('salmon') || spokenNorm.includes('salon'))) {
         return { ambiguousSalmon: true };
       }
-
       return { prod: bestProd };
     }
 
@@ -1634,50 +1834,34 @@
       const user = state.config.operatorName;
       const assistant = state.config.assistantName;
       let clean = normalizeStr(rawText);
-
-      // Strip assistant wake word if present
       const wake = normalizeStr(assistant);
       if (clean.startsWith(wake + ' ')) clean = clean.slice(wake.length + 1).trim();
 
-      // 1. GREETING
       if (/^(hola|buenos dias|buenas tardes|estas ahi|lluvia)$/.test(clean)) {
         speakLluvia(`¡Hola, ${user}! Soy ${assistant}. ¿Qué anotamos?`);
         return;
       }
-
-      // 2. UNDO
       if (/(deshacer|me equivoque|cancela lo ultimo|borra lo ultimo)/.test(clean)) {
         undoLastAction();
         return;
       }
-
-      // 3. CLEAN NOTE DICTATION
       if (/(nota|anota que|registra que|escribe que)/.test(clean)) {
         let noteBody = rawText
           .replace(/^(hola\s+)?(lluvia\s+)?(agrega\s+esta\s+nota|nueva\s+nota|anota\s+que|nota)[:\s,-]*/i, '')
           .trim();
-        if (!noteBody) {
-          speakLluvia(`Dime la nota, ${user}.`);
-          return;
-        }
+        if (!noteBody) { speakLluvia(`Dime la nota, ${user}.`); return; }
         noteBody = noteBody.charAt(0).toUpperCase() + noteBody.slice(1);
         saveNoteText(noteBody);
         speakLluvia(`Nota guardada, ${user}.`);
         return;
       }
-
-      // 4. STATUS QUERY ("¿Cómo vamos?", "¿Qué falta?", "¿Cuántos quedan?")
       if (/(como vamos|que falta|que esta bajo|resumen|cuantos quedan|como estamos)/.test(clean)) {
         const low = state.products.filter(p => (p.desc + p.cong) <= p.minAlert).map(p => p.name);
-        if (low.length) {
-          speakLluvia(`Tenemos bajo: ${low.slice(0, 3).join(', ')}.`);
-        } else {
-          speakLluvia(`Todo el stock está sobre el mínimo, ${user}.`);
-        }
+        if (low.length) speakLluvia(`Tenemos bajo: ${low.slice(0, 3).join(', ')}.`);
+        else speakLluvia(`Todo el stock está sobre el mínimo, ${user}.`);
         return;
       }
 
-      // 5. EGG RECIPES DIRECT BY VOICE
       for (const rec of EGG_RECIPES) {
         const rNorm = normalizeStr(rec.key);
         if (clean.includes(rNorm) || (rec.key === 'Crepe' && clean.includes('crep'))) {
@@ -1689,7 +1873,6 @@
         }
       }
 
-      // 6. PRODUCT ACTIONS (MERMA, THAW, ADD, SELL)
       const match = findBestProductByVoice(clean);
       if (match.ambiguousSalmon) {
         speakLluvia(`¿Salmón en frío, caliente o porción, ${user}?`);
@@ -1703,7 +1886,6 @@
       const prod = match.prod;
       const qty = extractQuantity(clean);
 
-      // Merma / broken
       if (/(merma|se rompio|rompieron|se cayo|malo|perdida|botar)/.test(clean)) {
         mermaTargetId = prod.id;
         mermaCompressedBase64 = '';
@@ -1711,26 +1893,18 @@
         speakLluvia(`Merma anotada: ${qty} ${prod.name}.`);
         return;
       }
-
-      // Thaw (descongelar)
       if (/(descongela|descongelar|baja del congelador|saca del congelador)/.test(clean)) {
         const moved = thawProduct(prod.id, qty);
-        if (moved) {
-          speakLluvia(`Listo, ${moved} ${prod.name} descongelados.`);
-        } else {
-          speakLluvia(`No queda ${prod.name} congelado, ${user}.`);
-        }
+        if (moved) speakLluvia(`Listo, ${moved} ${prod.name} descongelados.`);
+        else speakLluvia(`No queda ${prod.name} congelado, ${user}.`);
         return;
       }
-
-      // Add stock (llegaron, suma, agrega)
-      if (/(llegaron|lLego|suma|agrega|ingresa|repone|entraron)/.test(clean)) {
+      if (/(llegaron|llego|suma|agrega|ingresa|repone|entraron)/.test(clean)) {
         adjustStock(prod.id, qty, 'desc');
         speakLluvia(`Sumados ${qty} ${prod.name}.`);
         return;
       }
 
-      // Default: Deduct / Sell (salieron, vendi, descuenta, baja, o solo "dos vacunos")
       const res = adjustStock(prod.id, -qty, 'desc');
       if (res.ok) {
         let msg = `Listo, ${qty} ${prod.name}`;
@@ -1747,7 +1921,7 @@
       const fab = document.getElementById('voiceFab');
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        fab.onclick = () => alert('Tu navegador no soporta reconocimiento de voz.');
+        fab.onclick = () => showToast('⚠️ Tu navegador no soporta voz');
         return;
       }
       const recognition = new SpeechRec();
@@ -1758,53 +1932,45 @@
       fab.onclick = () => {
         try {
           fab.classList.add('listening');
-          showVoiceBanner(`💧 ${state.config.assistantName} escuchando...`);
+          showToast(`💧 ${state.config.assistantName} escuchando...`);
           recognition.start();
         } catch (e) {}
       };
-
       recognition.onresult = (event) => {
         fab.classList.remove('listening');
-        const transcript = event.results[0][0].transcript;
-        processVoiceCommand(transcript);
+        processVoiceCommand(event.results[0][0].transcript);
       };
-
       recognition.onerror = () => {
         fab.classList.remove('listening');
         speakLluvia(`No te escuché, ${state.config.operatorName}. Toca de nuevo.`);
       };
-
-      recognition.onend = () => {
-        fab.classList.remove('listening');
-      };
+      recognition.onend = () => { fab.classList.remove('listening'); };
     })();
 
     // =========================================================
-    // 7. RENDERING UI (STOCK, SUMMARY, STATS, SETTINGS)
+    // 8. RENDERING UI
     // =========================================================
     function formatKg(units, grams) {
       if (!grams || grams <= 0) return '';
-      const kg = (units * grams) / 1000;
+      const kg = (safeNum(units, 0) * grams) / 1000;
       return `${kg.toFixed(2).replace('.', ',')} kg`;
     }
 
     function renderAll() {
+      document.body.classList.toggle('dark', state.config.themeMode === 'dark');
       document.getElementById('headerSub').textContent = `${state.config.businessName} · ${state.workingDate}`;
       if (state.config.logoDataUrl) {
         document.getElementById('headerLogoBox').innerHTML = `<img src="${state.config.logoDataUrl}" alt="Logo" />`;
-      } else {
-        document.getElementById('headerLogoBox').textContent = '📦';
       }
 
       document.getElementById('activeShiftBadge').textContent = state.config.operatorShift === 'AM' ? '☀️ AM' : '🌙 PM';
       document.getElementById('activeUserLabel').textContent = state.config.operatorName;
       updateCloudPill(!!state.config.firebaseUrl);
 
-      // Render Handoff Buttons based on shift
       const hBar = document.getElementById('handoffActionsBar');
       if (state.config.operatorShift === 'AM') {
         hBar.innerHTML = `
-          <button class="btn-action btn-blue" onclick="syncFromCloud(true)">📥 Recibir Apertura AM</button>
+          <button class="btn-action btn-blue" onclick="reopenEntryGate()">📋 Hoja Apertura AM</button>
           <button class="btn-action btn-primary" onclick="sendTurnHandoff('AM_TO_PM')">📤 Entregar Turno a PM</button>
         `;
       } else {
@@ -1822,7 +1988,9 @@
     function renderStockList() {
       const container = document.getElementById('productListContainer');
       container.innerHTML = state.products.map(p => {
-        const total = +(p.desc + p.cong).toFixed(2);
+        const desc = safeNum(p.desc, 0);
+        const cong = safeNum(p.cong, 0);
+        const total = +(desc + cong).toFixed(2);
         const isLow = total <= p.minAlert;
         const isDual = p.control === 'dual';
 
@@ -1833,20 +2001,20 @@
                 <div class="card-title">${p.name} ${p.eggsPerUnit > 0 ? `<span class="badge" style="font-size:10px;">🥚 ${p.eggsPerUnit}/u</span>` : ''}</div>
                 <div class="prod-meta">Total: <b>${total}</b> ${p.grams > 0 ? `(${formatKg(total, p.grams)})` : ''} · Mín: ${p.minAlert}</div>
               </div>
-              ${isLow ? '<span class="badge" style="background:var(--danger-soft);color:var(--danger);">⚠️ Bajo</span>' : ''}
+              ${isLow ? '<span class="badge badge-danger">⚠️ Bajo</span>' : ''}
             </div>
 
             <div class="stock-boxes ${isDual ? '' : 'single'}">
               <div class="stock-box" onclick="openDirectStockEdit('${p.id}', 'desc')" title="Tocar para editar exacto">
                 <div class="stock-box-label">${isDual ? 'Descongelado' : 'Disponible'} ✏️</div>
-                <div class="stock-box-num ${p.desc <= p.minAlert ? 'danger' : ''}">${p.desc}</div>
-                <div class="stock-box-kg">${p.grams > 0 ? formatKg(p.desc, p.grams) : 'unidades'}</div>
+                <div class="stock-box-num ${desc <= p.minAlert ? 'danger' : ''}">${desc}</div>
+                <div class="stock-box-kg">${p.grams > 0 ? formatKg(desc, p.grams) : 'unidades'}</div>
               </div>
               ${isDual ? `
               <div class="stock-box" onclick="openDirectStockEdit('${p.id}', 'cong')" title="Tocar para editar exacto">
                 <div class="stock-box-label">Congelado ✏️</div>
-                <div class="stock-box-num">${p.cong}</div>
-                <div class="stock-box-kg">${p.grams > 0 ? formatKg(p.cong, p.grams) : 'unidades'}</div>
+                <div class="stock-box-num">${cong}</div>
+                <div class="stock-box-kg">${p.grams > 0 ? formatKg(cong, p.grams) : 'unidades'}</div>
               </div>` : ''}
             </div>
 
@@ -1893,15 +2061,15 @@
       const myShift = state.config.operatorShift;
 
       document.getElementById('turnStatusBox').innerHTML = `
-        <div style="background:#f8f9fc; padding:6px; border-radius:8px; border:1px solid var(--border);">
+        <div style="background:var(--bg); padding:6px; border-radius:8px; border:1px solid var(--border);">
           <div style="color:var(--muted);">Apertura AM</div>
           <b>${day.turns.aperturaAM}</b>
         </div>
-        <div style="background:#f8f9fc; padding:6px; border-radius:8px; border:1px solid var(--border);">
+        <div style="background:var(--bg); padding:6px; border-radius:8px; border:1px solid var(--border);">
           <div style="color:var(--muted);">Relevo Mediodía</div>
           <b>${day.turns.relevoMD}</b>
         </div>
-        <div style="background:#f8f9fc; padding:6px; border-radius:8px; border:1px solid var(--border);">
+        <div style="background:var(--bg); padding:6px; border-radius:8px; border:1px solid var(--border);">
           <div style="color:var(--muted);">Cierre PM</div>
           <b>${day.turns.cierrePM}</b>
         </div>
@@ -1923,14 +2091,13 @@
             <td>${ini}</td>
             <td>${am}</td>
             <td>${pm}</td>
-            <td style="color:${merma > 0 ? '#b45309' : 'inherit'}; font-weight:${merma > 0 ? '700' : '400'};">${merma}</td>
+            <td style="color:${merma > 0 ? 'var(--warn)' : 'inherit'}; font-weight:${merma > 0 ? '700' : '400'};">${merma}</td>
             <td><b>${p.desc}</b></td>
             <td>${p.control === 'dual' ? p.cong : '-'}</td>
           </tr>
         `;
       }).join('');
 
-      // Egg breakdown
       const amEggs = Object.entries(day.eggBreakdown.AM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
       const pmEggs = Object.entries(day.eggBreakdown.PM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
       document.getElementById('eggBreakdownBox').innerHTML = `
@@ -1939,10 +2106,7 @@
         PM → ${pmEggs || 'Sin registros'}
       `;
 
-      // Mermas list
-      const mLogs = reportScope === 'MY'
-        ? day.mermaLogs.filter(m => m.shift === myShift)
-        : day.mermaLogs;
+      const mLogs = reportScope === 'MY' ? day.mermaLogs.filter(m => m.shift === myShift) : day.mermaLogs;
       document.getElementById('mermaCountBadge').textContent = mLogs.length;
       const mCont = document.getElementById('mermaListContainer');
       if (!mLogs.length) {
@@ -1950,20 +2114,17 @@
       } else {
         mCont.innerHTML = mLogs.map(m => `
           <div style="display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
-            ${m.photo ? `<img src="${m.photo}" class="merma-thumb" onclick="window.open('${m.photo}')" />` : '<div style="width:54px;height:54px;border-radius:8px;background:#f3f4f6;display:flex;align-items:center;justify-content:center;">📷</div>'}
+            ${m.photo ? `<img src="${m.photo}" class="merma-thumb" onclick="window.open('${m.photo}')" />` : '<div style="width:54px;height:54px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;">📷</div>'}
             <div style="flex:1;">
               <div><b>${m.prodName}</b> (−${m.qty}) · <span class="badge">${m.shift} · ${m.user}</span></div>
-              <div style="color:var(--text); margin-top:2px;">${m.reason}</div>
+              <div style="margin-top:2px;">${m.reason}</div>
               <div style="font-size:11px; color:var(--muted);">${m.time}</div>
             </div>
           </div>
         `).join('');
       }
 
-      // Notes
-      const notes = reportScope === 'MY'
-        ? day.notes.filter(n => n.shift === myShift)
-        : day.notes;
+      const notes = reportScope === 'MY' ? day.notes.filter(n => n.shift === myShift) : day.notes;
       const nCont = document.getElementById('notesListContainer');
       nCont.innerHTML = notes.length
         ? notes.map(n => `<div style="padding:5px 0; border-bottom:1px dashed var(--border);">• <b>[${n.time} ${n.shift} - ${n.user}]</b> ${n.text}</div>`).join('')
@@ -1977,6 +2138,7 @@
       saveNoteText(txt);
       inp.value = '';
       renderSummary();
+      showToast('✓ Nota guardada');
     }
 
     function saveNoteText(text) {
@@ -2018,8 +2180,8 @@
           <div style="font-size:22px; font-weight:800; color:var(--primary);">${totalSold.toFixed(1).replace('.0','')}</div>
         </div>
         <div style="background:var(--warn-soft); padding:10px; border-radius:12px;">
-          <div style="font-size:11px; color:#b45309; font-weight:700;">TOTAL MERMAS</div>
-          <div style="font-size:22px; font-weight:800; color:#b45309;">${totalMerma.toFixed(1).replace('.0','')}</div>
+          <div style="font-size:11px; color:var(--warn); font-weight:700;">TOTAL MERMAS</div>
+          <div style="font-size:22px; font-weight:800; color:var(--warn);">${totalMerma.toFixed(1).replace('.0','')}</div>
         </div>
       `;
 
@@ -2034,19 +2196,19 @@
     }
 
     // =========================================================
-    // 8. SETTINGS & RELIABLE MOBILE BACKUP
+    // 9. SETTINGS & BACKUP
     // =========================================================
     function renderSettings() {
       document.getElementById('cfgBusinessName').value = state.config.businessName;
       document.getElementById('cfgAssistantName').value = state.config.assistantName;
       document.getElementById('cfgOperatorName').value = state.config.operatorName;
-      document.getElementById('cfgOperatorShift').value = state.config.operatorShift;
+      document.getElementById('cfgThemeMode').value = state.config.themeMode || 'light';
       document.getElementById('cfgFirebaseUrl').value = state.config.firebaseUrl || '';
       document.getElementById('cfgKitchenRoom').value = state.config.kitchenRoom || 'cocina-1';
 
       const cont = document.getElementById('settingsProductsContainer');
       cont.innerHTML = state.products.map((p, idx) => `
-        <div style="border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; background:#fafbfc;">
+        <div style="border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:10px; background:var(--bg);">
           <div style="display:flex; gap:8px; margin-bottom:8px;">
             <input type="text" value="${p.name}" onchange="updateProductField(${idx}, 'name', this.value)" />
             <button class="btn-action" style="background:var(--danger-soft); color:var(--danger); width:auto; padding:0 12px;" onclick="deleteProduct(${idx})">🗑️</button>
@@ -2088,11 +2250,12 @@
       state.config.businessName = document.getElementById('cfgBusinessName').value.trim() || 'Mi Negocio';
       state.config.assistantName = document.getElementById('cfgAssistantName').value.trim() || 'Lluvia';
       state.config.operatorName = document.getElementById('cfgOperatorName').value.trim() || 'Rocío';
-      state.config.operatorShift = document.getElementById('cfgOperatorShift').value;
+      state.config.themeMode = document.getElementById('cfgThemeMode').value;
       state.config.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim();
       state.config.kitchenRoom = document.getElementById('cfgKitchenRoom').value.trim() || 'cocina-1';
       saveState(false);
       renderAll();
+      showToast('✓ Configuración guardada');
     }
 
     function testAndSyncCloud() {
@@ -2108,6 +2271,7 @@
         state.config.logoDataUrl = ev.target.result;
         saveState(false);
         renderAll();
+        showToast('✓ Logo actualizado');
       };
       reader.readAsDataURL(file);
     }
@@ -2119,9 +2283,8 @@
     }
 
     function addNewProduct() {
-      const id = 'prod_' + Date.now();
       state.products.push({
-        id,
+        id: 'prod_' + Date.now(),
         name: 'Nuevo Producto',
         mode: 'unit',
         grams: 0,
@@ -2134,6 +2297,7 @@
       saveState(true);
       renderSettings();
       renderStockList();
+      showToast('✓ Producto agregado');
     }
 
     function deleteProduct(idx) {
@@ -2144,7 +2308,6 @@
       renderStockList();
     }
 
-    // RELIABLE MOBILE BACKUP (CLIPBOARD + JSON FILE)
     function copyTextFallback(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).catch(() => {});
@@ -2164,8 +2327,8 @@
       copyTextFallback(jsonStr);
       document.getElementById('backupStatusMsg').textContent =
         '✅ ¡Respaldo copiado al portapapeles! Puedes pegarlo en WhatsApp o Notas.';
+      showToast('📋 Respaldo copiado al portapapeles');
 
-      // Also attempt standard download
       try {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2192,18 +2355,19 @@
           const decoded = JSON.parse(decodeURIComponent(escape(atob(raw.replace('FS_TURNO:', '')))));
           pendingCloudHandoff = decoded;
           closeModal('importModal');
-          openReceiveHandoffModal();
+          openIncomingInGate();
           return;
         }
         const parsed = JSON.parse(raw);
         if (!parsed.products || !parsed.days) throw new Error('Formato inválido');
+        parsed.products = sanitizeProducts(parsed.products);
         state = parsed;
         saveState(false);
         closeModal('importModal');
         renderAll();
-        alert('✅ Respaldo restaurado correctamente.');
+        showToast('✅ Respaldo restaurado correctamente');
       } catch (e) {
-        alert('❌ El texto o archivo no corresponde a un respaldo válido de FácilStock.');
+        showToast('❌ Texto o archivo inválido');
       }
     }
 
@@ -2219,7 +2383,7 @@
     }
 
     // =========================================================
-    // 9. WHATSAPP & EXECUTIVE PDF REPORT
+    // 10. WHATSAPP & INFALLIBLE NATIVE PDF REPORT
     // =========================================================
     function shareWhatsAppSummary() {
       const day = ensureDayRecord(state, state.workingDate);
@@ -2244,7 +2408,7 @@
       window.open(url, '_blank');
     }
 
-    function generateExecutivePDF() {
+    function openPrintPDFModal() {
       const day = ensureDayRecord(state, state.workingDate);
       const myShift = state.config.operatorShift;
       const isMyOnly = reportScope === 'MY';
@@ -2273,26 +2437,26 @@
 
         return `
           <tr style="background:${isLow ? '#fef2f2' : '#ffffff'}; border-bottom:1px solid #e5e7eb;">
-            <td style="padding:7px 8px; font-weight:700;">${p.name} ${isLow ? '<span style="color:#dc2626;font-size:10px;">(BAJO)</span>' : ''}</td>
-            <td style="padding:7px 6px; text-align:center;">${ini}</td>
-            <td style="padding:7px 6px; text-align:center;">${am}</td>
-            <td style="padding:7px 6px; text-align:center;">${pm}</td>
-            <td style="padding:7px 6px; text-align:center; font-weight:700;">${sold}</td>
-            <td style="padding:7px 6px; text-align:center; color:${merma > 0 ? '#b45309' : '#6b7280'};">${merma}</td>
-            <td style="padding:7px 6px; text-align:center;"><b>${p.desc}</b>${p.grams > 0 ? `<br><span style="font-size:9px;color:#6b7280;">${formatKg(p.desc, p.grams)}</span>` : ''}</td>
-            <td style="padding:7px 6px; text-align:center;">${p.control === 'dual' ? `<b>${p.cong}</b>${p.grams > 0 ? `<br><span style="font-size:9px;color:#6b7280;">${formatKg(p.cong, p.grams)}</span>` : ''}` : '-'}</td>
+            <td style="padding:6px 8px; font-weight:700;">${p.name} ${isLow ? '<span style="color:#dc2626;font-size:9px;">(BAJO)</span>' : ''}</td>
+            <td style="padding:6px; text-align:center;">${ini}</td>
+            <td style="padding:6px; text-align:center;">${am}</td>
+            <td style="padding:6px; text-align:center;">${pm}</td>
+            <td style="padding:6px; text-align:center; font-weight:700;">${sold}</td>
+            <td style="padding:6px; text-align:center; color:${merma > 0 ? '#b45309' : '#6b7280'};">${merma}</td>
+            <td style="padding:6px; text-align:center;"><b>${p.desc}</b>${p.grams > 0 ? `<br><span style="font-size:9px;color:#6b7280;">${formatKg(p.desc, p.grams)}</span>` : ''}</td>
+            <td style="padding:6px; text-align:center;">${p.control === 'dual' ? `<b>${p.cong}</b>${p.grams > 0 ? `<br><span style="font-size:9px;color:#6b7280;">${formatKg(p.cong, p.grams)}</span>` : ''}` : '-'}</td>
           </tr>
         `;
       }).join('');
 
       const mLogs = isMyOnly ? day.mermaLogs.filter(m => m.shift === myShift) : day.mermaLogs;
       const mermasHtml = mLogs.length ? `
-        <div style="margin-top:16px;">
-          <div style="font-size:12px; font-weight:800; color:#111827; margin-bottom:6px; border-bottom:1px solid #e5e7eb; padding-bottom:4px;">EVIDENCIA DE MERMAS DEL TURNO</div>
+        <div style="margin-top:14px;">
+          <div style="font-size:11px; font-weight:800; color:#111827; margin-bottom:6px; border-bottom:1px solid #e5e7eb; padding-bottom:4px;">EVIDENCIA DE MERMAS DEL TURNO</div>
           <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
             ${mLogs.map(m => `
               <div style="border:1px solid #e5e7eb; border-radius:8px; padding:8px; display:flex; gap:8px; align-items:center;">
-                ${m.photo ? `<img src="${m.photo}" style="width:52px;height:52px;object-fit:cover;border-radius:6px;" />` : ''}
+                ${m.photo ? `<img src="${m.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;" />` : ''}
                 <div style="font-size:10px;">
                   <b>${m.prodName} (−${m.qty})</b> · ${m.shift} (${m.user})<br/>
                   ${m.reason}<br/>
@@ -2312,46 +2476,42 @@
       const amEggs = Object.entries(day.eggBreakdown.AM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ') || 'Sin registros';
       const pmEggs = Object.entries(day.eggBreakdown.PM || {}).map(([k, v]) => `${k}: ${v}`).join(' | ') || 'Sin registros';
 
-      const pdfDiv = document.getElementById('pdfExportArea');
-      pdfDiv.style.display = 'block';
-      pdfDiv.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #d81b4b; padding-bottom:12px; margin-bottom:14px;">
-          <div style="display:flex; align-items:center; gap:12px;">
-            ${state.config.logoDataUrl ? `<img src="${state.config.logoDataUrl}" style="width:48px;height:48px;object-fit:contain;border-radius:8px;" />` : ''}
+      document.getElementById('pdfPreviewContent').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #1d4ed8; padding-bottom:10px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${state.config.logoDataUrl ? `<img src="${state.config.logoDataUrl}" style="width:44px;height:44px;object-fit:contain;border-radius:8px;" />` : ''}
             <div>
-              <div style="font-size:20px; font-weight:800; color:#111827;">${state.config.businessName}</div>
-              <div style="font-size:12px; color:#4b5563;">Informe Ejecutivo de Inventario y Turnos de Cocina</div>
+              <div style="font-size:18px; font-weight:800; color:#111827;">${state.config.businessName}</div>
+              <div style="font-size:11px; color:#4b5563;">Informe Ejecutivo de Inventario y Turnos de Cocina</div>
             </div>
           </div>
-          <div style="text-align:right; font-size:11px; color:#374151;">
+          <div style="text-align:right; font-size:10px; color:#374151;">
             <div><b>Fecha:</b> ${state.workingDate}</div>
             <div><b>Alcance:</b> ${isMyOnly ? `Turno ${myShift} (${state.config.operatorName})` : 'Consolidado Día (AM + PM)'}</div>
             <div><b>Emitido:</b> ${new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}</div>
           </div>
         </div>
 
-        <!-- KPI CARDS -->
-        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:14px;">
-          <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:8px; padding:8px 10px;">
-            <div style="font-size:9px; font-weight:700; color:#be185d;">PORCIONES VENDIDAS</div>
-            <div style="font-size:18px; font-weight:800; color:#831843;">${totalSold}</div>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:12px;">
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px;">
+            <div style="font-size:9px; font-weight:700; color:#1d4ed8;">PORCIONES VENDIDAS</div>
+            <div style="font-size:17px; font-weight:800; color:#1e3a8a;">${totalSold}</div>
           </div>
-          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px;">
+          <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px;">
             <div style="font-size:9px; font-weight:700; color:#b45309;">HUEVOS UTILIZADOS</div>
-            <div style="font-size:18px; font-weight:800; color:#78350f;">${totalEggs}</div>
+            <div style="font-size:17px; font-weight:800; color:#78350f;">${totalEggs}</div>
           </div>
-          <div style="background:#f3f4f6; border:1px solid #d1d5db; border-radius:8px; padding:8px 10px;">
+          <div style="background:#f3f4f6; border:1px solid #d1d5db; border-radius:8px; padding:8px;">
             <div style="font-size:9px; font-weight:700; color:#374151;">TOTAL MERMAS</div>
-            <div style="font-size:18px; font-weight:800; color:#111827;">${totalMermas}</div>
+            <div style="font-size:17px; font-weight:800; color:#111827;">${totalMermas}</div>
           </div>
-          <div style="background:${lowCount > 0 ? '#fef2f2' : '#ecfdf5'}; border:1px solid ${lowCount > 0 ? '#fecaca' : '#a7f3d0'}; border-radius:8px; padding:8px 10px;">
+          <div style="background:${lowCount > 0 ? '#fef2f2' : '#ecfdf5'}; border:1px solid ${lowCount > 0 ? '#fecaca' : '#a7f3d0'}; border-radius:8px; padding:8px;">
             <div style="font-size:9px; font-weight:700; color:${lowCount > 0 ? '#dc2626' : '#059669'};">ALERTAS STOCK BAJO</div>
-            <div style="font-size:18px; font-weight:800; color:${lowCount > 0 ? '#991b1b' : '#065f46'};">${lowCount}</div>
+            <div style="font-size:17px; font-weight:800; color:${lowCount > 0 ? '#991b1b' : '#065f46'};">${lowCount}</div>
           </div>
         </div>
 
-        <!-- CONTROL DE TURNOS -->
-        <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:10px; border:1px solid #e5e7eb;">
+        <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:10px; border:1px solid #e5e7eb;">
           <tr style="background:#f9fafb;">
             <th style="padding:6px 8px; text-align:left; border-right:1px solid #e5e7eb;">Apertura AM</th>
             <th style="padding:6px 8px; text-align:left; border-right:1px solid #e5e7eb;">Relevo Mediodía</th>
@@ -2364,56 +2524,44 @@
           </tr>
         </table>
 
-        <!-- TABLA INVENTARIO -->
-        <table style="width:100%; border-collapse:collapse; font-size:11px; border:1px solid #e5e7eb;">
-          <thead>
-            <tr style="background:#1f2937; color:#ffffff;">
-              <th style="padding:8px; text-align:left;">Producto</th>
-              <th style="padding:8px 6px; text-align:center;">Inicio</th>
-              <th style="padding:8px 6px; text-align:center;">AM</th>
-              <th style="padding:8px 6px; text-align:center;">PM</th>
-              <th style="padding:8px 6px; text-align:center;">Vendido</th>
-              <th style="padding:8px 6px; text-align:center;">Merma</th>
-              <th style="padding:8px 6px; text-align:center;">Desc. / Disp.</th>
-              <th style="padding:8px 6px; text-align:center;">Congelado</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+        <div class="table-wrap">
+          <table style="width:100%; border-collapse:collapse; font-size:10px; border:1px solid #e5e7eb;">
+            <thead>
+              <tr style="background:#1e293b; color:#ffffff;">
+                <th style="padding:7px; text-align:left;">Producto</th>
+                <th style="padding:7px 5px; text-align:center;">Inicio</th>
+                <th style="padding:7px 5px; text-align:center;">AM</th>
+                <th style="padding:7px 5px; text-align:center;">PM</th>
+                <th style="padding:7px 5px; text-align:center;">Vendido</th>
+                <th style="padding:7px 5px; text-align:center;">Merma</th>
+                <th style="padding:7px 5px; text-align:center;">Desc. / Disp.</th>
+                <th style="padding:7px 5px; text-align:center;">Congelado</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
 
-        <!-- DESGLOSE HUEVOS -->
-        <div style="margin-top:12px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px; font-size:10px;">
+        <div style="margin-top:10px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px; font-size:10px;">
           <b>Desglose Consumo de Huevos:</b> AM (${amEggs}) · PM (${pmEggs})
         </div>
 
         ${mermasHtml}
 
-        <!-- NOTAS -->
-        <div style="margin-top:14px;">
+        <div style="margin-top:12px;">
           <div style="font-size:11px; font-weight:800; color:#111827; margin-bottom:4px;">OBSERVACIONES Y NOTAS DEL TURNO</div>
           ${notesHtml}
         </div>
 
-        <!-- FIRMA -->
-        <div style="margin-top:28px; display:flex; justify-content:space-between; align-items:flex-end; font-size:10px; color:#6b7280;">
+        <div style="margin-top:24px; display:flex; justify-content:space-between; align-items:flex-end; font-size:10px; color:#6b7280;">
           <div>Generado por FácilStock · Asistente ${state.config.assistantName}</div>
-          <div style="text-align:center; width:210px; border-top:1px solid #374151; padding-top:4px; color:#111827;">
+          <div style="text-align:center; width:200px; border-top:1px solid #374151; padding-top:4px; color:#111827;">
             Firma Responsable (${state.config.operatorName})
           </div>
         </div>
       `;
 
-      const opt = {
-        margin: 8,
-        filename: `FacilStock_${state.workingDate}_${isMyOnly ? myShift : 'Completo'}.pdf`,
-        image: { type: 'jpeg', quality: 0.92 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opt).from(pdfDiv).save().then(() => {
-        pdfDiv.style.display = 'none';
-      });
+      document.getElementById('pdfPrintModal').classList.add('open');
     }
 
     function closeModal(id) {
@@ -2421,31 +2569,11 @@
     }
 
     // =========================================================
-    // 10. BOOTSTRAP
+    // 11. BOOTSTRAP
     // =========================================================
-    ensureDayRecord(state, state.workingDate);
+    saveState(false);
     renderAll();
-    if (state.config.firebaseUrl) syncFromCloud(false);
-  </script>// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyC33spqREhxnXD0rjknBK62AJybUOTx1LE",
-  authDomain: "facilstock-v4.firebaseapp.com",
-  projectId: "facilstock-v4",
-  storageBucket: "facilstock-v4.firebasestorage.app",
-  messagingSenderId: "749087963833",
-  appId: "1:749087963833:web:2d18521b0f03f27cb93968",
-  measurementId: "G-38XS07HYYZ"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+    initEntryGate();
+  </script>
 </body>
 </html>
