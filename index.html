@@ -1679,7 +1679,7 @@
       config: {
         businessName: "Mi Cocina",
         assistantName: "Lluvia",
-        theme: "navy", // "navy" | "lluvia"
+        theme: "navy",
         logoDataUrl: "",
         firebaseUrl: "",
         kitchenRoom: "cocina-1",
@@ -1691,16 +1691,16 @@
       },
       session: {
         loggedIn: false,
-        role: "STAFF", // "STAFF" | "BOSS"
+        role: "STAFF",
         staffId: "staff_1",
         operatorName: "Rocío",
-        shift: "AM", // "AM" | "PM" | "FULL"
+        shift: "AM",
         workingDate: getTodayISO(),
         reportScope: "ALL",
         filterLowOnly: false
       },
       days: {},
-      lluviaLogs: {} // { [date]: [ { time, user, shift, input, reply } ] } - Private to kitchen staff
+      lluviaLogs: {}
     };
 
     let pendingAuth = { role: "STAFF", staffId: null, shift: "AM" };
@@ -1712,6 +1712,7 @@
     let lastVoiceUndoSnapshot = null;
     let recognition = null;
     let isListening = false;
+    let isSpeaking = false;
     let cloudPollTimer = null;
     let tempAlertTimer = null;
 
@@ -1827,7 +1828,7 @@
           eggBreakdown: { revueltos: 0, paila: 0, omelette: 0, adicional: 0 },
           mermas: [],
           notes: [],
-          freezerTemps: [], // { timestamp, time, temp, note, user, shift }
+          freezerTemps: [],
           handoffs: { AM: null, PM: null, FULL: null }
         };
       } else {
@@ -1853,7 +1854,25 @@
       return ensureDayRecord(appState.session.workingDate);
     }
 
-    /* ================= VOICE SYNTHESIS (LLUVIA SPEAKS TO ALL PROFILES) ================= */
+    /* ================= ANTI-LOOP VOICE SYNTHESIS & MIC CONTROL ================= */
+    function stopAllVoiceActivity() {
+      isSpeaking = false;
+      isListening = false;
+      const fab = document.getElementById("voiceFab");
+      if (fab) fab.classList.remove("listening");
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      if (recognition) {
+        try {
+          recognition.abort();
+        } catch (e) {}
+      }
+    }
+
     function unlockSpeechAudio() {
       if (!("speechSynthesis" in window)) return;
       try {
@@ -1869,18 +1888,34 @@
         .trim();
       if (!cleanSpeech) return;
 
+      if (recognition && isListening) {
+        try { recognition.abort(); } catch (e) {}
+      }
+      isListening = false;
+      document.getElementById("voiceFab")?.classList.remove("listening");
+
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(cleanSpeech);
         utter.lang = "es-CL";
-        utter.rate = 1.03;
-        utter.pitch = 1.05;
+        utter.rate = 1.05;
+        utter.pitch = 1.04;
+
+        utter.onstart = () => { isSpeaking = true; };
+        utter.onend = () => { isSpeaking = false; };
+        utter.onerror = () => { isSpeaking = false; };
+
+        isSpeaking = true;
         setTimeout(() => {
           try {
             window.speechSynthesis.speak(utter);
-          } catch (err) {}
-        }, 60);
-      } catch (e) {}
+          } catch (err) {
+            isSpeaking = false;
+          }
+        }, 70);
+      } catch (e) {
+        isSpeaking = false;
+      }
     }
 
     /* ================= ENTRY GATE, PERSONAL PROFILES & PIN AUTH ================= */
@@ -2095,6 +2130,7 @@
     }
 
     function requestLogoutConfirmation() {
+      stopAllVoiceActivity();
       const label = isBossMode()
         ? `${appState.config.bossName || "Paola"} · Vista Jefatura`
         : `${appState.session.operatorName} (${appState.session.shift === "FULL" ? "Día Completo" : "Turno " + appState.session.shift})`;
@@ -2104,6 +2140,7 @@
     }
 
     function confirmLogoutAndOpenGate() {
+      stopAllVoiceActivity();
       closeModal("logoutConfirmModal");
       appState.session.loggedIn = false;
       saveState(false);
@@ -2168,10 +2205,22 @@
       const maxSafe = Number(appState.config.maxFreezerTemp ?? -15);
       const isHigh = rawVal > maxSafe;
       const msg = isHigh
-        ? `Alerta: Congelador en ${formatNum(rawVal)} grados, sobre ${formatNum(maxSafe)} grados.`
-        : `Temperatura registrada: ${formatNum(rawVal)} grados.`;
+        ? `Alerta: congelador en ${formatNum(rawVal)} grados.`
+        : `Temperatura ${formatNum(rawVal)} grados anotada.`;
       showToast(isHigh ? `⚠️ ${msg}` : `❄️ ${msg}`);
       return msg;
+    }
+
+    function deleteFreezerTemp(idx) {
+      if (isBossMode()) return;
+      const day = getCurrentDay();
+      if (!day.freezerTemps || !day.freezerTemps[idx]) return;
+      day.freezerTemps.splice(idx, 1);
+      day.updatedAt = Date.now();
+      saveState(true);
+      renderFreezerTempSection();
+      renderSummary();
+      showToast("🗑️ Registro de temperatura eliminado.");
     }
 
     function getFreezerTempEvaluation() {
@@ -2768,7 +2817,6 @@
       document.getElementById("eggBreakdownBox").innerHTML =
         `<b>🥚 Desglose huevos hoy:</b> Revueltos: <b>${eb.revueltos || 0}</b> · Paila: <b>${eb.paila || 0}</b> · Omelette: <b>${eb.omelette || 0}</b> · Adicional: <b>${eb.adicional || 0}</b>`;
 
-      // Freezer Temperature Sanitary List
       const temps = day.freezerTemps || [];
       const maxSafe = Number(appState.config.maxFreezerTemp ?? -15);
       document.getElementById("tempCountBadge").textContent = temps.length;
@@ -2776,21 +2824,23 @@
       if (!temps.length) {
         tempListEl.innerHTML = "Sin mediciones de temperatura registradas hoy.";
       } else {
-        tempListEl.innerHTML = temps.map(t => {
+        tempListEl.innerHTML = temps.map((t, idx) => {
           const isHigh = Number(t.temp) > maxSafe;
           return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed var(--border);">
               <div>
                 <strong style="color:${isHigh ? "var(--danger)" : "var(--text)"};">${formatNum(t.temp)} °C ${isHigh ? "⚠️ ALTA" : "✅"}</strong>
                 · <span style="color:var(--muted);">${escapeHtml(t.time)} · ${escapeHtml(t.user)} (${escapeHtml(t.shift)})</span>
                 ${t.note ? `<div style="font-size:11px; color:var(--muted);">${escapeHtml(t.note)}</div>` : ""}
+              </div>
+              <div class="note-edit-actions">
+                <button class="btn-note-mini" onclick="deleteFreezerTemp(${idx})" title="Borrar registro de temperatura">🗑️</button>
               </div>
             </div>
           `;
         }).join("");
       }
 
-      // Mermas list
       document.getElementById("mermaCountBadge").textContent = day.mermas.length;
       const mermaContainer = document.getElementById("mermaListContainer");
       if (!day.mermas.length) {
@@ -2807,7 +2857,6 @@
         `).join("");
       }
 
-      // Notes list
       const notesContainer = document.getElementById("notesListContainer");
       if (!day.notes.length) {
         notesContainer.innerHTML = `<span style="color:var(--muted);">No hay notas registradas hoy.</span>`;
@@ -2890,7 +2939,6 @@
         appState.config.products.map(p => `<option value="${p.id}" ${currentProdFilter === p.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
 
       const selectedProd = filterSelect.value || "ALL";
-      // Monday (0) to Sunday (6)
       const daySlots = [
         { short: "L", full: "Lunes", total: 0 },
         { short: "M", full: "Martes", total: 0 },
@@ -2905,7 +2953,7 @@
         const parts = dateStr.split("-");
         if (parts.length !== 3) return;
         const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        const jsDay = dt.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+        const jsDay = dt.getDay();
         const monIdx = jsDay === 0 ? 6 : jsDay - 1;
 
         const dayData = appState.days[dateStr];
@@ -2926,7 +2974,6 @@
       const maxVal = Math.max(...values, 0);
       const grandTotal = Math.round(values.reduce((acc, v) => acc + v, 0) * 100) / 100;
 
-      // Determine peak and lowest days among days with data (or all if zero)
       const positiveVals = values.filter(v => v > 0);
       const minPositiveVal = positiveVals.length ? Math.min(...positiveVals) : 0;
 
@@ -3248,12 +3295,16 @@
       if (!isBossMode()) await pushLiveStateToCloud();
     }
 
-    /* ================= LLUVIA VOICE & CONSULTATION ASSISTANT (ALL PROFILES) ================= */
+    /* ================= LLUVIA VOICE & CONSULTATION ASSISTANT (ANTI-LOOP) ================= */
     function initVoiceAssistant() {
       const fab = document.getElementById("voiceFab");
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         fab.onclick = () => {
+          if (isSpeaking) {
+            stopAllVoiceActivity();
+            return;
+          }
           unlockSpeechAudio();
           if (isBossMode()) {
             const summaryReply = buildExecutiveDaySummary();
@@ -3272,6 +3323,7 @@
       recognition.lang = "es-CL";
       recognition.continuous = false;
       recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
         isListening = true;
@@ -3284,23 +3336,34 @@
         fab.classList.remove("listening");
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = (ev) => {
         isListening = false;
         fab.classList.remove("listening");
-        const errReply = "No te escuché claro, intenta de nuevo.";
-        showToast(`⚠️ ${errReply}`);
-        speakLluviaReply(errReply);
+        if (ev && ev.error === "aborted") return;
+        showToast("⚠️ No se escuchó. Toca de nuevo.");
       };
 
       recognition.onresult = event => {
+        isListening = false;
+        fab.classList.remove("listening");
+        if (isSpeaking) return;
         const transcript = event.results[0][0].transcript;
         processVoiceTranscript(transcript, false);
       };
 
       fab.onclick = () => {
+        if (isSpeaking || isListening) {
+          stopAllVoiceActivity();
+          hideToast();
+          return;
+        }
+        stopAllVoiceActivity();
         unlockSpeechAudio();
-        if (isListening) recognition.stop();
-        else recognition.start();
+        setTimeout(() => {
+          try {
+            recognition.start();
+          } catch (e) {}
+        }, 120);
       };
     }
 
@@ -3337,30 +3400,29 @@
         totalSold += sold;
         if (sold > 0) salesList.push(`${formatNum(sold)} ${p.name}`);
         if (Number(st.desc) <= Number(p.minStock || 0)) {
-          lowList.push(`${p.name} (${formatNum(st.desc)} listos)`);
+          lowList.push(`${p.name} (${formatNum(st.desc)})`);
         }
       });
 
       const temps = day.freezerTemps || [];
       const tempPart = temps.length
-        ? `Última temperatura congelador: ${formatNum(temps[temps.length - 1].temp)} grados a las ${temps[temps.length - 1].time}.`
-        : "Aún no hay registro de temperatura del congelador hoy.";
+        ? `Congelador en ${formatNum(temps[temps.length - 1].temp)} grados.`
+        : "Sin toma de temperatura hoy.";
 
       const salesPart = salesList.length
-        ? `Se han vendido ${formatNum(totalSold)} unidades en total: ${salesList.join(", ")}.`
-        : "Todavía no se registran ventas hoy.";
+        ? `Vendidos ${formatNum(totalSold)}: ${salesList.join(", ")}.`
+        : "Sin ventas registradas hoy.";
 
       const lowPart = lowList.length
-        ? `Alerta de stock bajo en: ${lowList.join(", ")}.`
-        : "Todo el inventario está sobre el mínimo.";
+        ? `Stock bajo en: ${lowList.join(", ")}.`
+        : "Stock sobre el mínimo.";
 
-      const mermaPart = day.mermas.length ? `Hay ${day.mermas.length} mermas registradas.` : "";
-
-      return `${salesPart} ${lowPart} ${tempPart} ${mermaPart}`.trim();
+      return `${salesPart} ${lowPart} ${tempPart}`.trim();
     }
 
     function processVoiceTranscript(rawTranscript, fromText = false) {
       const clean = normalizeText(rawTranscript);
+      if (!clean) return;
       const day = getCurrentDay();
       let reply = "";
 
@@ -3377,9 +3439,9 @@
         const parts = appState.config.products.map(p => {
           const st = day.stock[p.id];
           const tot = Number(st.soldAM || 0) + Number(st.soldPM || 0) + Number(st.soldFULL || 0);
-          return `${p.name}: ${formatNum(tot)}`;
+          return `${p.name} ${formatNum(tot)}`;
         });
-        reply = `Ventas de hoy: ${parts.join(", ")}.`;
+        reply = `Ventas: ${parts.join(", ")}.`;
         showToast(`💧 ${reply}`);
         speakLluviaReply(reply);
         if (!isBossMode()) appendLluviaPrivateLog(rawTranscript, reply);
@@ -3389,8 +3451,8 @@
       if (clean.includes("queda poco") || clean.includes("esta bajo") || clean.includes("stock bajo") || clean.includes("falta")) {
         const lows = appState.config.products.filter(p => Number(day.stock[p.id].desc) <= Number(p.minStock || 0));
         reply = lows.length
-          ? `Queda poco de: ${lows.map(p => `${p.name} (${formatNum(day.stock[p.id].desc)} descongelados)`).join(", ")}.`
-          : "No hay productos bajos en este momento.";
+          ? `Stock bajo: ${lows.map(p => `${p.name} ${formatNum(day.stock[p.id].desc)}`).join(", ")}.`
+          : "Todo el stock está bien.";
         showToast(`💧 ${reply}`);
         speakLluviaReply(reply);
         if (!isBossMode()) appendLluviaPrivateLog(rawTranscript, reply);
@@ -3401,7 +3463,7 @@
         const matched = findMatchedProduct(clean);
         if (matched) {
           const st = day.stock[matched.id];
-          reply = `De ${matched.name} quedan ${formatNum(st.desc)} descongelados${matched.hasFrozen ? ` y ${formatNum(st.cong)} congelados` : ""}.`;
+          reply = `${matched.name}: ${formatNum(st.desc)} listos${matched.hasFrozen ? ` y ${formatNum(st.cong)} congelados` : ""}.`;
           showToast(`💧 ${reply}`);
           speakLluviaReply(reply);
           if (!isBossMode()) appendLluviaPrivateLog(rawTranscript, reply);
@@ -3410,8 +3472,10 @@
       }
 
       if ((clean.includes("como esta") || clean.includes("cual es")) && clean.includes("temperatura")) {
-        const evalT = getFreezerTempEvaluation();
-        reply = evalT.message.replace(/[⏰🚨✅]/g, "").trim();
+        const temps = day.freezerTemps || [];
+        reply = temps.length
+          ? `Última temperatura: ${formatNum(temps[temps.length - 1].temp)} grados a las ${temps[temps.length - 1].time}.`
+          : "Aún no hay registro de temperatura hoy.";
         showToast(`💧 ${reply}`);
         speakLluviaReply(reply);
         if (!isBossMode()) appendLluviaPrivateLog(rawTranscript, reply);
@@ -3420,7 +3484,7 @@
 
       // === RBAC GUARD: BLOCK ALL WRITE ACTIONS IN BOSS MODE ===
       if (isBossMode()) {
-        reply = "En Vista Jefatura solo puedo darte resúmenes de ventas, stock bajo o temperatura del congelador.";
+        reply = "Solo consulta en Vista Jefatura.";
         showToast(`👁️ ${reply}`);
         speakLluviaReply(reply);
         return;
@@ -3439,7 +3503,7 @@
       // 2. Undo
       if (clean.includes("deshacer") || clean.includes("perdon") || clean.includes("equivoc")) {
         undoLastVoiceAction();
-        reply = "Listo, deshice el último movimiento.";
+        reply = "Listo, deshecho.";
         speakLluviaReply(reply);
         appendLluviaPrivateLog(rawTranscript, reply);
         return;
@@ -3458,15 +3522,15 @@
           day.updatedAt = Date.now();
           saveState(true);
           renderSummary();
-          reply = `Nota guardada: ${noteText}`;
-          showToast(`📝 ${reply}`);
+          reply = `Nota guardada.`;
+          showToast(`📝 ${reply}: "${noteText}"`);
           speakLluviaReply(reply);
-          appendLluviaPrivateLog(rawTranscript, reply);
+          appendLluviaPrivateLog(rawTranscript, `${reply} (${noteText})`);
           return;
         }
       }
 
-      // 4. Transfer from frozen to thawed ("agrega 10 al descongelador de mechada y quitalo de los congelados")
+      // 4. Transfer from frozen to thawed
       const mentionsThawDest = clean.includes("descongelador") || clean.includes("descongelado");
       const mentionsRemoveFrozen = clean.includes("quit") || clean.includes("sac") || clean.includes("pasa");
       if (mentionsThawDest && mentionsRemoveFrozen) {
@@ -3476,8 +3540,8 @@
           if (matchedProd.hasFrozen) {
             const ok = thawProduct(matchedProd.id, qty);
             reply = ok
-              ? `Listo, pasé ${formatNum(qty)} ${matchedProd.name} de congelado a descongelado.`
-              : `No alcanza el stock congelado de ${matchedProd.name} para pasar ${formatNum(qty)}.`;
+              ? `Pasé ${formatNum(qty)} ${matchedProd.name} a descongelado.`
+              : `No alcanza congelado de ${matchedProd.name}.`;
           } else {
             reply = `${matchedProd.name} no usa congelador.`;
           }
@@ -3489,7 +3553,7 @@
         }
       }
 
-      // 5. Direct stock addition ("agrega congelador 10 vacunos" / "agrega 10 al descongelador de huevos")
+      // 5. Direct stock addition
       const isAddStock = clean.includes("agrega") || clean.includes("anade") || clean.includes("suma") || clean.includes("ingresa") || clean.includes("llegaron");
       if (isAddStock) {
         const partsAdd = clean.split(/,| y /);
@@ -3501,10 +3565,10 @@
           const toFrozen = (part.includes("congelador") || part.includes("congelado")) && !part.includes("descongel");
           if (toFrozen && matchedProd.hasFrozen) {
             addStockToBox(matchedProd.id, "cong", qty);
-            addedExec.push(`Agregué ${formatNum(qty)} ${matchedProd.name} al congelador`);
+            addedExec.push(`Más ${formatNum(qty)} ${matchedProd.name} al congelador`);
           } else {
             addStockToBox(matchedProd.id, "desc", qty);
-            addedExec.push(`Agregué ${formatNum(qty)} ${matchedProd.name} a descongelado`);
+            addedExec.push(`Más ${formatNum(qty)} ${matchedProd.name} a descongelado`);
           }
         });
 
@@ -3534,7 +3598,7 @@
         if (isCount) {
           captureUndoSnapshot();
           day.stock[matchedProd.id].desc = qty;
-          executed.push(`Conteo ${matchedProd.name} en ${formatNum(qty)}`);
+          executed.push(`${matchedProd.name} en ${formatNum(qty)}`);
         } else if (isThaw && matchedProd.hasFrozen) {
           const ok = thawProduct(matchedProd.id, qty);
           if (ok) executed.push(`Descongeló ${formatNum(qty)} ${matchedProd.name}`);
@@ -3567,8 +3631,8 @@
         reply = executed.join(". ");
         showToast(`💧 ${reply}`);
       } else {
-        reply = "No identifiqué un producto claro. Prueba decir: Vendí dos vacunos, o Agrega congelador diez vacunos.";
-        showToast(`💧 ${reply}`);
+        reply = "No entendí, repite.";
+        showToast(`💧 No entendí ("${rawTranscript}"). Toca ? para ver ejemplos.`);
       }
 
       speakLluviaReply(reply);
@@ -3576,7 +3640,7 @@
       saveState(false);
     }
 
-    /* ================= WHATSAPP, DIRECT PDF DOWNLOAD & BACKUP ================= */
+    /* ================= WHATSAPP, FULL-PAGE PDF DOWNLOAD & BACKUP ================= */
     function shareWhatsAppSummary() {
       const day = getCurrentDay();
       const lines = [
@@ -3603,62 +3667,99 @@
       window.open(url, "_blank");
     }
 
-    function openPrintPDFModal() {
+    function buildFullReportHtml(isExportClone = false) {
       const day = getCurrentDay();
+      const maxSafe = Number(appState.config.maxFreezerTemp ?? -15);
+      const cellPad = isExportClone ? "8px 10px" : "6px 5px";
+      const fontSize = isExportClone ? "12px" : "11px";
+
       const rowsHtml = appState.config.products.map(p => {
         const st = day.stock[p.id];
         const sold = Number(st.soldAM || 0) + Number(st.soldPM || 0) + Number(st.soldFULL || 0);
         return `
           <tr>
-            <td style="border:1px solid #d1d5db; padding:6px;"><b>${escapeHtml(p.name)}</b></td>
-            <td style="border:1px solid #d1d5db; padding:6px;">${formatNum(st.initDesc)}</td>
-            <td style="border:1px solid #d1d5db; padding:6px;">${formatNum(sold)}</td>
-            <td style="border:1px solid #d1d5db; padding:6px;">${formatNum(st.merma)}</td>
-            <td style="border:1px solid #d1d5db; padding:6px;"><b>${formatNum(st.desc)}</b></td>
-            <td style="border:1px solid #d1d5db; padding:6px;">${p.hasFrozen ? formatNum(st.cong) : "—"}</td>
+            <td style="border:1px solid #cbd5e1; padding:${cellPad}; font-weight:700; color:#0f172a;">${escapeHtml(p.name)}</td>
+            <td style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">${formatNum(st.initDesc)}</td>
+            <td style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">${formatNum(sold)}</td>
+            <td style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">${formatNum(st.merma)}</td>
+            <td style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center; font-weight:700; color:#0f172a;">${formatNum(st.desc)}</td>
+            <td style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">${p.hasFrozen ? formatNum(st.cong) : "—"}</td>
           </tr>
         `;
       }).join("");
 
       const tempsHtml = (day.freezerTemps && day.freezerTemps.length)
-        ? day.freezerTemps.map(t => `<li><b>${escapeHtml(t.time)}:</b> ${formatNum(t.temp)} °C (${escapeHtml(t.user)})${t.note ? ` — ${escapeHtml(t.note)}` : ""}</li>`).join("")
+        ? day.freezerTemps.map(t => {
+            const high = Number(t.temp) > maxSafe;
+            return `<li style="margin-bottom:4px; color:${high ? "#dc2626" : "#1e293b"};">
+              <b>${escapeHtml(t.time)}:</b> ${formatNum(t.temp)} °C (${escapeHtml(t.user)})${t.note ? ` — ${escapeHtml(t.note)}` : ""}
+            </li>`;
+          }).join("")
         : "<li>Sin mediciones de temperatura registradas.</li>";
 
+      const mermasHtml = (day.mermas && day.mermas.length)
+        ? day.mermas.map(m => `<li style="margin-bottom:4px;"><b>${escapeHtml(m.prodName)} (−${formatNum(m.qty)}):</b> ${escapeHtml(m.reason)} · ${escapeHtml(m.time)} (${escapeHtml(m.user)})</li>`).join("")
+        : "<li>Sin mermas registradas.</li>";
+
       const notesHtml = day.notes.length
-        ? day.notes.map(n => `<li><b>${escapeHtml(n.time)} (${escapeHtml(n.user)}):</b> ${escapeHtml(n.text)}</li>`).join("")
+        ? day.notes.map(n => `<li style="margin-bottom:4px;"><b>${escapeHtml(n.time)} (${escapeHtml(n.user)}):</b> ${escapeHtml(n.text)}</li>`).join("")
         : "<li>Sin notas registradas.</li>";
 
-      document.getElementById("pdfPreviewContent").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #111827; padding-bottom:8px; margin-bottom:12px;">
-          <div>
-            <h2 style="margin:0;">${escapeHtml(appState.config.businessName)}</h2>
-            <div style="font-size:12px; color:#4b5563;">Informe de Inventario y Control Sanitario · Fecha: ${appState.session.workingDate}</div>
+      return `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color:#0f172a; background:#ffffff; padding:${isExportClone ? "24px" : "8px 4px"}; box-sizing:border-box; width:100%;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0 0 4px 0; font-size:${isExportClone ? "22px" : "18px"}; color:#0f172a;">${escapeHtml(appState.config.businessName)}</h2>
+              <div style="font-size:${fontSize}; color:#475569;">Informe de Inventario y Control Sanitario · Fecha: <b>${appState.session.workingDate}</b></div>
+            </div>
+            <div style="font-size:${fontSize}; text-align:right; color:#334155; white-space:nowrap;">
+              Generado por:<br><b>${escapeHtml(appState.session.operatorName)}</b>
+            </div>
           </div>
-          <div style="font-size:12px; text-align:right;">Generado por: <b>${escapeHtml(appState.session.operatorName)}</b></div>
+
+          <div style="overflow-x:auto; width:100%; margin-bottom:16px;">
+            <table style="width:100%; border-collapse:collapse; font-size:${fontSize};">
+              <thead>
+                <tr style="background:#f1f5f9; color:#0f172a;">
+                  <th style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:left;">Producto</th>
+                  <th style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">Inicial</th>
+                  <th style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">Vendido</th>
+                  <th style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">Merma</th>
+                  <th style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">Desc. Final</th>
+                  <th style="border:1px solid #cbd5e1; padding:${cellPad}; text-align:center;">Cong. Final</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div style="margin-bottom:14px; page-break-inside:avoid;">
+            <h4 style="margin:0 0 6px; font-size:${isExportClone ? "14px" : "13px"}; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:3px;">❄️ Control de Temperatura Congelador (c/4 hrs)</h4>
+            <ul style="font-size:${fontSize}; margin:0; padding-left:18px; line-height:1.45;">${tempsHtml}</ul>
+          </div>
+
+          <div style="margin-bottom:14px; page-break-inside:avoid;">
+            <h4 style="margin:0 0 6px; font-size:${isExportClone ? "14px" : "13px"}; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:3px;">📸 Mermas Registradas</h4>
+            <ul style="font-size:${fontSize}; margin:0; padding-left:18px; line-height:1.45;">${mermasHtml}</ul>
+          </div>
+
+          <div style="page-break-inside:avoid;">
+            <h4 style="margin:0 0 6px; font-size:${isExportClone ? "14px" : "13px"}; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:3px;">📝 Notas del Turno</h4>
+            <ul style="font-size:${fontSize}; margin:0; padding-left:18px; line-height:1.45;">${notesHtml}</ul>
+          </div>
         </div>
-        <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px;">
-          <thead>
-            <tr style="background:#f3f4f6;">
-              <th style="border:1px solid #d1d5db; padding:6px;">Producto</th>
-              <th style="border:1px solid #d1d5db; padding:6px;">Inicial</th>
-              <th style="border:1px solid #d1d5db; padding:6px;">Vendido</th>
-              <th style="border:1px solid #d1d5db; padding:6px;">Merma</th>
-              <th style="border:1px solid #d1d5db; padding:6px;">Desc. Final</th>
-              <th style="border:1px solid #d1d5db; padding:6px;">Cong. Final</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <h4 style="margin:0 0 6px;">Control de Temperatura Congelador (c/4 hrs)</h4>
-        <ul style="font-size:12px; margin:0 0 12px; padding-left:18px;">${tempsHtml}</ul>
-        <h4 style="margin:0 0 6px;">Notas del Turno</h4>
-        <ul style="font-size:12px; margin:0; padding-left:18px;">${notesHtml}</ul>
       `;
+    }
+
+    function openPrintPDFModal() {
+      const previewEl = document.getElementById("pdfPreviewContent");
+      previewEl.style.padding = "10px";
+      previewEl.style.overflowX = "auto";
+      previewEl.innerHTML = buildFullReportHtml(false);
       document.getElementById("pdfPrintModal").classList.add("open");
     }
 
     async function downloadDirectPDF() {
-      const element = document.getElementById("pdfPreviewContent");
       const filename = `Cuadratura_FacilStock_${appState.session.workingDate}.pdf`;
       const btn = document.getElementById("btnDownloadDirectPdf");
 
@@ -3668,22 +3769,42 @@
         return;
       }
 
+      // Render an offscreen unclipped A4-width container so mobile modal scroll/width NEVER clips the PDF
+      const offscreenHost = document.createElement("div");
+      offscreenHost.style.position = "fixed";
+      offscreenHost.style.left = "-9999px";
+      offscreenHost.style.top = "0";
+      offscreenHost.style.width = "720px";
+      offscreenHost.style.background = "#ffffff";
+      offscreenHost.style.zIndex = "-1";
+      offscreenHost.innerHTML = buildFullReportHtml(true);
+      document.body.appendChild(offscreenHost);
+
       try {
         btn.disabled = true;
         btn.textContent = "⏳ Generando PDF...";
         const opt = {
-          margin: 10,
+          margin: [8, 8, 8, 8],
           filename,
-          image: { type: "jpeg", quality: 0.95 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          image: { type: "jpeg", quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            width: 720,
+            windowWidth: 720,
+            scrollX: 0,
+            scrollY: 0
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["avoid-all", "css", "legacy"] }
         };
-        await html2pdf().set(opt).from(element).save();
-        showToast(`✅ Archivo descargado: ${filename}`);
+        await html2pdf().set(opt).from(offscreenHost.firstElementChild).save();
+        showToast(`✅ PDF completo descargado: ${filename}`);
       } catch (e) {
         showToast("⚠️ Error al generar descarga directa, usando impresión...");
         window.print();
       } finally {
+        document.body.removeChild(offscreenHost);
         btn.disabled = false;
         btn.textContent = "⬇️ Descargar Archivo PDF";
       }
@@ -3739,6 +3860,7 @@
     }
 
     function openVoiceGuideModal() {
+      stopAllVoiceActivity();
       document.getElementById("voiceGuideModal").classList.add("open");
     }
 
@@ -3748,7 +3870,7 @@
       document.getElementById("toastBannerText").textContent = msg;
       banner.style.display = "flex";
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => { banner.style.display = "none"; }, 4800);
+      toastTimeout = setTimeout(() => { banner.style.display = "none"; }, 4200);
     }
 
     function hideToast() {
